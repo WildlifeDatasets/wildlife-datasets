@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import warnings
 from collections.abc import Callable, Sequence
@@ -12,10 +13,13 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 from matplotlib.figure import Figure
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
+
+logger = logging.getLogger(__name__)
 
 _CFR_FILL = np.array((123, 116, 103), dtype=np.uint8)
 
@@ -470,7 +474,7 @@ class WildlifeDataset:
         already_downloaded = os.path.exists(mark_file_name)
         print(f"DATASET {dataset_name}: DOWNLOADING STARTED.")
         if not cls.saved_to_system_folder and already_downloaded and not force:
-            print(cls.download_warning)
+            logger.warning(f"DATASET {dataset_name}: {cls.download_warning}")
         else:
             cls.download(root, force=force, **kwargs)
             print(f"DATASET {dataset_name}: EXTRACTING STARTED.")
@@ -495,8 +499,7 @@ class WildlifeDataset:
         if cls.saved_to_system_folder:
             cls._download(**kwargs)
         elif already_downloaded and not force:
-            print(f"DATASET {dataset_name}: DOWNLOADING STARTED.")
-            print(cls.download_warning)
+            logger.warning(f"DATASET {dataset_name}: {cls.download_warning}")
         else:
             if os.path.exists(mark_file_name):
                 os.remove(mark_file_name)
