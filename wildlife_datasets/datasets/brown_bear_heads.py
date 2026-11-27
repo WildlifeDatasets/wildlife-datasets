@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import pandas as pd
 
 from .datasets import WildlifeDataset
@@ -14,6 +15,7 @@ summary = {
     "animals": {"brown bear"},
     "animals_simple": "bears",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2026,
     "reported_n_total": 72939,
     "reported_n_individuals": 109,
@@ -25,6 +27,9 @@ summary = {
     "cropped": True,
     "span": "5.1 years",
     "size": 6740,
+    "description": "BrownBearHeads is a longitudinal brown bear re-identification dataset collected at McNeil River State Game Sanctuary in Alaska, USA, between 2017 and 2022. It contains 72,940 head images of 109 known wild brown bears photographed across multiple years, viewpoints, and seasonal appearance changes such as fur shedding and substantial weight gain.\nThis provided version is re-distributed through the Kaggle reupload with a unified `metadata.csv` and standardized split columns. For details see `scripts/BrownBearHeads`.",
+    "processing": "Kaggle required",
+    "modifications": "Kaggle reupload with unified metadata and standardized splits. See `scripts/BrownBearHeads/`",
 }
 
 
@@ -32,8 +37,35 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
     summary = summary
     kaggle_url = "picekl/brown-bear-heads"
     kaggle_type = "datasets"
+    head_keypoints_file = "head_keypoints.csv"
 
-    def create_catalogue(self) -> pd.DataFrame:
+    @staticmethod
+    def parse_keypoints(keypoints: pd.DataFrame) -> pd.DataFrame:
+        point_indices = sorted({int(column.split("_")[1]) for column in keypoints.columns if column.endswith("_x")})
+        names = [f"keypoint_{point_index:02d}" for point_index in point_indices]
+
+        def build_entry(row: pd.Series) -> dict:
+            entry = {}
+            for name, point_index in zip(names, point_indices):
+                x = row[f"keypoint_{point_index:02d}_x"]
+                y = row[f"keypoint_{point_index:02d}_y"]
+                if pd.isna(x) or pd.isna(y):
+                    continue
+                score = row[f"keypoint_{point_index:02d}_score"]
+                entry[name] = (float(x), float(y), float(score) if not pd.isna(score) else np.nan)
+            return entry
+
+        return pd.DataFrame(
+            {
+                "path": keypoints["path"],
+                "keypoints": [build_entry(row) for _, row in keypoints.iterrows()],
+                "min_keypoint_score": keypoints["min_keypoint_score"],
+                "mean_keypoint_score": keypoints["mean_keypoint_score"],
+                "n_out_of_bounds_keypoints": keypoints["n_out_of_bounds_keypoints"],
+            }
+        )
+
+    def create_catalogue(self, load_keypoints: bool = False) -> pd.DataFrame:
         """
         Create the catalogue DataFrame for the prepared BrownBearHeads dataset.
 
@@ -59,50 +91,25 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
                 - split_2017 ... split_2022 (str): Original yearly split roles.
                 - split_ood (str): Standardized out-of-distribution split.
                 - split_iid (str): Standardized in-distribution split.
-                - image_id (int): Added automatically if missing.
+                - image_id (int): Stable image identifier.
                 - species (str): Added automatically as `brown bear` if missing.
-
-        Notes:
-            - The method looks for `metadata.csv` either directly in `self.root`
-              or in a nested `BrownBearHeads/` folder.
-            - If `image_id` is not present in the metadata, a sequential one is
-              created.
-            - If `species` is not present in the metadata, it is set to
-              `brown bear`.
+                - keypoints (dict[str, tuple[float, float, float]], optional): Mapping from
+                  keypoint name (keypoint_00, keypoint_01, ...) to its (x, y, score) coordinates
+                  and model confidence, loaded from `head_keypoints.csv` when
+                  `load_keypoints=True`. Points with missing (x, y) are omitted.
         """
 
-        assert self.root is not None
-        metadata_path = self.find_metadata_path()
-        df = pd.read_csv(metadata_path, low_memory=False)
-
+        root = self.get_root()
+        df = pd.read_csv(os.path.join(root, "metadata.csv"), low_memory=False)
         if "image_id" not in df.columns:
             df["image_id"] = range(len(df))
+
+        if load_keypoints:
+            keypoints = pd.read_csv(os.path.join(root, self.head_keypoints_file), low_memory=False)
+            keypoints = self.parse_keypoints(keypoints)
+            df = df.merge(keypoints, on="path", how="left")
+
         if "species" not in df.columns:
             df["species"] = "brown bear"
 
         return self.finalize_catalogue(df)
-
-    def find_metadata_path(self) -> str:
-        """
-        Find the prepared BrownBearHeads metadata file.
-
-        The Kaggle reupload may store `metadata.csv` either directly in the
-        dataset root or inside a nested `BrownBearHeads/` directory.
-
-        Returns:
-            str: Absolute path to the discovered `metadata.csv` file.
-
-        Raises:
-            FileNotFoundError: If `metadata.csv` cannot be found in any
-            supported location.
-        """
-
-        assert self.root is not None
-        candidates = [
-            os.path.join(self.root, "metadata.csv"),
-            os.path.join(self.root, "BrownBearHeads", "metadata.csv"),
-        ]
-        for candidate in candidates:
-            if os.path.exists(candidate):
-                return candidate
-        raise FileNotFoundError("Could not find BrownBearHeads metadata.csv in the provided root.")

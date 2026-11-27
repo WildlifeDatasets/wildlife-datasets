@@ -15,6 +15,7 @@ summary = {
     "animals": {"eagle"},
     "animals_simple": "eagles",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2025,
     "reported_n_total": 14817,
     "reported_n_individuals": 47,
@@ -26,6 +27,7 @@ summary = {
     "cropped": True,
     "span": "1 month",
     "size": 2600,
+    "description": "The dataset was gathered using the DS-2TD91LY-AFG model PTZ camera, which can detect subjects up to 6.7 km away, making it well-suited for monitoring white-tailed eagles across wide regions. The camera provides a resolution of 1920×1080 pixels and supports multiple encoding options such as H.264, H.265, Smart264, Smart265, and MJPEG, ensuring high-quality and efficient video recording. In December 2022, a total of 131 video clips were captured, featuring 47 distinct white-tailed eagles, forming a comprehensive dataset for testing and refining the identification model. The authors proposed multiple splits based on a video-level partitioning approach.",
 }
 
 
@@ -35,12 +37,12 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
     archive = "wild_raptor_id.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
         n_folders = max(folders.columns)
 
-        data["file_size"] = [os.path.getsize(os.path.join(self.root, x["path"], x["file"])) for _, x in data.iterrows()]
+        data["file_size"] = [os.path.getsize(os.path.join(root, x["path"], x["file"])) for _, x in data.iterrows()]
         data["identity"] = folders[n_folders].apply(lambda x: x.split("_")[0])
 
         # Very rough way of checking that the files with the same cols are duplicates
@@ -48,7 +50,7 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
         for _, df_red in data.groupby(cols):
             if len(df_red) > 1:
                 if df_red["file_size"].nunique() != 1:
-                    raise Exception("The expected duplicates are not duplicates")
+                    raise ValueError("The expected duplicates are not duplicates")
 
         # Remove the duplicates
         data = data.drop_duplicates(subset=cols)

@@ -14,6 +14,7 @@ summary = {
     "animals": {"beluga whale"},
     "animals_simple": "whales",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2022,
     "reported_n_total": 5902,
     "reported_n_individuals": 788,
@@ -25,6 +26,7 @@ summary = {
     "cropped": True,
     "span": "2.1 years",
     "size": 590,
+    "description": "The high-quality datasets BelugaID, HyenaID2022 and LeopardID2022 were published by WildMe. They contain labelled images of beluga whales, heynas and leopards. BelugaID represents a collaborative effort based on the data collection and population modeling efforts conducted in the Cook Inlet off the cost of Alaska from 2016-2019. HyenaID2022 and LeopardID2022 represent a collaborative effort based on the data collection and population modeling efforts conducted by the Botswana Predator Conservation Trust. BelugaID contains pre-cropped high-quality images taken mostly from the top. On the other hand, HyenaID2022 and LeopardID2022 contain both day-time and night-time photos with largely various quality. In some photos, it is even difficult to spot the corresponding animal. The latter two datasets are annotated with viewpoints and bounding boxes.",
 }
 
 
@@ -44,21 +46,21 @@ class BelugaIDv2(BelugaID):
     outdated_dataset = False
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
+        root = self.get_root()
         # Use the original data
         df_train = self.create_catalogue_wildme(os.path.join("beluga", "beluga"), 2022)
         df_train["original_split"] = "train"
 
         # Get the conversion of identities between original and new data
-        data_train = pd.read_csv(os.path.join(self.root, "beluga-id-test", "private_train_metadata.csv"))
+        data_train = pd.read_csv(os.path.join(root, "beluga-id-test", "private_train_metadata.csv"))
         id_conversion = {}
         for old_id, data_train_red in data_train.groupby("original_whale_id"):
             if data_train_red["whale_id"].nunique() != 1:
-                raise Exception("Conversion of old to new whale_id is not unique.")
+                raise ValueError("Conversion of old to new whale_id is not unique.")
             id_conversion[old_id] = data_train_red["whale_id"].iloc[0]
 
         # Add the new data
-        data_test = pd.read_csv(os.path.join(self.root, "beluga-id-test", "private_test_metadata.csv"))
+        data_test = pd.read_csv(os.path.join(root, "beluga-id-test", "private_test_metadata.csv"))
         df_test = pd.DataFrame(
             {
                 "path": data_test["path"].apply(

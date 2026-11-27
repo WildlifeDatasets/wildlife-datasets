@@ -17,6 +17,7 @@ summary = {
     "animals": {"great panda"},
     "animals_simple": "pandas",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2021,
     "reported_n_total": 6874,
     "reported_n_individuals": 50,
@@ -28,6 +29,8 @@ summary = {
     "cropped": True,
     "span": "unknown",
     "size": 929,
+    "description": "The authors collected giant panda streaming videos from the Panda Channel, which contains daily routine videos of pandas at different ages. The identity annotations are provided by professional zookeepers and breeders. The authors manually selected images with various illuminations, viewpoints, postures, and occlusions. In addition, they manually cropped out each individual panda with a tight bounding box and provided additional eye annotations.",
+    "modifications": "Few image renamed",
 }
 
 
@@ -53,8 +56,8 @@ class IPanda50(WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Find all images in root
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
 
         # Extract keypoint information about eyes
@@ -64,19 +67,14 @@ class IPanda50(WildlifeDataset):
             path_json = os.path.join(
                 "iPanda50-eyes-labels", path_split[1], os.path.splitext(path_split[2])[0] + ".json"
             )
-            keypoints_part = np.full(8, np.nan)
-            if os.path.exists(os.path.join(self.root, path_json)):
-                with open(os.path.join(self.root, path_json)) as file:
+            keypoints_entry = {}
+            if os.path.exists(os.path.join(root, path_json)):
+                with open(os.path.join(root, path_json)) as file:
                     keypoints_file = json.load(file)["shapes"]
-                    if keypoints_file[0]["label"] == "right_eye":
-                        keypoints_part[0:4] = np.reshape(keypoints_file[0]["points"], 4)
-                    if keypoints_file[0]["label"] == "left_eye":
-                        keypoints_part[4:8] = np.reshape(keypoints_file[0]["points"], 4)
-                    if len(keypoints_file) == 2 and keypoints_file[1]["label"] == "right_eye":
-                        keypoints_part[0:4] = np.reshape(keypoints_file[1]["points"], 4)
-                    if len(keypoints_file) == 2 and keypoints_file[1]["label"] == "left_eye":
-                        keypoints_part[4:8] = np.reshape(keypoints_file[1]["points"], 4)
-            keypoints.append(list(keypoints_part))
+                for shape in keypoints_file:
+                    for i, point in enumerate(np.reshape(shape["points"], (2, 2)), start=1):
+                        keypoints_entry[f"{shape['label']}_{i}"] = tuple(point)
+            keypoints.append(keypoints_entry or np.nan)
 
         # Finalize the dataframe
         df = pd.DataFrame(
@@ -89,7 +87,7 @@ class IPanda50(WildlifeDataset):
         )
 
         # Remove non-ASCII characters while keeping backwards compatibility
-        file_name = os.path.join(self.root, "changes.csv")
+        file_name = os.path.join(root, "changes.csv")
         if os.path.exists(file_name):
             # Files were already renamed, change image_id to keep backward compability
             df_changes = pd.read_csv(file_name)
@@ -106,13 +104,13 @@ class IPanda50(WildlifeDataset):
                 # Check if there are non-ASCII characters
                 if path_new != df_row["path"]:
                     # Rename files and df
-                    os.rename(os.path.join(self.root, df_row["path"]), os.path.join(self.root, path_new))
+                    os.rename(os.path.join(root, df_row["path"]), os.path.join(root, path_new))
                     df_row["path"] = path_new
                     # Save changes in image_id
                     ids_old.append(df_row["image_id"])
                     ids_new.append(utils.create_id(pd.Series(os.path.split(df_row["path"])[-1])).iloc[0])
             if len(df) != df["path"].nunique():
-                raise (Exception("Non-unique names. Something went wrong when renaming."))
+                raise ValueError("Non-unique names. Something went wrong when renaming.")
             pd.DataFrame({"id_old": ids_old, "id_new": ids_new}).to_csv(file_name)
 
         # Finalize the dataframe

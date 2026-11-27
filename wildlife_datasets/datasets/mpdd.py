@@ -15,6 +15,7 @@ summary = {
     "animals": {"dog"},
     "animals_simple": "dogs",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2023,
     "reported_n_total": 1657,
     "reported_n_individuals": 192,
@@ -26,6 +27,8 @@ summary = {
     "cropped": True,
     "span": "short",
     "size": 29.6,
+    "description": "MPDD is a dataset of various dog breeds with 1657 images of 192 dogs. The dataset should be theoretically simple than most because the dogs differ significantly in size and color.",
+    "processing": "Manual download",
 }
 
 
@@ -38,7 +41,7 @@ class MPDD(DownloadURL, WildlifeDataset):
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#mpdd"""
-        raise Exception(exception_text)
+        raise RuntimeError(exception_text)
 
     @classmethod
     def _extract(cls):
@@ -46,8 +49,8 @@ class MPDD(DownloadURL, WildlifeDataset):
         utils.extract_archive(os.path.join("Multi-pose dog dataset", "MPDD.zip"), delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
         identity = data["file"].apply(lambda x: int(x.split("_")[0]))
 

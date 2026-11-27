@@ -16,6 +16,7 @@ summary = {
     "animals": {"nyala"},
     "animals_simple": "nyalas",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2020,
     "reported_n_total": 1934,
     "reported_n_individuals": 274,
@@ -27,6 +28,7 @@ summary = {
     "cropped": False,
     "span": "unknown",
     "size": 495,
+    "description": "See the description in [LionData](#liondata).",
 }
 
 
@@ -38,8 +40,8 @@ class NyalaData(DownloadURL, WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Find all images in root
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
 
         # Extract information from the folder structure and about orientation

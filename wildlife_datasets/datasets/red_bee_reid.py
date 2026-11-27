@@ -7,6 +7,7 @@ from datasets import DownloadConfig, load_dataset
 from datasets import Image as HFImage
 from PIL import Image as PILImage
 
+from . import utils
 from .datasets import WildlifeDataset
 from .downloads import DownloadHuggingFace
 
@@ -19,6 +20,7 @@ summary = {
     "animals": {"honey bees"},
     "animals_simple": "bees",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2026,
     "reported_n_total": 9495,
     "reported_n_individuals": 45,
@@ -30,6 +32,7 @@ summary = {
     "cropped": True,
     "span": "3 days",
     "size": 9495,
+    "description": "RedBeeReID is a fine-grained honey bee re-identification dataset collected from 9 videos over 3 days at bee feeders. It contains 9495 cropped images of 45 red paint-marked honey bee identities across 358 tracks. The Hugging Face release provides both unrotated unmasked crops and pose-normalized, background-masked crops, with bounding boxes and 5-point pose labels.",
 }
 
 
@@ -108,7 +111,9 @@ class RedBeeReID(DownloadHuggingFace, WildlifeDataset):
         df["keypoints_source"] = pd.Series(list(keypoint_source))
         df["bbox_source_center"] = pd.Series(list(bbox_source_center))
         df["bbox_source"] = pd.Series(list(bbox_source))
-        df["keypoints"] = pd.Series(list(keypoints))
+        df["keypoints"] = pd.Series(list(keypoints)).apply(
+            lambda kp: utils.keypoints_to_dict(kp, cls.keypoint_names, values_per_point=2)
+        )
         df["bbox"] = pd.Series(list(bbox))
 
     def create_catalogue(

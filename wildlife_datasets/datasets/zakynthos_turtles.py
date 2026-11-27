@@ -14,6 +14,7 @@ summary = {
     "animals": {"loggerhead turtle"},
     "animals_simple": "sea turtles",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2024,
     "reported_n_total": 160,
     "reported_n_individuals": 40,
@@ -25,6 +26,8 @@ summary = {
     "cropped": False,
     "span": "2.5 years",
     "size": 826,
+    "description": "See the description in [SeaTurtleID2022](#seaturtleid2022).",
+    "processing": "Kaggle required",
 }
 
 
@@ -34,9 +37,9 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
-        data = pd.read_csv(os.path.join(self.root, "annotations.csv"))
-        bbox = pd.read_csv(os.path.join(self.root, "bbox.csv"))
+        root = self.get_root()
+        data = pd.read_csv(os.path.join(root, "annotations.csv"))
+        bbox = pd.read_csv(os.path.join(root, "bbox.csv"))
         data = pd.merge(data, bbox, left_on="path", right_on="image_name")
 
         dates = data["date"].str.split("_")

@@ -4,7 +4,7 @@ import pandas as pd
 
 from .datasets import WildlifeDataset
 from .downloads import DownloadKaggle
-from .utils import parse_bbox_mask
+from .utils import keypoints_to_dict, parse_bbox_mask
 
 summary = {
     "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
@@ -15,6 +15,7 @@ summary = {
     "animals": {"red deer"},
     "animals_simple": "deers",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2026,
     "reported_n_total": 1012,
     "reported_n_individuals": 59,
@@ -26,6 +27,8 @@ summary = {
     "cropped": True,
     "span": "unknown",
     "size": 183,
+    "description": "A face re-identification dataset for red deer (Cervus elaphus) collected in the wild in northern Germany. The dataset is intended for training and evaluating individual-identification (re-ID) models in the metric-learning setting — given two face crops, decide whether they show the same individual.",
+    "processing": "Kaggle required",
 }
 
 
@@ -33,6 +36,7 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
     summary = summary
     kaggle_url = "jonaschu/rotwildid-faces"
     kaggle_type = "datasets"
+    keypoint_names = ("right_eye", "left_eye", "nose")
 
     def create_catalogue(self, image_type: str = "mask") -> pd.DataFrame:
         """
@@ -41,8 +45,7 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
         `image_type` must be in `("landmark_affine", "landmark_crop", "mask")`,
         it is recommended to use mask. See the documentation at the Kaggle website.
 
-        The dataset contains keypoints for right eye, left eye and nose (in this order).
-        See the keyword `keypoints` below.
+        The dataset contains keypoints for right eye, left eye and nose.
 
         Returns:
             pd.DataFrame: A dataframe containing one row per image.
@@ -52,21 +55,26 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Bounding box. Automatic use via `img_load=bbox`.
                 - segmentation (list[float]): Segmentation mask. Automatic use via `img_load=bbox_mask`.
-                - keypoints (list[float]): List of keypoints (x right eye, y right eye, ...).
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name
+                  (right_eye, left_eye, nose) to its (x, y) coordinates.
                 - image_quality (str): Quality of the image.
         """
 
-        assert self.root is not None
+        root = self.get_root()
 
         allowed_types = ("landmark_affine", "landmark_crop", "mask")
         if image_type not in allowed_types:
             raise ValueError(f"image_type must by in {allowed_types}")
 
-        metadata_path = os.path.join(self.root, image_type, "image_metadata.csv")
+        metadata_path = os.path.join(root, image_type, "image_metadata.csv")
         metadata = pd.read_csv(metadata_path, index_col=0)
         metadata["path"] = image_type + os.path.sep + metadata["path"]
         metadata["bbox"] = metadata["bbox"].apply(parse_bbox_mask)
-        metadata["keypoints"] = metadata["keypoints"].apply(parse_bbox_mask)
+        metadata["keypoints"] = (
+            metadata["keypoints"]
+            .apply(parse_bbox_mask)
+            .apply(lambda kp: keypoints_to_dict(kp, self.keypoint_names, values_per_point=2))
+        )
         metadata["segmentation"] = metadata["segmentation"].apply(parse_bbox_mask)
 
         return self.finalize_catalogue(metadata)

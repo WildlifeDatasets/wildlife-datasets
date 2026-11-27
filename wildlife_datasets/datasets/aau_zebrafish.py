@@ -15,6 +15,7 @@ summary = {
     "animals": {"zebrafish"},
     "animals_simple": "fish",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2020,
     "reported_n_total": 6672,
     "reported_n_individuals": 6,
@@ -26,6 +27,8 @@ summary = {
     "cropped": False,
     "span": "1 day",
     "size": 12093,
+    "description": "Three zebrafish were placed in a small clear glass tank and a video was captured. The authors used a careful setup to ensure that the fish are approximately the same distance from the camera and that the lightning conditions are good. Frames were extracted and the three fish were manually tracked by providing bounding boxes. This was repeated two times with two different sets of fish, resulting of images of six fish in total.",
+    "processing": "Kaggle required",
 }
 
 
@@ -35,8 +38,8 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
-        data = pd.read_csv(os.path.join(self.root, "annotations.csv"), sep=";")
+        root = self.get_root()
+        data = pd.read_csv(os.path.join(root, "annotations.csv"), sep=";")
 
         # Modify the bounding boxes into the required format
         columns_bbox = [

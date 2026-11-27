@@ -1,3 +1,4 @@
+import logging
 import os
 import shutil
 
@@ -5,6 +6,8 @@ import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
+
+logger = logging.getLogger(__name__)
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
@@ -15,6 +18,7 @@ summary = {
     "animals": {"ringed seal"},
     "animals_simple": "seals",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2022,
     "reported_n_total": 2080,
     "reported_n_individuals": 57,
@@ -26,6 +30,8 @@ summary = {
     "cropped": False,
     "span": "10 years",
     "size": 1816,
+    "description": "SealID is a Saimaa ringed seals database from the Lake Saimaa in Finland. The data were collected annually during the Saimaa ringed seal molting season from 2010 to 2019 by both ordinary digital cameras during boat surveys and game camera traps. The GPS coordinates, the observation times, and the numbers of the seals were noted.  Seal images were matched by an expert using individually characteristic fur patterns. The dataset contains patches and syandard images. Patches show small patterned body parts which are sufficient for seal identification. Standard images are presented both as full images and their segmented version with seal only and black background.",
+    "processing": "Download with single use token",
 }
 
 
@@ -37,10 +43,8 @@ class SealID(WildlifeDataset):
     @classmethod
     def _download(cls, url=None):
         if url is None:
-            raise (
-                Exception(
-                    "URL must be provided for SealID.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/preprocessing/#sealid"
-                )
+            raise ValueError(
+                "URL must be provided for SealID.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/preprocessing/#sealid"
             )
         utils.download_url(url, cls.archive)
 
@@ -69,8 +73,8 @@ class SealID(WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Load information about the dataset
-        assert self.root is not None
-        data = pd.read_csv(os.path.join(self.root, "full images", "annotation.csv"))
+        root = self.get_root()
+        data = pd.read_csv(os.path.join(root, "full images", "annotation.csv"))
 
         # Finalize the dataframe
         df = pd.DataFrame(
@@ -95,12 +99,12 @@ class SealIDSegmented(SealID):
 
     @classmethod
     def get_data(cls, *args, **kwargs):
-        print(cls.warning)
+        logger.warning(cls.warning)
 
     @classmethod
     def _download(cls, *args, **kwargs):
-        print(cls.warning)
+        logger.warning(cls.warning)
 
     @classmethod
     def _extract(cls, *args, **kwargs):
-        print(cls.warning)
+        logger.warning(cls.warning)

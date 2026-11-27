@@ -78,8 +78,8 @@ packages = [
   "wildlife_datasets.detection",
   "wildlife_datasets.loader",
   "wildlife_datasets.metrics",
-  "wildlife_datasets.preparation",  
-  "wildlife_datasets.splits",  
+  "wildlife_datasets.preparation",
+  "wildlife_datasets.splits",
 ]
 
 [tool.ruff]
@@ -98,3 +98,4 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["wildlife_datasets/tests"]
+addopts = "-rs"

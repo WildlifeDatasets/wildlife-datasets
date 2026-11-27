@@ -17,6 +17,7 @@ summary_2022 = {
     "animals": {"loggerhead turtle"},
     "animals_simple": "sea turtles",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2022,
     "reported_n_total": 8729,
     "reported_n_individuals": 438,
@@ -28,6 +29,8 @@ summary_2022 = {
     "cropped": False,
     "span": "12 years",
     "size": 2000,
+    "description": "SeaTurtleID is a novel large-scale dataset of Mediterranean loggerhead sea turtles. These turtles are well-suited to photo-identification due to their unique scale patterns, which can be used to identify individual turtles and remain stable throughout their lives. These patterns are found on the lateral and dorsal sides of the turtle's head and differ between the left and right sides of the same turtle.\n\nThe dataset contains photographs continuously captured over 12 years, from 2010 to 2021. With 7774 photographs and 400 individuals, the dataset represents the most extensive publicly available dataset for sea turtle identification in the wild. The images are uncropped, with various backgrounds and each have time stamp of capture. Approximately 90% of photographs have size 5472×3648 pixels, the average photograph size is 5289×3546 pixels, while the head occupies on average 639×551 pixels. The photographs were captured using three different cameras with various accessories and taken from various distances at depths ranging from 1 to 8 meters, with most taken at less than 5 meters deep.\n\nThe annotation of individual identities for the SeaTurtleID dataset was done manually by an experienced curator and validated by automatic reidentification methods. Head segmentation masks and corresponding bounding boxes were generated using a combination of manual and machine annotation.",
+    "processing": "Kaggle required",
 }
 
 summary_heads = {
@@ -39,6 +42,7 @@ summary_heads = {
     "animals": {"loggerhead turtle"},
     "animals_simple": "sea turtles",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2022,
     "reported_n_total": 7582,
     "reported_n_individuals": 400,
@@ -68,13 +72,13 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
             Created dataframe.
         """
 
-        assert self.root is not None
+        root = self.get_root()
         # Load annotations JSON file
         path_json = os.path.join("turtles-data", "data", "annotations.json")
-        with open(os.path.join(self.root, path_json)) as file:
+        with open(os.path.join(root, path_json)) as file:
             data = json.load(file)
         path_csv = os.path.join("turtles-data", "data", "metadata_splits.csv")
-        with open(os.path.join(self.root, path_csv)) as file:
+        with open(os.path.join(root, path_csv)) as file:
             df_images = pd.read_csv(file)
         # Extract categories
         categories = {}
@@ -85,8 +89,7 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         else:
             orientation_col = "orientation"
         if category_name not in categories:
-            # printfor category in categories.keys()
-            raise Exception(f"Category {category_name} not allowed. Choose one from {categories.keys()}.")
+            raise ValueError(f"Category {category_name} not allowed. Choose one from {categories.keys()}.")
         category_id = categories[category_name]
 
         # Extract data from the JSON file
@@ -123,10 +126,10 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
-        assert self.root is not None
+        root = self.get_root()
         # Load annotations JSON file
         path_json = "annotations.json"
-        with open(os.path.join(self.root, path_json)) as file:
+        with open(os.path.join(root, path_json)) as file:
             data = json.load(file)
 
         # Extract dtaa from the JSON file

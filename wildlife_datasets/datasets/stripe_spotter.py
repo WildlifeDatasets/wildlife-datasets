@@ -1,4 +1,5 @@
 import os
+import subprocess
 
 import pandas as pd
 
@@ -14,6 +15,7 @@ summary = {
     "animals": {"zebra"},
     "animals_simple": "zebras",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2011,
     "reported_n_total": None,
     "reported_n_individuals": None,
@@ -25,6 +27,8 @@ summary = {
     "cropped": False,
     "span": "7 days",
     "size": 229,
+    "description": "StripeSpotter is the first published dataset. For seven consecutive days, the authors made a semi-random circuit through the 90,000 acre nature conservancy Ol'Pejeta Conservancy in Laikipia, which contains several hundred wild Plains zebras, and fewer than 20 endangered Grevy's zebras. Two people were stationed on top of the vehicle to take pictures with cheap digital cameras while the driver circled around individual groups of zebras, so as to capture both flanks of the animal. We collected as many pictures as possible of each flank of an animal in different positions in its natural walking gait. A professionally trained field assistant identified the images based on a database of prior sightings stretching back almost ten years. All but a few zebras were reliably identified.",
+    "processing": "Only linux: extracting",
 }
 
 
@@ -55,28 +59,28 @@ class StripeSpotter(WildlifeDataset):
         exception_text = """Extracting works only on Linux. Please extract it manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#stripespotter"""
         if os.name == "posix":
-            os.system("zip -s- data-20110718.zip -O data-full.zip")
+            subprocess.run(["zip", "-s-", "data-20110718.zip", "-O", "data-full.zip"], check=True)
             if not os.path.exists("data-full.zip"):
-                raise Exception("Download or extraction failed. Check if zip is installed.")
-            os.system("unzip data-full.zip")
+                raise RuntimeError("Download or extraction failed. Check if zip is installed.")
+            subprocess.run(["unzip", "data-full.zip"], check=True)
             os.remove("data-20110718.zip")
             os.remove("data-20110718.z01")
             os.remove("data-20110718.z02")
             os.remove("data-full.zip")
         else:
-            raise Exception(exception_text)
+            raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
         # Find all images in root
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
 
         # Extract information about the images
         data["index"] = data["file"].str[-7:-4].astype(int)
         data = data[data["file"].str.startswith("img")]
 
         # Load additional information
-        data_aux = pd.read_csv(os.path.join(self.root, "data", "SightingData.csv"))
+        data_aux = pd.read_csv(os.path.join(root, "data", "SightingData.csv"))
         data = pd.merge(data, data_aux, how="left", left_on="index", right_on="#imgindex")
         data.loc[data["animal_name"].isnull(), "animal_name"] = self.unknown_name
 

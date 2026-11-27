@@ -90,6 +90,7 @@ class WildlifeDataset:
       saved_to_system_folder (bool): Specifies whether dataset is saved to system (hidden) folders.
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
+      check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
       transform (Callable): Applied transform when loading the image.
       img_load (str): Applied transform when loading the image.
       labels_string (List[str]): List of labels in strings.
@@ -122,6 +123,7 @@ class WildlifeDataset:
         remove_unknown: bool = False,
         remove_columns: bool = False,
         check_files: bool = True,
+        check_file_names: bool = True,
         load_label: bool = False,
         factorize_label: bool = False,
         col_path: str = "path",
@@ -143,6 +145,7 @@ class WildlifeDataset:
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
+            check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
             load_label (bool, optional): Whether dataset[k] should return only image or also identity.
             factorize_label (bool, optional): Whether labels are returned factorized (intergers) or original (possibly strings).
             col_path (str, optional): Column name containing image paths.
@@ -171,6 +174,7 @@ class WildlifeDataset:
         self.col_label = col_label
         self.remove_columns = remove_columns
         self.check_files = check_files
+        self.check_file_names = check_file_names
         # If df is not provided, create it
         if df is None:
             df = self.create_catalogue(**kwargs)
@@ -179,7 +183,8 @@ class WildlifeDataset:
                 warnings.warn(
                     "This dataset is not fully determined by its dataframe, so recreating it from df may be incomplete."
                 )
-        assert df is not None
+        if df is None:
+            raise ValueError(f"{self.__class__.__name__}.create_catalogue must return a pd.DataFrame, got None.")
 
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
@@ -300,13 +305,15 @@ class WildlifeDataset:
         return bool(pd.notna(key) and self._mask_reader.is_present(key))
 
     def compute_attributes(self) -> None:
+        if self.col_label not in self.df.columns:
+            raise ValueError(f"{self.col_label} must be in metadata columns")
         self.labels, self.labels_map = pd.factorize(self.df[self.col_label].to_numpy())
 
-    def get_subset(self, idx: list[int] | list[bool]) -> WildlifeDataset:
+    def get_subset(self, idx: list[int] | list[bool] | pd.Series | pd.Index) -> WildlifeDataset:
         """Returns a subset of the class.
 
         Args:
-            idx (Union[List[int], List[bool]]): Indices in the dataframe of the subset.
+            idx (list[int] | list[bool] | pd.Series | pd.Index): Indices or boolean mask of the subset.
 
         Returns:
             The subset class.
@@ -323,9 +330,20 @@ class WildlifeDataset:
         else:
             return path
 
+    def get_root(self) -> str:
+        """Returns `self.root`, raising if it was not provided.
+
+        Returns:
+            The dataset root directory.
+        """
+
+        if self.root is None:
+            raise ValueError("`root` must be provided for this operation.")
+        return self.root
+
     def set_absolute_paths(self) -> None:
         if self.root is not None:
-            self.df["path"] = self.root + os.path.sep + self.df["path"]
+            self.df[self.col_path] = self.root + os.path.sep + self.df[self.col_path]
             self.root = None
 
     def get_image(self, idx: int) -> Image.Image:
@@ -698,9 +716,9 @@ class WildlifeDataset:
                     df.loc[index, col] = new_identity
                     n_replaced += 1
             if n_replaced == 0:
-                print(f"File name {image_name} with identity {old_identity} was not found.")
+                logger.warning(f"File name {image_name} with identity {old_identity} was not found.")
             elif n_replaced > 1:
-                print(f"File name {image_name} with identity {old_identity} was found multiple times.")
+                logger.warning(f"File name {image_name} with identity {old_identity} was found multiple times.")
         return df
 
     def finalize_catalogue(
@@ -720,9 +738,7 @@ class WildlifeDataset:
             A full dataframe of the data, slightly modified.
         """
 
-        if df is None:
-            df = self.df
-        assert df is not None
+        df = self.df if df is None else df
         if self.update_wrong_labels:
             df = self.fix_labels(df)
         self.rename_column(df, "path", self.col_path)
@@ -735,15 +751,18 @@ class WildlifeDataset:
         self.check_unique_id(df)
         if self.check_files:
             self.check_files_exist(df[self.col_path])
-            self.check_files_names(df[self.col_path])
             if "segmentation" in df.columns:
                 self.check_files_exist(df["segmentation"])
+        if self.check_file_names:
+            self.check_files_names(df[self.col_path])
         return df
 
     def rename_column(self, df: pd.DataFrame, name_old, name_new):
         if name_old != name_new:
             if name_new in df.columns:
-                raise Exception(f"Column {name_old} already present in dataframe. Cannot rename {name_old} to it.")
+                raise ValueError(f"Column {name_old} already present in dataframe. Cannot rename {name_old} to it.")
+            elif name_old not in df.columns:
+                raise ValueError(f"Column {name_new} not present in dataframe. Cannot rename it.")
             else:
                 return df.rename({name_old: name_new}, axis=1, inplace=True)
 
@@ -754,12 +773,10 @@ class WildlifeDataset:
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
         """
 
-        if df is None:
-            df = self.df
-        assert df is not None
+        df = self.df if df is None else df
         for col_name in ["image_id", self.col_label, self.col_path]:
             if col_name not in df.columns:
-                raise Exception(f"Column {col_name} must be in the dataframe columns.")
+                raise ValueError(f"Column {col_name} must be in the dataframe columns.")
 
     def check_types_columns(self, df: pd.DataFrame | None = None) -> None:
         """Checks if columns are in correct formats.
@@ -773,16 +790,14 @@ class WildlifeDataset:
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
         """
 
-        if df is None:
-            df = self.df
-        assert df is not None
+        df = self.df if df is None else df
         requirements = [
             ("image_id", ["int", "str"]),
             (self.col_label, ["int", "str"]),
             (self.col_path, ["str"]),
             ("bbox", ["list_numeric"]),
             ("date", ["date"]),
-            ("keypoints", ["list_numeric"]),
+            ("keypoints", ["dict"]),
             ("position", ["str"]),
             ("species", ["str", "list"]),
             ("video", ["int"]),
@@ -806,6 +821,7 @@ class WildlifeDataset:
                 `str` (strings),
                 `list` (lists),
                 `list_numeric` (lists with numeric values),
+                `dict` (dicts),
                 `date` (dates as tested by `pd.to_datetime`).
         """
 
@@ -824,10 +840,18 @@ class WildlifeDataset:
         if "list_numeric" in allowed_types and pd.api.types.is_list_like(col):
             check = True
             for val in col:
-                if not pd.api.types.is_list_like(val) and not pd.api.types.is_numeric_dtype(pd.Series(val)):
+                if (
+                    isinstance(val, dict)
+                    or not pd.api.types.is_list_like(val)
+                    or not pd.api.types.is_numeric_dtype(pd.Series(val))
+                ):
                     check = False
                     break
             if check:
+                return None
+        if "dict" in allowed_types:
+            is_dict = [isinstance(val, dict) or utils.is_na(val) for val in col]
+            if all(is_dict):
                 return None
         if "date" in allowed_types:
             try:
@@ -835,7 +859,7 @@ class WildlifeDataset:
                 return None
             except Exception:
                 pass
-        raise Exception(f"Column {col_name} has wrong type. Allowed types = {allowed_types}")
+        raise ValueError(f"Column {col_name} has wrong type. Allowed types = {allowed_types}")
 
     def reorder_df(self, df: pd.DataFrame) -> pd.DataFrame:
         """Reorders rows and columns in the dataframe.
@@ -883,9 +907,7 @@ class WildlifeDataset:
             A full dataframe of the data, slightly modified.
         """
 
-        if df is None:
-            df = self.df
-        assert df is not None
+        df = self.df if df is None else df
         drop_cols = [c for c in df.columns if df[c].astype(str).nunique() == 1]
         return df.drop(columns=drop_cols)
 
@@ -896,11 +918,9 @@ class WildlifeDataset:
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
         """
 
-        if df is None:
-            df = self.df
-        assert df is not None
+        df = self.df if df is None else df
         if len(df["image_id"].unique()) != len(df):
-            raise Exception("Image ID not unique.")
+            raise ValueError("Image ID not unique.")
 
     def check_files_exist(self, col: pd.Series | str | None = None) -> None:
         """Checks if paths in a given column exist.
@@ -913,16 +933,13 @@ class WildlifeDataset:
             col = self.df[self.col_path]
         elif isinstance(col, str):
             col = self.df[col]
-        assert col is not None
         bad_paths = []
         for path in col:
             if isinstance(path, str) and not os.path.exists(self.get_absolute_path(path)):
                 bad_paths.append(path)
         if len(bad_paths) > 0:
-            print("The following non-existing images were identified.")
-            for path in bad_paths:
-                print(path)
-            raise Exception("Some files not found")
+            logger.warning("The following non-existing images were identified: %s", bad_paths)
+            raise FileNotFoundError("Some files not found")
 
     def check_files_names(self, col: pd.Series | str | None = None) -> None:
         """Checks if paths contain characters which may cause issues.
@@ -935,7 +952,6 @@ class WildlifeDataset:
             col = self.df[self.col_path]
         elif isinstance(col, str):
             col = self.df[col]
-        assert col is not None
         bad_names = []
         for path in col:
             if not isinstance(path, str):
@@ -945,10 +961,8 @@ class WildlifeDataset:
             except UnicodeEncodeError:
                 bad_names.append(path)
         if len(bad_names) > 0:
-            print("The following not ISO-8859-1 file names were identified.")
-            for path in bad_names:
-                print(path)
-            raise Exception("Non ISO-8859-1 characters in path may cause problems. Please change them.")
+            logger.warning("The following not ISO-8859-1 file names were identified: %s", bad_names)
+            raise ValueError("Non ISO-8859-1 characters in path may cause problems. Please change them.")
 
     def plot_grid(
         self,
@@ -1024,7 +1038,7 @@ class WildlifeDataset:
         if header_cols is not None:
             offset_h = 30
             if len(header_cols) != n_cols:
-                raise Exception("Length of header_cols must be the same as n_cols.")
+                raise ValueError("Length of header_cols must be the same as n_cols.")
         else:
             offset_h = 0
 
@@ -1077,6 +1091,71 @@ class WildlifeDataset:
                 pos_x = (i + 0.5) * img_w + i * offset
                 pos_y = offset_h / 2
                 plt.text(pos_x, pos_y, str(header), color=color, ha=ha, va=va, **kwargs)
+        return fig
+
+    def plot_keypoints(
+        self,
+        idx: int,
+        show_names: bool = True,
+        color: str | tuple[int, int, int] = "red",
+        keep_transform: bool = False,
+        radius: float | None = None,
+        font_size: int | None = None,
+        **kwargs,
+    ) -> Figure:
+        """Plots the image at position `idx` with its keypoints.
+
+        Keypoints are drawn onto the raw image before `img_load` (e.g. bbox cropping)
+        is applied, so they stay aligned with the loaded image.
+
+        Args:
+            idx (int): Position (not index) of the image in the dataframe.
+            show_names (bool, optional): Whether keypoint names are written next to the points.
+            color (Union[str, Tuple[int, int, int]], optional): Color of the points and names.
+            keep_transform (bool, optional): Whether `self.transform` is applied.
+            radius (Optional[float], optional): Radius of the points. None scales it with the image size.
+            font_size (Optional[int], optional): Font size of the names. None scales it with the image size.
+            **kwargs: Additional arguments passed to `ImageDraw.ellipse`.
+
+        Returns:
+            Figure: The plotted figure.
+        """
+
+        im = self.get_image(idx)
+
+        # Draw keypoints directly onto the raw image so that they stay aligned for bounding boxes
+        if "keypoints" in self.metadata.columns:
+            keypoints = self.metadata.iloc[idx]["keypoints"]
+            if not utils.is_na(keypoints):
+                if not isinstance(keypoints, dict):
+                    raise ValueError("keypoints must be a dict.")
+                # Scale marker/text size to the image so they stay readable on large images.
+                scale = max(im.size) / 400
+                if radius is None:
+                    radius = max(2, round(3 * scale))
+                if font_size is None:
+                    font_size = max(8, round(14 * scale))
+                font = ImageFont.truetype(font_manager.findfont(font_manager.FontProperties()), font_size)
+
+                draw = ImageDraw.Draw(im)
+                for name, point in keypoints.items():
+                    if utils.is_na(point) or len(point) < 2:
+                        continue
+                    x, y = point[0], point[1]
+                    if np.isnan(x) or np.isnan(y):
+                        continue
+                    draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color, **kwargs)
+                    if show_names:
+                        draw.text((x + radius, y - radius), str(name), fill=color, font=font)
+
+        # Apply img_load and transforms
+        im = self.apply_segmentation(im, idx)
+        if keep_transform and self.transform:
+            im = self.transform(im)
+
+        fig = plt.figure()
+        plt.imshow(im)
+        plt.axis("off")
         return fig
 
 

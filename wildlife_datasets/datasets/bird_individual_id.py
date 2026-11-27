@@ -1,3 +1,4 @@
+import logging
 import os
 import shutil
 
@@ -6,6 +7,8 @@ import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
+
+logger = logging.getLogger(__name__)
 
 summary = {
     "licenses": None,
@@ -16,6 +19,7 @@ summary = {
     "animals": {"sociable weaver", "zebra finch", "great tit"},
     "animals_simple": "birds",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2019,
     "reported_n_total": 50643,
     "reported_n_individuals": 50,
@@ -27,6 +31,9 @@ summary = {
     "cropped": False,
     "span": "15 days",
     "size": 70656,
+    "description": "BirdIndividualID is a collection of three separate bird datasets: sociable weavers at Benfontein Nature Reserve in Kimberley, South Africa, wild great tits in Möggingen, Germany and captive zebra finches at the same place. The individuals of sociable weavers and great tits were fitted with PIT-tags as nestlings, or when trapped in mist-nets as adults. The collection of labelled pictures in the wild was automated by combining RFID technology, single-board computers (Raspberry Pi), Pi cameras and artificial feeders. The authors fitted RFID antenna to small perches placed in front of bird feeders filled with seeds. The RFID data logger was then directly connected to a Raspberry Pi with a camera. When the RFID data logger detected a bird, it sent the individual's PIT-tag code to the Raspberry Pi, which took a picture. The cages of captive zebra finches were divided into equally sized partitions with a net, allowing us to take pictures from individual birds without completely socially isolating them. Besides the full images, they provided segmentated images of all birds. This is the only dataset, where authors admitted that part of the labels are wrong. This stemmed from the automatic procedure of labelling, where multiple birds sometimes entered the artificial feeder and the camera took a picture of the wrong bird. They manually checked the sociable weaver images and 4.4% images were confirmed to be mislabelled.",
+    "processing": "Manual download",
+    "modifications": "Few images removed",
 }
 
 
@@ -41,7 +48,7 @@ class BirdIndividualID(WildlifeDataset):
     def _download(cls) -> None:
         exception_text = """Dataset must be downloaded manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#birdindividualid"""
-        raise Exception(exception_text)
+        raise RuntimeError(exception_text)
 
     @classmethod
     def _extract(cls):
@@ -58,8 +65,8 @@ class BirdIndividualID(WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Find all images in root
-        assert self.root is not None
-        path = os.path.join(self.root, self.prefix1, self.prefix2)
+        root = self.get_root()
+        path = os.path.join(root, self.prefix1, self.prefix2)
         data = utils.find_images(path)
         folders = data["path"].str.split(os.path.sep, expand=True)
 
@@ -98,7 +105,7 @@ class BirdIndividualID(WildlifeDataset):
         )
 
         # Add images without labels
-        path = os.path.join(self.root, self.prefix1, "New_birds")
+        path = os.path.join(root, self.prefix1, "New_birds")
         data = utils.find_images(path)
         species = data["path"]
         date = data["file"].apply(lambda x: self.extract_date(x))
@@ -154,12 +161,12 @@ class BirdIndividualIDSegmented(BirdIndividualID):
 
     @classmethod
     def get_data(cls, root, force=False, **kwargs):
-        print(cls.warning)
+        logger.warning(cls.warning)
 
     @classmethod
     def _download(cls):
-        print(cls.warning)
+        logger.warning(cls.warning)
 
     @classmethod
     def _extract(cls):
-        print(cls.warning)
+        logger.warning(cls.warning)

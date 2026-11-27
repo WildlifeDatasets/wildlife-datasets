@@ -15,6 +15,7 @@ summary = {
     "animals": {"rhesus macaque"},
     "animals_simple": "macaques",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2018,
     "reported_n_total": 6460,
     "reported_n_individuals": 34,
@@ -26,6 +27,7 @@ summary = {
     "cropped": True,
     "span": "1.4 years",
     "size": 12,
+    "description": "MacaqueFaces shows the faces of group-housed rhesus macaques at a breeding facility in large indoor enclosures. To allow the care staff to identify individuals, the animals at the colony the monkeys were tattooed with an abbreviation of their ID on their chests. High definition video footage was collected. Each video was annotated with the date and group information. Faces were semi-automatically extracted from videos and random frames were selected for each individual. Only adults were included as the facial features of infants changed substantially over the one year filming period.",
 }
 
 
@@ -42,8 +44,8 @@ class MacaqueFaces(DownloadURL, WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Load information about the dataset
-        assert self.root is not None
-        data = pd.read_csv(os.path.join(self.root, "MacaqueFaces_ImageInfo.csv"))
+        root = self.get_root()
+        data = pd.read_csv(os.path.join(root, "MacaqueFaces_ImageInfo.csv"))
         date_taken = [datetime.datetime.strptime(date, "%d-%m-%Y").strftime("%Y-%m-%d") for date in data["DateTaken"]]
 
         # Finalize the dataframe

@@ -15,6 +15,7 @@ summary = {
     "animals": {"lion"},
     "animals_simple": "lions",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2020,
     "reported_n_total": 750,
     "reported_n_individuals": 98,
@@ -26,6 +27,7 @@ summary = {
     "cropped": True,
     "span": "unknown",
     "size": 495,
+    "description": "LionData and NyalaData contain images of lions and nyalas collected from Mara Masia project in Kenya. While images in NyalaData are relatively uniform nad show the image of the whole nyalas, LionData depict various lion details such as ears or noses.",
 }
 
 
@@ -37,8 +39,8 @@ class LionData(DownloadURL, WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Find all images in root
-        assert self.root is not None
-        data = utils.find_images(self.root)
+        root = self.get_root()
+        data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
 
         # Finalize the dataframe

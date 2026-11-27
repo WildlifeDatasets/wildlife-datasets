@@ -15,6 +15,7 @@ summary = {
     "animals": {"lynx"},
     "animals_simple": "cats",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2025,
     "reported_n_total": 37440,
     "reported_n_individuals": 219,
@@ -78,8 +79,8 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
         """
 
         # Load metadata
-        assert self.root is not None
-        metadata_path = os.path.join(self.root, "metadata.csv")
+        root = self.get_root()
+        metadata_path = os.path.join(root, "metadata.csv")
         df = pd.read_csv(metadata_path)
 
         # Add required columns
@@ -109,6 +110,7 @@ summary_v2 = {
     "animals": {"lynx"},
     "animals_simple": "cats",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2025,
     "reported_n_total": 39760,
     "reported_n_individuals": 319,
@@ -120,6 +122,8 @@ summary_v2 = {
     "cropped": False,
     "span": "15 years",
     "size": 11000,
+    "description": "The CzechLynx dataset includes real camera-trap photographs and synthetic samples of the Eurasian lynx (Lynx lynx), organized around three computer-vision tasks: individual identification, pose estimation, and instance segmentation. It spans more than 15 years and covers two regions in Central Europe (Southwest Bohemia and the Western Carpathians).\nCzechLynx includes more than 30k camera trap images annotated with segmentation masks, identity labels, and 20-point skeletons and covers 219 unique individuals across 15 years of systematic monitoring in two geographically distinct regions: Southwest Bohemia and the Western Carpathians. To increase the data variability, we create a complementary synthetic set with more than 100k photorealistic images generated via a Unity-based pipeline and diffusion-driven text-to-texture modeling, covering diverse environments, poses, and coat-pattern variations. To allow testing generalization across spatial and temporal domains, we define three tailored evaluation protocols/splits: (i) geo-aware, (ii) time-aware open-set, and (iii) time-aware closed-set.",
+    "processing": "Kaggle required",
 }
 
 
@@ -153,6 +157,7 @@ class CzechLynxv2(CzechLynx):
                 - source (str): Dataset partition or region (e.g., 'beskydy').
                 - date (datetime): Observation date. Converted to `datetime`.
                 - mask (dict): Segmentation mask for the animal.
+                - keypoints (dict): Pose keypoints of the animal (head, legs, ...).
                 - relative_age (float): Age estimate relative to first appearance.
                 - encounter (int): Unique encounter identifier.
                 - coat_pattern (str): Coat pattern or marking description.
@@ -161,7 +166,6 @@ class CzechLynxv2(CzechLynx):
                 - latitude (float): Latitude of the observation point.
                 - longitude (float): Longitude of the observation point.
                 - trap_id (str): Unique identifier for the camera trap.
-                - pose (dict): Pose of the animals (head, legs, ...).
                 - split-geo_aware (str): Spatial split category.
                 - split-time_open (str): Time-aware open-world split.
                 - split-time_closed (str): Time-aware closed-world split.
@@ -170,18 +174,19 @@ class CzechLynxv2(CzechLynx):
         Notes:
             - The `unique_name` column is renamed to `identity` and then dropped.
             - The `mask` column is renamed to `segmentation` and then dropped.
+            - The `pose` column is renamed to `keypoints` and then dropped.
             - No filtering is applied to the split; the selected column is kept for downstream use.
             - All metadata columns are retained except explicitly replaced ones.
         """
 
         # Load real metadata
-        assert self.root is not None
-        metadata_path = os.path.join(self.root, "CzechLynxDataset-Metadata-Real.csv")
+        root = self.get_root()
+        metadata_path = os.path.join(root, "CzechLynxDataset-Metadata-Real.csv")
         df1 = pd.read_csv(metadata_path)
         df1["real_animal"] = True
 
         # Load synthetic metadata
-        metadata_path = os.path.join(self.root, "CzechLynxDataset-Metadata-Synthetic.csv")
+        metadata_path = os.path.join(root, "CzechLynxDataset-Metadata-Synthetic.csv")
         df2 = pd.read_csv(metadata_path)
         df2["real_animal"] = False
 
@@ -197,9 +202,17 @@ class CzechLynxv2(CzechLynx):
         # Keep only selected split column, rename it
         df["original_split"] = df[split]
         df["segmentation"] = df["mask"].apply(parse_bbox_mask)
-        df["pose"] = df["pose"].apply(parse_bbox_mask)
+        df["keypoints"] = df["pose"].apply(parse_bbox_mask)
         df.drop(
-            columns=["unique_name", "split-geo_aware", "split-time_open", "split-time_closed", "split-pose", "mask"],
+            columns=[
+                "unique_name",
+                "split-geo_aware",
+                "split-time_open",
+                "split-time_closed",
+                "split-pose",
+                "mask",
+                "pose",
+            ],
             inplace=True,
         )
 

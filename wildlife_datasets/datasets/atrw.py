@@ -15,6 +15,7 @@ summary = {
     "animals": {"amur tiger"},
     "animals_simple": "tigers",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2019,
     "reported_n_total": 9496,
     "reported_n_individuals": 92,
@@ -26,6 +27,7 @@ summary = {
     "cropped": False,
     "span": "short",
     "size": 1760,
+    "description": "The ATRW (Amur Tiger Re-identification in the Wild) dataset was collected with the help of WWF in ten zoos in China. The images were extracted from videos. Besides tiger re-identification, the dataset can also be used for tiger detection and pose estimation.",
 }
 
 
@@ -33,6 +35,23 @@ class ATRW(WildlifeDataset):
     summary = summary
     url = "https://github.com/cvwc2019/ATRWEvalScript/archive/refs/heads/main.zip"
     archive = "main.zip"
+    keypoint_names = (
+        "left_ear",
+        "right_ear",
+        "nose",
+        "right_shoulder",
+        "right_front_paw",
+        "left_shoulder",
+        "left_front_paw",
+        "right_hip",
+        "right_knee",
+        "right_back_paw",
+        "left_hip",
+        "left_knee",
+        "left_back_paw",
+        "tail",
+        "center",
+    )
     downloads = [
         # Wild dataset (Detection)
         (
@@ -75,9 +94,9 @@ class ATRW(WildlifeDataset):
 
     def create_catalogue(self) -> pd.DataFrame:
         # Load information for the reid_train part of the dataset
-        assert self.root is not None
+        root = self.get_root()
         ids = pd.read_csv(
-            os.path.join(self.root, "atrw_anno_reid_train", "reid_list_train.csv"),
+            os.path.join(root, "atrw_anno_reid_train", "reid_list_train.csv"),
             names=["identity", "path"],
             header=None,
         )
@@ -85,13 +104,16 @@ class ATRW(WildlifeDataset):
         ids["original_split"] = "train"
 
         # Load keypoints for the reid_train part of the dataset
-        with open(os.path.join(self.root, "atrw_anno_reid_train", "reid_keypoints_train.json")) as file:
+        with open(os.path.join(root, "atrw_anno_reid_train", "reid_keypoints_train.json")) as file:
             keypoints = json.load(file)
         df_keypoints = {
             "path": pd.Series(keypoints.keys()),
             "keypoints": pd.Series(list(pd.DataFrame([keypoints[key] for key in keypoints.keys()]).to_numpy())),
         }
         data = pd.DataFrame(df_keypoints)
+        data["keypoints"] = data["keypoints"].apply(
+            lambda kp: utils.keypoints_to_dict(kp, self.keypoint_names, values_per_point=3)
+        )
 
         # Merge information for the reid_train part of the dataset
         df_train = pd.merge(ids, data, on="path", how="left")
@@ -99,13 +121,11 @@ class ATRW(WildlifeDataset):
 
         # Load information for the test_plain part of the dataset
         with open(
-            os.path.join(self.root, "eval_script", "ATRWEvalScript-main", "annotations", "gt_test_plain.json")
+            os.path.join(root, "eval_script", "ATRWEvalScript-main", "annotations", "gt_test_plain.json")
         ) as file:
             identity = json.load(file)
         identity = pd.DataFrame(identity)
-        ids = pd.read_csv(
-            os.path.join(self.root, "atrw_anno_reid_test", "reid_list_test.csv"), names=["path"], header=None
-        )
+        ids = pd.read_csv(os.path.join(root, "atrw_anno_reid_test", "reid_list_test.csv"), names=["path"], header=None)
         ids["id"] = ids["path"].str.split(".", expand=True)[0].astype(int)
         ids["original_split"] = "test"
         ids = pd.merge(ids, identity, left_on="id", right_on="imgid", how="left")
@@ -113,24 +133,25 @@ class ATRW(WildlifeDataset):
         ids.rename(columns={"entityid": "identity"}, inplace=True)
 
         # Load keypoints for the test part of the dataset
-        with open(os.path.join(self.root, "atrw_anno_reid_test", "reid_keypoints_test.json")) as file:
+        with open(os.path.join(root, "atrw_anno_reid_test", "reid_keypoints_test.json")) as file:
             keypoints = json.load(file)
         df_keypoints = {
             "path": pd.Series(keypoints.keys()),
             "keypoints": pd.Series(list(pd.DataFrame([keypoints[key] for key in keypoints.keys()]).to_numpy())),
         }
         data = pd.DataFrame(df_keypoints)
+        data["keypoints"] = data["keypoints"].apply(
+            lambda kp: utils.keypoints_to_dict(kp, self.keypoint_names, values_per_point=3)
+        )
 
         # Merge information for the test_plain part of the dataset
         df_test1 = pd.merge(ids, data, on="path", how="left")
         df_test1["path"] = "atrw_reid_test" + os.path.sep + "test" + os.path.sep + df_test1["path"]
 
         # Load information for the test_wild part of the dataset
-        with open(
-            os.path.join(self.root, "eval_script", "ATRWEvalScript-main", "annotations", "gt_test_wild.json")
-        ) as file:
+        with open(os.path.join(root, "eval_script", "ATRWEvalScript-main", "annotations", "gt_test_wild.json")) as file:
             identity = json.load(file)
-        ids = utils.find_images(os.path.join(self.root, "atrw_detection_test", "test"))
+        ids = utils.find_images(os.path.join(root, "atrw_detection_test", "test"))
         ids["imgid"] = ids["file"].str.split(".", expand=True)[0].astype("int")
         entries = []
         for key in identity.keys():

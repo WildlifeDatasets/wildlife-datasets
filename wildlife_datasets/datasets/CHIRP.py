@@ -1,6 +1,8 @@
+import glob
 import os
 import re
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -14,8 +16,9 @@ summary = {
     "publication_url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Chan_CHIRP_dataset_towards_long-term_individual-level_behavioral_monitoring_of_bird_populations_CVPR_2026_paper.pdf",
     "cite": "chan2026chirp",
     "animals": {"Siberian Jay"},
-    "animals_simple": "bird",
+    "animals_simple": "birds",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2026,
     "reported_n_total": 402750,
     "reported_n_individuals": 182,
@@ -27,6 +30,7 @@ summary = {
     "cropped": True,
     "span": "3 years",
     "size": 19964,
+    "description": "The CHIRP video Re-ID dataset is part of a larger dataset covering a range of computer vision tasks, including object detection, keypoint estimation and action recognition of a wild population of Siberian Jays (*Perisoreus infaustus*) in Swedish Laplands. The video Re-ID dataset contains 16,109 samples across 183 unique individuals, on average 89 samples per individuals spanning multiple years. Each sample consists of 25 frames (1 second) for video re-id. All birds in the dataset are fitted with a unique combination of 3-4 colour rings on their legs, which can aid individual identification.",
 }
 
 
@@ -67,20 +71,51 @@ class CHIRP(WildlifeDataset):
                         progress.update(len(chunk))
 
         if not os.path.exists(archive) or os.path.getsize(archive) == 0:
-            raise Exception("Download failed.")
+            raise RuntimeError("Download failed.")
 
     @classmethod
     def _extract(cls, archive: str | None = None) -> None:
         utils.extract_archive(archive or cls.archive, delete=True)
 
-    def create_catalogue(self) -> pd.DataFrame:
-        """Creates catalogue for CHIRP dataset."""
+    @staticmethod
+    def _load_keypoints(root: str, img_paths: pd.Series) -> pd.Series:
+        """Loads per-frame model-predicted keypoints from the `keypoints.csv` sidecar files.
 
-        assert self.root is not None
-        possible_neighbour = pd.read_csv(os.path.join(self.root, "ReID", "PossibleBirds_Neighbours.csv"))
-        possible_territory = pd.read_csv(os.path.join(self.root, "ReID", "PossibleBirds_Territory.csv"))
+        Each `data/{bird_id}/{video_territory}/` directory contains a `keypoints.csv` with
+        one row per (image, keypoint) pair (columns `img`, `Keypoint`, `x`, `y`, `conf`).
+        These are aggregated into a single dict per image, keyed by `img_paths`.
+        """
 
-        data = pd.read_csv(os.path.join(self.root, "ReID", "Annotation.csv"))
+        keypoints_files = glob.glob(os.path.join(root, "ReID", "data", "*", "*", "keypoints.csv"))
+        if not keypoints_files:
+            return pd.Series(np.nan, index=img_paths.index)
+
+        long_df = pd.concat(
+            (pd.read_csv(file, usecols=["img", "Keypoint", "x", "y", "conf"]) for file in keypoints_files),
+            ignore_index=True,
+        )
+
+        def build_entry(group: pd.DataFrame) -> dict:
+            return {row.Keypoint: (row.x, row.y, row.conf) for row in group.itertuples()}
+
+        per_image = long_df.groupby("img")[["Keypoint", "x", "y", "conf"]].apply(build_entry)
+        return img_paths.map(per_image)
+
+    def create_catalogue(self, load_keypoints: bool = False) -> pd.DataFrame:
+        """Creates catalogue for CHIRP dataset.
+
+        Args:
+            load_keypoints (bool, optional): Whether to load the per-frame model-predicted
+                keypoints (13-point bird pose) into a `keypoints` column. Scans all
+                `keypoints.csv` sidecar files under `ReID/data/`, which is slow, so it is
+                opt-in.
+        """
+
+        root = self.get_root()
+        possible_neighbour = pd.read_csv(os.path.join(root, "ReID", "PossibleBirds_Neighbours.csv"))
+        possible_territory = pd.read_csv(os.path.join(root, "ReID", "PossibleBirds_Territory.csv"))
+
+        data = pd.read_csv(os.path.join(root, "ReID", "Annotation.csv"))
         df = pd.DataFrame(
             {
                 "image_id": data.index,
@@ -101,4 +136,6 @@ class CHIRP(WildlifeDataset):
                 "possible_neighbour": data["Video"].map(possible_neighbour.set_index("Video")["PossibleBirds"]),
             }
         )
+        if load_keypoints:
+            df["keypoints"] = self._load_keypoints(root, data["img"].astype(str))
         return self.finalize_catalogue(df)

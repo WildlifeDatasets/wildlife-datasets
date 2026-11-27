@@ -15,6 +15,7 @@ summary = {
     "animals": {"Hula painted frog"},
     "animals_simple": "frogs",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2026,
     "reported_n_total": 1233,
     "reported_n_individuals": 191,
@@ -26,17 +27,20 @@ summary = {
     "cropped": True,
     "span": "8 years",
     "size": 7000,
+    "description": "This dataset contains labeled and unlabeled images of the Hula painted frog (Latonia nigriventer), a critically endangered amphibian endemic to the Hula Valley, Israel, collected in the field across multiple observation dates to support automatic photo-identification and long-term population monitoring of the species. A subset of images was manually annotated with individual identities by domain experts, while a second subset has identities inferred using the method described in the associated publication, with individual numbering kept consistent between the two. In total, the dataset comprises 1,232 expert-labeled images, 1,691 images with inferred identities, and an additional 717 images not used in the paper's analyses, of which 314 carry expert-annotated identities and the remainder are unlabeled.",
 }
 
 
 def get_date(x):
     x_split = x.split("-")
-    assert len(x_split) == 2
+    if len(x_split) != 2:
+        raise ValueError(f"Date {x} could not be split into year and month_day.")
     year, month_day = x_split
 
     # Check whether it ends with a letter
     m = re.fullmatch(r"(\d+)([a-z]?)", month_day)
-    assert m is not None
+    if m is None:
+        raise ValueError(f"Date {x} has an unrecognized month_day format.")
 
     # Convert the letter into day (no -> 1, a -> 2, b -> 3, ...)
     month = int(m.group(1))
@@ -78,11 +82,12 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
                 - inferred (str | None): identity prediction, when the try label is missing.
         """
 
-        labeled = pd.read_csv(f"{self.root}/labeled.csv")
+        root = self.get_root()
+        labeled = pd.read_csv(f"{root}/labeled.csv")
         labeled["path"] = "labeled" + os.path.sep + labeled["rel_path"].str.replace("/", os.path.sep)
-        unlabeled = pd.read_csv(f"{self.root}/unlabeled.csv")
+        unlabeled = pd.read_csv(f"{root}/unlabeled.csv")
         unlabeled["path"] = "unlabeled" + os.path.sep + unlabeled["rel_path"].str.replace("/", os.path.sep)
-        extra = pd.read_csv(f"{self.root}/extra.csv")
+        extra = pd.read_csv(f"{root}/extra.csv")
         extra["path"] = "extra" + os.path.sep + extra["rel_path"].str.replace("/", os.path.sep)
 
         df = pd.concat((labeled, unlabeled, extra))

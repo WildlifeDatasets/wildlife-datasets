@@ -1,10 +1,12 @@
 import ast
 import hashlib
 import io
+import logging
 import os
 import shutil
 import urllib.request
 import warnings
+from collections.abc import Sequence
 from contextlib import contextmanager
 
 import cv2
@@ -13,6 +15,8 @@ import pandas as pd
 import requests
 from PIL import Image, ImageOps
 from tqdm import tqdm
+
+logger = logging.getLogger(__name__)
 
 
 def load_image(path: str, max_size: int | None = None) -> Image.Image:
@@ -67,12 +71,14 @@ def crop_black(img: Image.Image) -> Image.Image:
     """
 
     y_nonzero, x_nonzero, _ = np.nonzero(np.asarray(img))
+    if x_nonzero.size == 0:
+        return img
     return img.crop(
         (
             int(np.min(x_nonzero)),
             int(np.min(y_nonzero)),
-            int(np.max(x_nonzero)),
-            int(np.max(y_nonzero)),
+            int(np.max(x_nonzero)) + 1,
+            int(np.max(y_nonzero)) + 1,
         )
     )
 
@@ -88,12 +94,14 @@ def crop_white(img: Image.Image) -> Image.Image:
     """
 
     y_nonzero, x_nonzero, _ = np.nonzero(np.asarray(ImageOps.invert(img)))
+    if x_nonzero.size == 0:
+        return img
     return img.crop(
         (
             int(np.min(x_nonzero)),
             int(np.min(y_nonzero)),
-            int(np.max(x_nonzero)),
-            int(np.max(y_nonzero)),
+            int(np.max(x_nonzero)) + 1,
+            int(np.max(y_nonzero)) + 1,
         )
     )
 
@@ -111,7 +119,6 @@ def find_images(
         Dataframe of relative paths of the images.
     """
 
-    # TODO: does not handle heic (CatIndividualImages) and webp images (ReunionTurtles)
     data = []
     for path, directories, files in os.walk(root):
         for file in files:
@@ -149,7 +156,8 @@ def create_id(string_col: pd.Series) -> pd.Series:
     """
 
     entity_id = string_col.apply(lambda x: hashlib.md5(x.encode()).hexdigest()[:16])
-    assert len(entity_id.unique()) == len(entity_id)
+    if len(entity_id.unique()) != len(entity_id):
+        raise ValueError("Generated ids are not unique.")
     return entity_id
 
 
@@ -218,6 +226,47 @@ def is_annotation_bbox(segmentation: list[float], bbox: list[float], tol: float 
     return True
 
 
+def keypoints_to_dict(
+    keypoints, names: Sequence[str], values_per_point: int = 2
+) -> dict[str, tuple[float, float]] | None:
+    """Converts a flat keypoints array into a dict mapping keypoint name to (x, y).
+
+    Args:
+        keypoints: Flat sequence ordered as [x1, y1, (v1,) x2, y2, (v2,) ...], or a
+            missing value (e.g. `nan`).
+        names (Sequence[str]): Name of each keypoint, in the same order as `keypoints`.
+        values_per_point (int, optional): 2 for (x, y) points, or 3 for (x, y, visibility)
+            COCO-style points. A point is omitted from the result (rather than kept as NaN)
+            if its coordinates are missing, or, for the 3-value form, if visibility is 0.
+
+    Returns:
+        Dict mapping keypoint name to (x, y), or `None` if it is missing or no keypoint is present.
+    """
+
+    if is_na(keypoints):
+        return None
+
+    keypoints = np.asarray(keypoints, dtype=float)
+    if keypoints.size != values_per_point * len(names):
+        raise ValueError(
+            f"Expected {values_per_point} * {len(names)} = {values_per_point * len(names)} values, got {keypoints.size}."
+        )
+
+    points = keypoints.reshape(-1, values_per_point)
+    result = {}
+    for name, point in zip(names, points):
+        if values_per_point == 3:
+            x, y, visibility = point
+            if visibility == 0 or np.isnan(x) or np.isnan(y):
+                continue
+        else:
+            x, y = point
+            if np.isnan(x) or np.isnan(y):
+                continue
+        result[name] = (x, y)
+    return result if result else None
+
+
 class ProgressBar(tqdm):
     def update_to(self, b=1, bsize=1, tsize=None):
         if tsize is not None:
@@ -253,12 +302,16 @@ def data_directory(dir):
 
 
 def gdown_download(url, archive, exception_text=""):
-    import gdown
+    try:
+        import gdown
+    except ImportError as e:
+        raise ImportError(
+            "Downloading this dataset requires gdown. Install it via: pip install wildlife_datasets[full]"
+        ) from e
 
     gdown.download(url, archive, quiet=False)
     if not os.path.exists(archive):
-        print(exception_text)
-        raise Exception(exception_text)
+        raise RuntimeError(exception_text)
 
 
 def get_split(x, data_train, data_test):
@@ -308,16 +361,17 @@ def download_image(url, headers=None, file_name=None):
                 f.write(response.content)
         return img
     elif response.status_code == 404:
-        print(f"Image not found (404). Skipping... {url}")
+        logger.warning(f"Image not found (404). Skipping... {url}")
     else:
-        print(f"Failed to download image with status code {response.status_code}. {url}")
+        message = f"Failed to download image with status code {response.status_code}. {url}"
         try:
-            message = response.content.decode("utf-8")
-            message = message.split("<Details>")[1]
-            message = message.split("</Details>")[0]
-            print(message)
+            details = response.content.decode("utf-8")
+            details = details.split("<Details>")[1]
+            details = details.split("</Details>")[0]
+            message += f" {details}"
         except Exception:
             pass
+        logger.warning(message)
     return None
 
 
@@ -345,6 +399,8 @@ def get_persistent_id(paths: pd.Series) -> pd.Series:
     counts = folders.nunique()
     varying = counts[counts > 1]
     if varying.empty:
+        if len(paths) == 1:
+            return create_id(paths.str.split(os.path.sep).apply(lambda x: "/".join(x)))
         raise ValueError("All entries are the same")
     idx = varying.index.min()
     return create_id(paths.str.split(os.path.sep).apply(lambda x: "/".join(x[idx:])))
@@ -371,6 +427,10 @@ def delete_corrupted_images(
         if os.path.exists(full_name) and name.lower().endswith(img_extensions):
             try:
                 load_image(full_name)
-                print(f"File is not corrupted: {full_name}")
+                logger.warning(f"File is not corrupted: {full_name}")
             except ValueError:
                 os.remove(full_name)
+
+
+def is_na(x) -> bool:
+    return x is None or (np.isscalar(x) and pd.isna(x))
