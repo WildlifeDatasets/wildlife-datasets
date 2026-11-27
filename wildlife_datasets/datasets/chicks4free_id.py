@@ -9,11 +9,12 @@ summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
     "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
     "url": "https://huggingface.co/datasets/dariakern/Chicks4FreeID",
-    "publication_url": None,
+    "publication_url": "https://www.mdpi.com/2076-2615/15/1/1",
     "cite": "kern2024towards",
     "animals": {"chickens"},
     "animals_simple": "chickens",
     "real_animals": True,
+    "original_dataset": True,
     "year": 2024,
     "reported_n_total": 1146,
     "reported_n_individuals": 50,
@@ -25,12 +26,14 @@ summary = {
     "cropped": True,
     "span": "short",
     "size": 1401,
+    "description": 'The Chicks4FreeID dataset contains top-down view images of individually segmented and annotated chickens (with roosters and ducks also possibly present and labeled as such). 11 different coops with 54 individuals were visited for manual data collection. Each of the 677 images depicts at least one chicken. The identities of the 50 chickens, 2 roosters and 2 ducks were annotated for a total of 1270 animal instances. Annotation additionally contains visibility ratings of "best", "good", and "bad" for each animal instance.',
 }
 
 
 class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
     summary = summary
     hf_url = "dariakern/Chicks4FreeID"
+    image_column = "crop"
 
     @classmethod
     def _download(cls, hf_option="chicken-re-id-all-visibility"):
@@ -39,24 +42,17 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
     def create_catalogue(self, hf_option="chicken-re-id-all-visibility") -> pd.DataFrame:
         dataset = load_dataset(self.hf_url, hf_option)
 
-        self.n_train = dataset["train"].num_rows
-        self.n_test = dataset["test"].num_rows
+        n_train = dataset["train"].num_rows
+        n_test = dataset["test"].num_rows
         self.dataset = dataset
         df = pd.DataFrame(
             {
-                "image_id": range(self.n_train + self.n_test),
+                "image_id": range(n_train + n_test),
                 "identity": list(dataset["train"]["identity"]) + list(dataset["test"]["identity"]),
                 "path": np.nan,
-                "split_original": self.n_train * ["train"] + self.n_test * ["test"],
+                "split_original": n_train * ["train"] + n_test * ["test"],
+                "hf_index": list(range(n_train)) + list(range(n_test)),
             }
         )
 
         return self.finalize_catalogue(df)
-
-    def get_image(self, idx):
-        # Catalogue IDs retain the original backend positions after subsetting.
-        source_idx = int(self.df.iloc[idx]["image_id"])
-        if source_idx < self.n_train:
-            return self.dataset["train"][source_idx]["crop"]
-        else:
-            return self.dataset["test"][source_idx - self.n_train]["crop"]

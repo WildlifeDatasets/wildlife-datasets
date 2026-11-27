@@ -26,27 +26,29 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
 ]
-dependencies=[
-          'numpy>=1.19.4',
-          'pandas>=1.1.4',
-          'tqdm>=4.62.3',
-          'opencv-python>=4.5.5.62',
-          'Pillow>=9.1.0',
-          'scikit-learn>=1.0.1',
-          'matplotlib>=3.5.1',
-          'pycocotools>=2.0.1',
-          'networkx',
-          'datasets',
-          'huggingface-hub>=0.20',
-          'pyarrow>=14',
-          'gdown',
-          'kaggle',
-          'pyinaturalist',
-          'python-docx',
-          "notebook>=7.6.3",
+dependencies = [
+    "numpy>=1.19.4",
+    "pandas>=1.1.4",
+    "tqdm>=4.62.3",
+    "opencv-python>=4.5.5.62",
+    "Pillow>=9.1.0",
+    "scikit-learn>=1.0.1",
+    "matplotlib>=3.5.1",
+    "pycocotools>=2.0",
+    "networkx",
+    "datasets",
+    "huggingface-hub>=0.20",
+    "pyarrow>=14",
+    "kaggle",
+    "pyinaturalist",
 ]
 
 [project.optional-dependencies]
+full = [
+    "pillow-heif",
+    "gdown",
+    "python-docx",
+]
 inpainting = [
     "onnxruntime>=1.21",
     "onnx>=1.17",
