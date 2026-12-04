@@ -19,10 +19,9 @@ from matplotlib.figure import Figure
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
+from .mask_transforms import CFR_FILL, IMG_LOAD, Mask, mask_bbox
 
 logger = logging.getLogger(__name__)
-
-_CFR_FILL = np.array((123, 116, 103), dtype=np.uint8)
 
 
 @dataclass
@@ -69,12 +68,16 @@ class DatasetImage:
     @property
     def foreground(self) -> Image.Image:
         """Animal foreground with the background filled by the ImageNet RGB mean."""
-        return self._view(np.asarray(self.image), _CFR_FILL)
+        if self.mask is None:
+            raise ValueError("This image has no foreground mask; CFR views are unavailable.")
+        return Mask(fill=CFR_FILL)(self)
 
     @property
     def background(self) -> Image.Image:
         """Background with the animal filled by the ImageNet RGB mean."""
-        return self._view(_CFR_FILL, np.asarray(self.image))
+        if self.mask is None:
+            raise ValueError("This image has no foreground mask; CFR views are unavailable.")
+        return Mask(invert=True, fill=CFR_FILL)(self)
 
     @property
     def shortcut(self) -> Image.Image:
@@ -84,7 +87,7 @@ class DatasetImage:
     @property
     def silhouette(self) -> Image.Image:
         """Black animal silhouette on the ImageNet RGB mean background."""
-        return self._view(np.zeros(3, dtype=np.uint8), _CFR_FILL)
+        return self._view(np.zeros(3, dtype=np.uint8), np.array(CFR_FILL, dtype=np.uint8))
 
     @property
     def cfr_views(self) -> dict[str, Image.Image]:
@@ -117,7 +120,7 @@ class WildlifeDataset:
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
       transform (Callable): Applied transform when loading the image.
-      img_load (str): Applied transform when loading the image.
+      img_load (str | Callable): Mask transform applied to the loaded item, see `__init__`.
       labels_string (List[str]): List of labels in strings.
       load_label (bool): Whether dataset[k] should return only image or also identity.
       factorize_label (bool): Whether labels are returned factorized (intergers) or original (possibly strings).
@@ -144,7 +147,7 @@ class WildlifeDataset:
         df: pd.DataFrame | None = None,
         update_wrong_labels: bool = True,
         transform: Callable | None = None,
-        img_load: str = "full",
+        img_load: str | Callable = "full",
         remove_unknown: bool = False,
         remove_columns: bool = False,
         check_files: bool = True,
@@ -154,7 +157,6 @@ class WildlifeDataset:
         col_path: str = "path",
         col_label: str = "identity",
         masks: bool | None = None,
-        mask_transform: Callable | None = None,
         **kwargs,
     ) -> None:
         """Initializes the class.
@@ -167,7 +169,9 @@ class WildlifeDataset:
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
             update_wrong_labels (bool, optional): Whether `fix_labels` should be called.
             transform (Optional[Callable], optional): Applied transform when loading the image.
-            img_load (str, optional): Applied transform when loading the image.
+            img_load (str | Callable, optional): Mask transform applied to the loaded item before `transform`.
+                Either a name from `mask_transforms.IMG_LOAD` or "auto", or a callable that creates
+                one image or a dict of images from the item (see `DatasetImage.apply_transforms`).
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
@@ -179,8 +183,6 @@ class WildlifeDataset:
             masks (bool | None): Detect native and cached masks by default, without
                 downloading. False keeps image-only access; True also prepares missing
                 published masks.
-            mask_transform (Callable | None): Creates one image or a dict of images from
-                the loaded item before `transform`. Replaces `img_load` when given.
         """
 
         if not self.saved_to_system_folder and root is not None and not os.path.exists(root):
@@ -211,7 +213,6 @@ class WildlifeDataset:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
         self.transform = transform
-        self.mask_transform = mask_transform
         self.img_load = img_load
         self.load_label = load_label
         self.factorize_label = factorize_label
@@ -225,6 +226,15 @@ class WildlifeDataset:
                 self.img_load = "bbox"
             else:
                 self.img_load = "full"
+        if self.img_load == "bbox" and "bbox" not in self.df:
+            raise ValueError(f"{self.img_load} selected but no bbox found.")
+        if self.img_load in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"} and (
+            masks is False or ("segmentation" not in self.df and self._mask_reader is None)
+        ):
+            raise ValueError(
+                f"{self.img_load} selected but no segmentation found; prepare masks with get_data(root, masks=True)."
+            )
+        self.get_mask_transform()
         self.compute_attributes()
 
     @property
@@ -265,10 +275,33 @@ class WildlifeDataset:
         """Load the item at positional index `idx`.
 
         The item contains the full image, its mask (if available), label and bbox,
-        all loaded once. `item.output` contains the result of `mask_transform`
-        (or `img_load` if not given) and `transform`; see `DatasetImage.apply_transforms`.
+        all loaded once. `item.output` contains the result of `img_load` and
+        `transform`; see `DatasetImage.apply_transforms`.
         """
-        img = self.get_image(idx)
+        item = self.load_item(idx)
+        item.apply_transforms(self.get_mask_transform(), self.transform)
+        return item
+
+    def get_mask_transform(self) -> Callable:
+        """Return `img_load` as a callable; strings are looked up in `mask_transforms.IMG_LOAD`."""
+        if not isinstance(self.img_load, str):
+            return self.img_load
+        if self.img_load not in IMG_LOAD:
+            raise ValueError(f"Invalid img_load argument: {self.img_load}")
+        return IMG_LOAD[self.img_load]
+
+    def load_item(self, idx: int, img: Image.Image | None = None) -> DatasetImage:
+        """Load the item at positional index `idx` without applying any transforms.
+
+        Args:
+            idx (int): Index of the image.
+            img (Image.Image | None): Already loaded image; loaded if None.
+
+        Returns:
+            The item with image, mask, label and bbox.
+        """
+        if img is None:
+            img = self.get_image(idx)
         if self.factorize_label:
             label = self.labels[idx]
         else:
@@ -280,13 +313,7 @@ class WildlifeDataset:
             mask = _load_mask(self, idx, image=img)
             img = img.convert("RGB")
         bbox = self.get_bbox(idx, mask)
-        item = DatasetImage(img, mask, label, bbox)
-        if self.mask_transform is None:
-            mask_transform = lambda item: self.apply_segmentation(item.image, idx, item.mask)
-        else:
-            mask_transform = self.mask_transform
-        item.apply_transforms(mask_transform, self.transform)
-        return item
+        return DatasetImage(img, mask, label, bbox)
 
     def get_bbox(self, idx: int, mask: np.ndarray | None = None) -> list[float] | None:
         """Bounding box [x, y, w, h] from the `bbox` column, otherwise from the mask extent.
@@ -302,10 +329,7 @@ class WildlifeDataset:
             bbox = self.df["bbox"].iloc[idx]
             if not np.any(pd.isnull(bbox)):
                 return list(bbox)
-        if mask is None or not mask.any():
-            return None
-        ys, xs = np.nonzero(mask)
-        return [xs.min(), ys.min(), xs.max() - xs.min() + 1, ys.max() - ys.min() + 1]
+        return mask_bbox(mask)
 
     def _init_masks(self, *, local_files_only=False):
         """Resolve native/published annotations and report whether masks are available."""
@@ -419,109 +443,6 @@ class WildlifeDataset:
         """
 
         return utils.load_image(path)
-
-    def _apply_mask(self, img: Image.Image, mask, invert: bool) -> Image.Image:
-        if mask is None:
-            return img
-        if invert:
-            mask = ~mask
-        return Image.fromarray(np.asarray(img) * mask[..., np.newaxis])
-
-    def _apply_mask_crop(self, img: Image.Image, mask, invert: bool = False) -> Image.Image:
-        if mask is None:
-            return img
-
-        # If mask is empty, return original
-        if not mask.any():
-            return img
-
-        # Compute bounding box from mask
-        rows = np.any(mask, axis=1)
-        cols = np.any(mask, axis=0)
-        y_min, y_max = np.where(rows)[0][[0, -1]]
-        x_min, x_max = np.where(cols)[0][[0, -1]]
-
-        if invert:
-            mask = ~mask
-
-        # Crop both image and mask
-        img_arr = np.asarray(img)
-        img_crop = img_arr[y_min : y_max + 1, x_min : x_max + 1]
-        mask_crop = mask[y_min : y_max + 1, x_min : x_max + 1]
-
-        # Apply mask only on cropped region
-        result = img_crop * mask_crop[..., None]
-
-        return Image.fromarray(result)
-
-    def apply_segmentation(self, img: Image.Image, idx: int, mask: np.ndarray | None = None) -> Image.Image:
-        """Applies segmentation or bounding box when loading an image.
-
-        Args:
-            img (Image): Loaded image.
-            idx (int): Index of the image.
-            mask (np.ndarray | None): Already loaded mask; loaded if None.
-
-        Returns:
-            Loaded image.
-        """
-
-        data = self.df.iloc[idx]
-        segmentation = None
-
-        # Prepare for segmentations
-        if self.img_load in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"}:
-            from ..loader.masks import _load_mask
-
-            if "segmentation" not in data and self._mask_reader is None:
-                raise ValueError(
-                    f"{self.img_load} selected but no segmentation found; prepare masks with get_data(root, masks=True)."
-                )
-            img = ImageOps.exif_transpose(img).convert("RGB")
-            if mask is None:
-                segmentation = _load_mask(self, idx, image=img)
-            else:
-                segmentation = mask
-
-        # Load full image as it is.
-        if self.img_load == "full":
-            return img
-
-        # Mask background using segmentation mask.
-        if self.img_load == "full_mask":
-            return self._apply_mask(img, segmentation, False)
-
-        # Hide object using segmentation mask
-        if self.img_load == "full_hide":
-            return self._apply_mask(img, segmentation, True)
-
-        # Crop to bounding box
-        if self.img_load == "bbox":
-            if "bbox" not in data:
-                raise ValueError(f"{self.img_load} selected but no bbox found.")
-            raw = data["bbox"]
-            bbox = json.loads(raw) if isinstance(raw, str) else raw
-            if not np.any(pd.isnull(bbox)):
-                img = img.crop((bbox[0], bbox[1], bbox[0] + bbox[2], bbox[1] + bbox[3]))
-            return img
-
-        # Mask background using segmentation mask and crop to bounding box.
-        if self.img_load == "bbox_mask":
-            return self._apply_mask_crop(img, segmentation, False)
-
-        # Hide object using segmentation mask and crop to bounding box.
-        if self.img_load == "bbox_hide":
-            return self._apply_mask_crop(img, segmentation, True)
-
-        # Crop black background around images
-        if self.img_load == "crop_black":
-            return utils.crop_black(img)
-
-        # Crop white background around images
-        if self.img_load == "crop_white":
-            return utils.crop_white(img)
-
-        raise ValueError(f"Invalid img_load argument: {self.img_load}")
 
     @classmethod
     def get_data(cls, root: str, force: bool = False, masks: bool = False, **kwargs) -> None:
@@ -1061,10 +982,9 @@ class WildlifeDataset:
         ims = []
         for k in idx:
             if k is not None and k >= 0:
-                im = self.get_image(k)
-                im = self.apply_segmentation(im, k)
-                if keep_transform and self.transform:
-                    im = self.transform(im)
+                item = self.load_item(k)
+                item.apply_transforms(self.get_mask_transform(), self.transform if keep_transform else None)
+                im = item.output
                 ims.append(im)
                 ratios.append(im.size[0] / im.size[1])
             else:
@@ -1197,9 +1117,9 @@ class WildlifeDataset:
                         draw.text((x + radius, y - radius), str(name), fill=color, font=font)
 
         # Apply img_load and transforms
-        im = self.apply_segmentation(im, idx)
-        if keep_transform and self.transform:
-            im = self.transform(im)
+        item = self.load_item(idx, img=im)
+        item.apply_transforms(self.get_mask_transform(), self.transform if keep_transform else None)
+        im = item.output
 
         fig = plt.figure()
         plt.imshow(im)
