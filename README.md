@@ -43,6 +43,7 @@ Do you know about any animal re-identification dataset which is not included? Po
 
 ## Changelog
 
+[04/12/2026] Added [FinID20](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#finid20) (killer whales).\
 [26/08/2026] Added GorillaWatchWild, GorillaZooBerlin (primates).  
 [14/07/2026] Added BrownBearHeads (bears), CHIRP (birds), HulaPaintedFrogs (frogs), LeopardID102 (leopards), Melops (fish), RedBeeReID (bees), RotwildID_Faces (deer) and SpottedHyenaID109, SpottedHyenaID415 (hyenas).  
 [30/01/2026] Added AnimalCLEF2026 (unifications of multiple datasets), BalearicLizards (lizards) and TurtlesOfSMSRC (sea turtles).  

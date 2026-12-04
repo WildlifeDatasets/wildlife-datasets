@@ -30,6 +30,7 @@ from .dog_face_net import DogFaceNet
 from .downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
 from .drosophila import Drosophila
 from .elpephants import ELPephants
+from .fin_id import FinID20
 from .friesian_cattle import FriesianCattle2015, FriesianCattle2015v2, FriesianCattle2017
 from .gcn_id import GCN_ID
 from .general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
