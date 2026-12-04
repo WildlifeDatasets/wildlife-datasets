@@ -43,9 +43,8 @@ class FinID20(DownloadURL, WildlifeDataset):
                 entries = cls._read_splits(crop_dir)
             except (FileNotFoundError, ValueError):
                 entries = []
-            if (
-                len(entries) == cls.summary["reported_n_total"]
-                and all((crop_dir / crop).is_file() for crop, _ in entries)
+            if len(entries) == cls.summary["reported_n_total"] and all(
+                (crop_dir / crop).is_file() for crop, _ in entries
             ):
                 return
             if is_zipfile(root / cls.archive):
