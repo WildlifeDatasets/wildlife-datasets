@@ -94,40 +94,40 @@ class ImageLoadingTestCase(unittest.TestCase):
 class TestImgLoadModes(ImageLoadingTestCase):
     def test_full_returns_image_unchanged(self):
         dataset = self.build(bbox=list(BOX), segmentation=make_polygon(), img_load="full")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
         self.assertEqual(img.getpixel((3, 3)), BLUE)
 
     def test_bbox_crops_to_box(self):
         dataset = self.build(bbox=list(BOX), img_load="bbox")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
     def test_full_mask_zeroes_background_keeps_object(self):
         dataset = self.build(segmentation=make_polygon(), img_load="full_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), BLACK)
         self.assertEqual(img.getpixel((3, 3)), BLUE)
 
     def test_full_hide_zeroes_object_keeps_background(self):
         dataset = self.build(segmentation=make_polygon(), img_load="full_hide")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
         self.assertEqual(img.getpixel((3, 3)), BLACK)
 
     def test_bbox_mask_crops_to_object_bbox_and_keeps_it(self):
         dataset = self.build(segmentation=make_polygon(), img_load="bbox_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
     def test_bbox_hide_of_object_filling_its_own_bbox_is_all_black(self):
         dataset = self.build(segmentation=make_polygon(), img_load="bbox_hide")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLACK))
 
@@ -144,25 +144,22 @@ class TestImgLoadModes(ImageLoadingTestCase):
         self.assertEqual(dataset.img_load, "full")
 
     def test_invalid_img_load_raises(self):
-        dataset = self.build(img_load="not_a_real_mode")
         with self.assertRaises(ValueError):
-            dataset[0]
+            self.build(img_load="not_a_real_mode")
 
     def test_bbox_mode_without_bbox_column_raises(self):
-        dataset = self.build(img_load="bbox")
         with self.assertRaises(ValueError):
-            dataset[0]
+            self.build(img_load="bbox")
 
     def test_bbox_mask_mode_without_segmentation_column_raises(self):
-        dataset = self.build(bbox=list(BOX), img_load="bbox_mask")
         with self.assertRaises(ValueError):
-            dataset[0]
+            self.build(bbox=list(BOX), img_load="bbox_mask")
 
 
 class TestSegmentationFormats(ImageLoadingTestCase):
     def test_polygon_list(self):
         dataset = self.build(segmentation=make_polygon(), img_load="bbox_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
@@ -170,7 +167,7 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         mask = make_box_mask()
         rle = {"counts": mask_to_uncompressed_rle_counts(mask), "size": [IMG_SIZE[1], IMG_SIZE[0]]}
         dataset = self.build(segmentation=rle, img_load="bbox_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
@@ -181,7 +178,7 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         if isinstance(rle["counts"], bytes):
             rle["counts"] = rle["counts"].decode("ascii")
         dataset = self.build(segmentation=rle, img_load="bbox_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
@@ -190,13 +187,13 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         mask_path = "mask.png"
         Image.fromarray(mask, mode="L").save(os.path.join(self.root, mask_path))
         dataset = self.build(segmentation=mask_path, img_load="bbox_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
     def test_null_segmentation_is_passthrough(self):
         dataset = self.build(segmentation=np.nan, img_load="full_mask")
-        img = dataset[0]
+        img = dataset[0].output
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
         self.assertEqual(img.getpixel((3, 3)), BLUE)
