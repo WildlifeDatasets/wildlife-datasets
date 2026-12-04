@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import Any
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -26,15 +27,39 @@ _CFR_FILL = np.array((123, 116, 103), dtype=np.uint8)
 
 @dataclass
 class DatasetImage:
-    """An indexed image with its aligned foreground mask and CFR views.
+    """An indexed image with its label, aligned foreground mask, bounding box and CFR views.
 
     Attributes:
-        image (Image.Image): Full RGB source image, before model preprocessing.
+        image (Image.Image): Loaded image.
         mask (np.ndarray | None): Boolean foreground mask, or None if unavailable.
+        label (int | str | None): Identity label.
+        bbox (list[float] | None): Bounding box [x, y, w, h] in image coordinates, or None if unavailable.
+        output (Any): Result of `apply_transforms`: one object, or a dict when `mask_transform` returns a dict.
     """
 
     image: Image.Image
     mask: np.ndarray | None
+    label: int | str | None = None
+    bbox: list[float] | None = None
+    output: Any = None
+
+    def apply_transforms(self, mask_transform: Callable | None = None, transform: Callable | None = None) -> None:
+        """Set `output` to `transform(mask_transform(self))`; missing transforms are skipped.
+
+        Args:
+            mask_transform (Callable | None): Maps the item to one image or a dict of images,
+                for example `lambda item: item.foreground` or `lambda item: item.cfr_views`.
+            transform (Callable | None): Applied to the image, or to each image of the dict.
+        """
+        if mask_transform is None:
+            output = self.image
+        else:
+            output = mask_transform(self)
+        if transform is not None and isinstance(output, dict):
+            output = {name: transform(view) for name, view in output.items()}
+        elif transform is not None:
+            output = transform(output)
+        self.output = output
 
     def _view(self, foreground, background):
         if self.mask is None:
@@ -129,6 +154,7 @@ class WildlifeDataset:
         col_path: str = "path",
         col_label: str = "identity",
         masks: bool | None = None,
+        mask_transform: Callable | None = None,
         **kwargs,
     ) -> None:
         """Initializes the class.
@@ -152,16 +178,11 @@ class WildlifeDataset:
             col_label (str, optional): Column name containing individual animal names (labels).
             masks (bool | None): Detect native and cached masks by default, without
                 downloading. False keeps image-only access; True also prepares missing
-                published masks. Mask items use img_load="full" and transform=None;
-                apply spatial augmentations to the pair afterwards.
+                published masks.
+            mask_transform (Callable | None): Creates one image or a dict of images from
+                the loaded item before `transform`. Replaces `img_load` when given.
         """
 
-        if masks and (img_load != "full" or transform is not None):
-            raise ValueError(
-                'With masks=True, use img_load="full" and transform=None. '
-                "Apply spatial transforms to item.image and item.mask together, "
-                "or preprocess item.cfr_views afterwards."
-            )
         if not self.saved_to_system_folder and root is not None and not os.path.exists(root):
             raise FileNotFoundError(f"Dataset root does not exist: {root}")
         if self.outdated_dataset:
@@ -190,12 +211,13 @@ class WildlifeDataset:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
         self.transform = transform
+        self.mask_transform = mask_transform
         self.img_load = img_load
         self.load_label = load_label
         self.factorize_label = factorize_label
         self._mask_reader = None
         available = self._init_masks(local_files_only=masks is None) if masks is not False else False
-        self.masks = masks is True or (available and img_load == "full" and transform is None)
+        self.masks = masks is True or available
         if self.img_load == "auto":
             if "segmentation" in self.df or self._mask_reader is not None:
                 self.img_load = "bbox_mask"
@@ -239,29 +261,51 @@ class WildlifeDataset:
     def __len__(self):
         return len(self.df)
 
-    def __getitem__(self, idx: int) -> Image.Image | DatasetImage | tuple[Image.Image | DatasetImage, int | str]:
-        """Load the image at positional index `idx`.
+    def __getitem__(self, idx: int) -> DatasetImage:
+        """Load the item at positional index `idx`.
 
-        With native or cached masks and default image-loading settings, return
-        a DatasetImage exposing .image, .mask, and the CFR view properties.
-        Otherwise, return the image with img_load and transform applied.
-        With load_label=True, also return the identity as (image_or_item, label).
+        The item contains the full image, its mask (if available), label and bbox,
+        all loaded once. `item.output` contains the result of `mask_transform`
+        (or `img_load` if not given) and `transform`; see `DatasetImage.apply_transforms`.
         """
         img = self.get_image(idx)
+        if self.factorize_label:
+            label = self.labels[idx]
+        else:
+            label = self.df[self.col_label].iloc[idx]
+        mask = None
         if self.masks:
             from ..loader.masks import _load_mask
 
-            img = DatasetImage(img.convert("RGB"), _load_mask(self, idx, image=img))
+            mask = _load_mask(self, idx, image=img)
+            img = img.convert("RGB")
+        bbox = self.get_bbox(idx, mask)
+        item = DatasetImage(img, mask, label, bbox)
+        if self.mask_transform is None:
+            mask_transform = lambda item: self.apply_segmentation(item.image, idx, item.mask)
         else:
-            img = self.apply_segmentation(img, idx)
-            if self.transform:
-                img = self.transform(img)
-        if self.load_label and self.factorize_label:
-            return img, self.labels[idx]
-        elif self.load_label:
-            return img, self.df[self.col_label].iloc[idx]
-        else:
-            return img
+            mask_transform = self.mask_transform
+        item.apply_transforms(mask_transform, self.transform)
+        return item
+
+    def get_bbox(self, idx: int, mask: np.ndarray | None = None) -> list[float] | None:
+        """Bounding box [x, y, w, h] from the `bbox` column, otherwise from the mask extent.
+
+        Args:
+            idx (int): Index of the image.
+            mask (np.ndarray | None): Mask used when the `bbox` column is missing or empty.
+
+        Returns:
+            Bounding box or None if unavailable.
+        """
+        if "bbox" in self.df.columns:
+            bbox = self.df["bbox"].iloc[idx]
+            if not np.any(pd.isnull(bbox)):
+                return list(bbox)
+        if mask is None or not mask.any():
+            return None
+        ys, xs = np.nonzero(mask)
+        return [xs.min(), ys.min(), xs.max() - xs.min() + 1, ys.max() - ys.min() + 1]
 
     def _init_masks(self, *, local_files_only=False):
         """Resolve native/published annotations and report whether masks are available."""
@@ -410,12 +454,13 @@ class WildlifeDataset:
 
         return Image.fromarray(result)
 
-    def apply_segmentation(self, img: Image.Image, idx: int) -> Image.Image:
+    def apply_segmentation(self, img: Image.Image, idx: int, mask: np.ndarray | None = None) -> Image.Image:
         """Applies segmentation or bounding box when loading an image.
 
         Args:
             img (Image): Loaded image.
             idx (int): Index of the image.
+            mask (np.ndarray | None): Already loaded mask; loaded if None.
 
         Returns:
             Loaded image.
@@ -433,7 +478,10 @@ class WildlifeDataset:
                     f"{self.img_load} selected but no segmentation found; prepare masks with get_data(root, masks=True)."
                 )
             img = ImageOps.exif_transpose(img).convert("RGB")
-            segmentation = _load_mask(self, idx, image=img)
+            if mask is None:
+                segmentation = _load_mask(self, idx, image=img)
+            else:
+                segmentation = mask
 
         # Load full image as it is.
         if self.img_load == "full":
