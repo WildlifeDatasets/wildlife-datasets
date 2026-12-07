@@ -49,8 +49,7 @@ def resize_dataset(
 
         # Save image to new root with unique image path
         if copy_files:
-            with dataset.temporary_attrs(masks=False):
-                image = dataset[i]
+            image = dataset[i].image
             full_img_path = os.path.join(new_root, img_path)
             if not os.path.exists(os.path.dirname(full_img_path)):
                 os.makedirs(os.path.dirname(full_img_path))
@@ -125,7 +124,7 @@ def add_split_column(df, splitter):
 
 
 def prepare_aau_zebrafish(root, new_root, k=20, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.AAUZebraFish(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.AAUZebraFish(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -135,7 +134,7 @@ def prepare_aau_zebrafish(root, new_root, k=20, transform=None, add_split=False,
 
 
 def prepare_aerial_cattle_2017(root, new_root, k=20, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.AerialCattle2017(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.AerialCattle2017(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -145,7 +144,7 @@ def prepare_aerial_cattle_2017(root, new_root, k=20, transform=None, add_split=F
 
 
 def prepare_amvrakikos_turtles(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.AmvrakikosTurtles(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.AmvrakikosTurtles(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -155,7 +154,7 @@ def prepare_amvrakikos_turtles(root, new_root, k=1, transform=None, add_split=Fa
 
 
 def prepare_atrw(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ATRW(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.ATRW(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -165,7 +164,7 @@ def prepare_atrw(root, new_root, k=1, transform=None, add_split=False, splitter=
 
 
 def prepare_beluga_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.BelugaIDv2(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.BelugaIDv2(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -179,7 +178,7 @@ def prepare_bird_individual_id(
 ):
     if segmented:
         root = root + "Segmented"
-    dataset = datasets.BirdIndividualIDSegmented(root, img_load="crop_black", transform=transform, remove_unknown=True)
+    dataset = datasets.BirdIndividualIDSegmented(root, transform=["crop_black", transform], remove_unknown=True)
     dataset = dataset.get_subset(~dataset.df["date"].isnull())
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
@@ -190,7 +189,7 @@ def prepare_bird_individual_id(
 
 
 def prepare_cat_individual_images(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.CatIndividualImages(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.CatIndividualImages(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -200,7 +199,7 @@ def prepare_cat_individual_images(root, new_root, k=1, transform=None, add_split
 
 
 def prepare_chicks4free_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.Chicks4FreeID(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.Chicks4FreeID(root, transform=["full", transform], remove_unknown=True)
     # Change the path from np.nan so that it is saved correctly
     dataset.df[dataset.col_path] = "images/" + dataset.df["image_id"].astype("str") + ".jpg"
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
@@ -212,7 +211,7 @@ def prepare_chicks4free_id(root, new_root, k=1, transform=None, add_split=False,
 
 
 def prepare_cow_dataset(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.CowDataset(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.CowDataset(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -222,7 +221,7 @@ def prepare_cow_dataset(root, new_root, k=1, transform=None, add_split=False, sp
 
 
 def prepare_cows2021(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.Cows2021v2(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.Cows2021v2(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -232,7 +231,7 @@ def prepare_cows2021(root, new_root, k=1, transform=None, add_split=False, split
 
 
 def prepare_ctai(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.CTai(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.CTai(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -242,7 +241,7 @@ def prepare_ctai(root, new_root, k=1, transform=None, add_split=False, splitter=
 
 
 def prepare_czoo(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.CZoo(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.CZoo(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -252,7 +251,7 @@ def prepare_czoo(root, new_root, k=1, transform=None, add_split=False, splitter=
 
 
 def prepare_dog_facenet(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.DogFaceNet(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.DogFaceNet(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -262,7 +261,7 @@ def prepare_dog_facenet(root, new_root, k=1, transform=None, add_split=False, sp
 
 
 def prepare_drosophila(root, new_root, k=1000, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.Drosophila(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.Drosophila(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -272,7 +271,7 @@ def prepare_drosophila(root, new_root, k=1000, transform=None, add_split=False, 
 
 
 def prepare_elpephants(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ELPephants(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.ELPephants(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -282,7 +281,7 @@ def prepare_elpephants(root, new_root, k=1, transform=None, add_split=False, spl
 
 
 def prepare_friesian_cattle_2015(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.FriesianCattle2015v2(root, img_load="crop_black", transform=transform, remove_unknown=True)
+    dataset = datasets.FriesianCattle2015v2(root, transform=["crop_black", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -292,7 +291,7 @@ def prepare_friesian_cattle_2015(root, new_root, k=1, transform=None, add_split=
 
 
 def prepare_friesian_cattle_2017(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.FriesianCattle2017(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.FriesianCattle2017(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -302,7 +301,7 @@ def prepare_friesian_cattle_2017(root, new_root, k=1, transform=None, add_split=
 
 
 def prepare_giraffes(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.Giraffes(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.Giraffes(root, transform=["full", transform], remove_unknown=True)
     dataset = dataset.get_subset(~dataset.df["date"].isnull())
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
@@ -313,7 +312,7 @@ def prepare_giraffes(root, new_root, k=1, transform=None, add_split=False, split
 
 
 def prepare_giraffe_zebra_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.GiraffeZebraID(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.GiraffeZebraID(root, transform=["bbox", transform], remove_unknown=True)
     dataset = dataset.get_subset(~dataset.df["date"].isnull())
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
@@ -324,7 +323,7 @@ def prepare_giraffe_zebra_id(root, new_root, k=1, transform=None, add_split=Fals
 
 
 def prepare_happy_whale(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.HappyWhale(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.HappyWhale(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -334,7 +333,7 @@ def prepare_happy_whale(root, new_root, k=1, transform=None, add_split=False, sp
 
 
 def prepare_humpback_whale_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.HumpbackWhaleID(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.HumpbackWhaleID(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -344,7 +343,7 @@ def prepare_humpback_whale_id(root, new_root, k=1, transform=None, add_split=Fal
 
 
 def prepare_hyena_id_2022(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.HyenaID2022(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.HyenaID2022(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -354,7 +353,7 @@ def prepare_hyena_id_2022(root, new_root, k=1, transform=None, add_split=False, 
 
 
 def prepare_ipanda_50(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.IPanda50(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.IPanda50(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -364,7 +363,7 @@ def prepare_ipanda_50(root, new_root, k=1, transform=None, add_split=False, spli
 
 
 def prepare_leopard_id_2022(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.LeopardID2022(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.LeopardID2022(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -374,7 +373,7 @@ def prepare_leopard_id_2022(root, new_root, k=1, transform=None, add_split=False
 
 
 def prepare_macaque_faces(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.MacaqueFaces(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.MacaqueFaces(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -384,7 +383,7 @@ def prepare_macaque_faces(root, new_root, k=1, transform=None, add_split=False, 
 
 
 def prepare_melops(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.Melops(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.Melops(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -394,7 +393,7 @@ def prepare_melops(root, new_root, k=1, transform=None, add_split=False, splitte
 
 
 def prepare_mpdd(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.MPDD(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.MPDD(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -404,7 +403,7 @@ def prepare_mpdd(root, new_root, k=1, transform=None, add_split=False, splitter=
 
 
 def prepare_multi_cam_cows_2024(root, new_root, k=20, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.MultiCamCows2024(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.MultiCamCows2024(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -414,7 +413,7 @@ def prepare_multi_cam_cows_2024(root, new_root, k=20, transform=None, add_split=
 
 
 def prepare_ndd20(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.NDD20v2(root, img_load="bbox_mask", transform=transform, remove_unknown=True)
+    dataset = datasets.NDD20v2(root, transform=["bbox_mask", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -424,7 +423,7 @@ def prepare_ndd20(root, new_root, k=1, transform=None, add_split=False, splitter
 
 
 def prepare_noaa_right_whale(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.NOAARightWhale(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.NOAARightWhale(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -434,7 +433,7 @@ def prepare_noaa_right_whale(root, new_root, k=1, transform=None, add_split=Fals
 
 
 def prepare_nyala_data(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.NyalaData(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.NyalaData(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -444,7 +443,7 @@ def prepare_nyala_data(root, new_root, k=1, transform=None, add_split=False, spl
 
 
 def prepare_open_cows_2020(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.OpenCows2020(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.OpenCows2020(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -454,7 +453,7 @@ def prepare_open_cows_2020(root, new_root, k=1, transform=None, add_split=False,
 
 
 def prepare_polar_bear_vidid(root, new_root, k=100, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.PolarBearVidID(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.PolarBearVidID(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -464,7 +463,7 @@ def prepare_polar_bear_vidid(root, new_root, k=100, transform=None, add_split=Fa
 
 
 def prepare_red_bee_reid(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.RedBeeReID(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.RedBeeReID(root, transform=["full", transform], remove_unknown=True)
     # Hugging Face image columns have no local file path, so create stable export paths.
     dataset.df[dataset.col_path] = "images/" + dataset.df["crop_filename"]
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
@@ -480,7 +479,7 @@ def prepare_prim_face(root, new_root, k=1, transform=None, add_split=False, spli
     remove_str = kwargs.pop("remove_str", [])
     remove_str.append(" ")
     kwargs["remove_str"] = remove_str
-    dataset = datasets.PrimFace(root, img_load="crop_white", transform=transform, remove_unknown=True)
+    dataset = datasets.PrimFace(root, transform=["crop_white", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -490,7 +489,7 @@ def prepare_prim_face(root, new_root, k=1, transform=None, add_split=False, spli
 
 
 def prepare_reunion_turtles(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ReunionTurtles(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.ReunionTurtles(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -502,7 +501,7 @@ def prepare_reunion_turtles(root, new_root, k=1, transform=None, add_split=False
 def prepare_seal_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, segmented=True, **kwargs):
     if segmented:
         root = root + "Segmented"
-    dataset = datasets.SealIDSegmented(root, img_load="crop_black", transform=transform, remove_unknown=True)
+    dataset = datasets.SealIDSegmented(root, transform=["crop_black", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -512,7 +511,7 @@ def prepare_seal_id(root, new_root, k=1, transform=None, add_split=False, splitt
 
 
 def prepare_sea_star_reid_2023(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.SeaStarReID2023(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.SeaStarReID2023(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -522,7 +521,7 @@ def prepare_sea_star_reid_2023(root, new_root, k=1, transform=None, add_split=Fa
 
 
 def prepare_sea_turtle_id_2022(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.SeaTurtleID2022(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.SeaTurtleID2022(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -534,7 +533,7 @@ def prepare_sea_turtle_id_2022(root, new_root, k=1, transform=None, add_split=Fa
 def prepare_sea_turtle_id_2022_animal_clef_2025(
     root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs
 ):
-    dataset = datasets.AnimalCLEF2025_SeaTurtleID2022(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.AnimalCLEF2025_SeaTurtleID2022(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -544,7 +543,7 @@ def prepare_sea_turtle_id_2022_animal_clef_2025(
 
 
 def prepare_smalst(root, new_root, k=10, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.SMALST(root, img_load="bbox_mask", transform=transform, remove_unknown=True)
+    dataset = datasets.SMALST(root, transform=["bbox_mask", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -554,7 +553,7 @@ def prepare_smalst(root, new_root, k=10, transform=None, add_split=False, splitt
 
 
 def prepare_southern_province_turtles(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.SouthernProvinceTurtles(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.SouthernProvinceTurtles(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -564,7 +563,7 @@ def prepare_southern_province_turtles(root, new_root, k=1, transform=None, add_s
 
 
 def prepare_stripe_spotter(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.StripeSpotter(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.StripeSpotter(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -574,7 +573,7 @@ def prepare_stripe_spotter(root, new_root, k=1, transform=None, add_split=False,
 
 
 def prepare_whaleshark_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.WhaleSharkID(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.WhaleSharkID(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -584,7 +583,7 @@ def prepare_whaleshark_id(root, new_root, k=1, transform=None, add_split=False, 
 
 
 def prepare_zakynthos_turtles(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ZakynthosTurtles(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.ZakynthosTurtles(root, transform=["bbox", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
@@ -594,7 +593,7 @@ def prepare_zakynthos_turtles(root, new_root, k=1, transform=None, add_split=Fal
 
 
 def prepare_zindi_turtle_recall(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ZindiTurtleRecall(root, img_load="full", transform=transform, remove_unknown=True)
+    dataset = datasets.ZindiTurtleRecall(root, transform=["full", transform], remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:

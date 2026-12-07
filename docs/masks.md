@@ -48,7 +48,7 @@ positions = [i for i in range(len(dataset)) if dataset.has_mask(i)]
 item = dataset[positions[0]]
 ```
 
-> **Note**: Accessing masks requires the default img_load="full" and transform=None settings. When using load_label=True, retrieve samples as item, identity = dataset[i].
+> **Note**: `dataset[i]` always returns an item. If `transform` is set, for example `transform="bbox_mask"`, it is applied to the image and the mask together, so they stay aligned.
 
 ## Generating Image Views
 
@@ -108,6 +108,20 @@ from PIL import ImageOps
 
 flipped_image = ImageOps.mirror(image)
 flipped_mask = np.fliplr(mask).copy()
+```
+
+To apply such a transformation automatically when loading items, subclass `ItemTransform` and pass it to the dataset:
+
+```python
+from dataclasses import replace
+from wildlife_datasets.datasets.transforms import ItemTransform
+
+class Flip(ItemTransform):
+    def __call__(self, item):
+        mask = None if item.mask is None else np.fliplr(item.mask).copy()
+        return replace(item, image=ImageOps.mirror(item.image), mask=mask, bbox=None)
+
+dataset = datasets.NyalaData(root, transform=[Flip(), "bbox_mask"])
 ```
 
 When resizing masks, use nearest-neighbor interpolation to preserve their binary values.

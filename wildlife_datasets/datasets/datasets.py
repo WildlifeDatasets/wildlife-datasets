@@ -267,7 +267,7 @@ class WildlifeDataset:
         if transform is None:
             return None
         if isinstance(transform, list):
-            return Compose([self.get_transform(t) for t in transform])
+            return Compose([self.get_transform(t) for t in transform if t is not None])
         if isinstance(transform, ItemTransform):
             return transform
         if not isinstance(transform, str):
