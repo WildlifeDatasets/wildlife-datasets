@@ -34,6 +34,32 @@ class FinID20(DownloadURL, WildlifeDataset):
     archive = "finId-20.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the FinID20 dataset.
+
+        The dataset contains full-scene images with fin bounding boxes. Fin crops
+        can be loaded via `img_load=bbox`. Twenty images contain also eye keypoint.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[float]): Fin bounding box. Automatic use via `img_load=bbox`.
+                - date (str): Anonymized (shifted) date of the image.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name
+                  (eye) to its (x, y) coordinates.
+                - orientation (str): Side of the fin (left or right).
+                - split (str): Original split (train, val or test).
+                - photographer (str): Anonymized photographer.
+                - location (str): Anonymized location.
+                - age (float): Age of the individual at the time of capture.
+                - gender (str): Gender of the individual.
+                - image_quality (int): Quality of the image.
+        """
+
         root = Path(self.get_root())
         crop_dir = Path("cropped_images")
         bboxes, keypoints = self._read_annotations(root / "project.json")
