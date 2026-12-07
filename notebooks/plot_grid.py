@@ -75,9 +75,9 @@ data = [
     (ZindiTurtleRecall, "auto", True, None),
 ]
 
-for dataset_class, img_load, rotate, name in data:
+for dataset_class, transform, rotate, name in data:
     if name is None:
         name = dataset_class.display_name()
-    dataset = dataset_class(f"{root}/{name}", img_load=img_load)
+    dataset = dataset_class(f"{root}/{name}", transform=transform)
     dataset.plot_grid(n_rows=2, n_cols=6, rotate=rotate)
     plt.savefig(f"{root_figures}/grid_{name}.png", bbox_inches="tight", dpi=200)
