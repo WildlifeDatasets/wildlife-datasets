@@ -901,7 +901,7 @@ class WildlifeDataset:
         header_cols: Sequence[str] | None = None,
         idx: Sequence[bool] | Sequence[int] | np.ndarray | None = None,
         background_color: tuple[int, int, int] = (0, 0, 0),
-        keep_transform: bool = False,
+        keep_transform: bool = True,
         **kwargs,
     ) -> Figure | None:
         """Plots a grid of size (n_rows, n_cols) with images from the dataframe.
@@ -939,10 +939,10 @@ class WildlifeDataset:
         ims = []
         for k in idx:
             if k is not None and k >= 0:
-                im = self.get_image(k)
-                im = self.apply_segmentation(im, k)
-                if keep_transform and self.transform:
-                    im = self.transform(im)
+                item = self.load_item(k)
+                if keep_transform and self.resolved_transform is not None:
+                    item = self.resolved_transform(item)
+                im = item.image
                 ims.append(im)
                 ratios.append(im.size[0] / im.size[1])
             else:
@@ -1024,14 +1024,14 @@ class WildlifeDataset:
         idx: int,
         show_names: bool = True,
         color: str | tuple[int, int, int] = "red",
-        keep_transform: bool = False,
+        keep_transform: bool = True,
         radius: float | None = None,
         font_size: int | None = None,
         **kwargs,
     ) -> Figure:
         """Plots the image at position `idx` with its keypoints.
 
-        Keypoints are drawn onto the raw image before `img_load` (e.g. bbox cropping)
+        Keypoints are drawn onto the raw image before `self.transform` (e.g. bbox cropping)
         is applied, so they stay aligned with the loaded image.
 
         Args:
@@ -1047,7 +1047,8 @@ class WildlifeDataset:
             Figure: The plotted figure.
         """
 
-        im = self.get_image(idx)
+        item = self.load_item(idx)
+        im = item.image
 
         # Draw keypoints directly onto the raw image so that they stay aligned for bounding boxes
         if "keypoints" in self.metadata.columns:
@@ -1074,10 +1075,10 @@ class WildlifeDataset:
                     if show_names:
                         draw.text((x + radius, y - radius), str(name), fill=color, font=font)
 
-        # Apply img_load and transforms
-        im = self.apply_segmentation(im, idx)
-        if keep_transform and self.transform:
-            im = self.transform(im)
+        # Apply transforms
+        if keep_transform and self.resolved_transform is not None:
+            item = self.resolved_transform(item)
+        im = item.image
 
         fig = plt.figure()
         plt.imshow(im)

@@ -54,12 +54,12 @@ class Melops(DownloadURL, WildlifeDataset):
 
         Load head crops on the fly from the body images:
 
-        >>> heads = datasets.Melops(root, bbox="head", img_load="bbox")
+        >>> heads = datasets.Melops(root, bbox="head", transform="bbox")
         >>> img = heads[0]
 
         Load headless body crops on the fly:
 
-        >>> headless = datasets.Melops(root, bbox="headless", img_load="bbox")
+        >>> headless = datasets.Melops(root, bbox="headless", transform="bbox")
 
         Load body crops with pixel-space bbox columns:
 
