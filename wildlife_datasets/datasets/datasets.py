@@ -101,8 +101,6 @@ class WildlifeDataset:
       transform (str | Callable | list[str | Callable] | None): Transform as passed by the user, see `get_transform`.
       resolved_transform (ItemTransform | None): `transform` resolved by `get_transform`, applied to the loaded `DatasetImage`.
       labels_string (List[str]): List of labels in strings.
-      load_label (bool): Whether dataset[k] should return only image or also identity.
-      factorize_label (bool): Whether labels are returned factorized (intergers) or original (possibly strings).
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -130,8 +128,6 @@ class WildlifeDataset:
         remove_columns: bool = False,
         check_files: bool = True,
         check_file_names: bool = True,
-        load_label: bool = False,
-        factorize_label: bool = False,
         col_path: str = "path",
         col_label: str = "identity",
         masks: bool | None = None,
@@ -154,8 +150,6 @@ class WildlifeDataset:
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
             check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
-            load_label (bool, optional): Whether dataset[k] should return only image or also identity.
-            factorize_label (bool, optional): Whether labels are returned factorized (intergers) or original (possibly strings).
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
             masks (bool | None): Detect native and cached masks by default, without
@@ -190,8 +184,6 @@ class WildlifeDataset:
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
-        self.load_label = load_label
-        self.factorize_label = factorize_label
         self._mask_reader = None
         available = self._init_masks(local_files_only=masks is None) if masks is not False else False
         self.masks = masks is True or available
@@ -241,18 +233,12 @@ class WildlifeDataset:
     def __len__(self):
         return len(self.df)
 
-    def __getitem__(self, idx: int) -> DatasetImage | tuple[DatasetImage, int | str]:
-        """Load the item at positional index `idx` with `self.transform` applied.
-
-        With load_label=True, also return the identity as (item, label).
-        """
+    def __getitem__(self, idx: int) -> DatasetImage:
+        """Load the item at positional index `idx` with `self.transform` applied."""
         item = self.load_item(idx)
         if self.resolved_transform is not None:
             item = self.resolved_transform(item)
-        if self.load_label:
-            return item, item.label
-        else:
-            return item
+        return item
 
     def load_item(self, idx: int) -> DatasetImage:
         """Load the item at positional index `idx` without any transform."""
@@ -263,10 +249,7 @@ class WildlifeDataset:
 
             mask = _load_mask(self, idx, image=img)
         img = img.convert("RGB")
-        if self.factorize_label:
-            label = self.labels[idx]
-        else:
-            label = self.df[self.col_label].iloc[idx]
+        label = self.df[self.col_label].iloc[idx]
         bbox = self.get_bbox(idx)
         return DatasetImage(img, mask, label, bbox, idx)
 
