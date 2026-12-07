@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -35,20 +36,32 @@ class FinID20(DownloadURL, WildlifeDataset):
     def create_catalogue(self) -> pd.DataFrame:
         root = Path(self.get_root())
         crop_dir = Path("cropped_images")
+        bboxes = self._read_bboxes(root / "project.json")
         records = []
         for crop, split in self._read_splits(root / crop_dir):
-            scene = Path("Images") / f"{crop.stem.split('_', 2)[-1]}.JPG"
+            scene_name = f"{crop.stem.split('_', 2)[-1]}.JPG"
             records.append(
                 {
                     "image_id": crop.stem,
-                    "path": str(crop_dir / crop),
+                    "path": str(Path("Images") / scene_name),
                     "identity": crop.parent.name,
                     "species": "killer whale",
                     "original_split": split,
-                    "path_full": str(scene) if (root / scene).is_file() else None,
+                    "bbox": bboxes[scene_name],
                 }
             )
         return self.finalize_catalogue(pd.DataFrame.from_records(records))
+
+    @staticmethod
+    def _read_bboxes(path: Path) -> dict[str, list[float]]:
+        with open(path) as file:
+            project = json.load(file)
+        bboxes = {}
+        for entry in project["imageMap"]:
+            for box in entry["value"]["boxes"]:
+                if box["label"] == "fin":
+                    bboxes[entry["key"]] = [box["x"], box["y"], box["width"], box["height"]]
+        return bboxes
 
     @staticmethod
     def _read_splits(crop_dir: Path) -> list[tuple[Path, str]]:
