@@ -13,6 +13,7 @@ from . import utils
 if TYPE_CHECKING:
     from .datasets import DatasetImage
 
+
 def mask_bbox(mask: np.ndarray | None) -> list[int] | None:
     if mask is None or not mask.any():
         return None
