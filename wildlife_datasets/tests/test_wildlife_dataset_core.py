@@ -102,18 +102,18 @@ class TestGetSubset(unittest.TestCase):
 class TestTemporaryAttrs(unittest.TestCase):
     def test_sets_and_restores(self):
         dataset = create_dataset(make_base_df())
-        original = dataset.img_load
-        with dataset.temporary_attrs(img_load="bbox"):
-            self.assertEqual(dataset.img_load, "bbox")
-        self.assertEqual(dataset.img_load, original)
+        original = dataset.transform
+        with dataset.temporary_attrs(transform="full"):
+            self.assertEqual(dataset.transform, "full")
+        self.assertEqual(dataset.transform, original)
 
     def test_restores_on_exception(self):
         dataset = create_dataset(make_base_df())
-        original = dataset.img_load
+        original = dataset.transform
         with self.assertRaises(RuntimeError):
-            with dataset.temporary_attrs(img_load="bbox"):
+            with dataset.temporary_attrs(transform="full"):
                 raise RuntimeError("boom")
-        self.assertEqual(dataset.img_load, original)
+        self.assertEqual(dataset.transform, original)
 
 
 class TestSetAbsolutePaths(unittest.TestCase):

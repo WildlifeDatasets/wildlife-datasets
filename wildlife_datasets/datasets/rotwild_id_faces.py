@@ -53,8 +53,8 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
 
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - bbox (list[float]): Bounding box. Automatic use via `img_load=bbox`.
-                - segmentation (list[float]): Segmentation mask. Automatic use via `img_load=bbox_mask`.
+                - bbox (list[float]): Bounding box. Automatic use via `transform="bbox"`.
+                - segmentation (list[float]): Segmentation mask. Automatic use via `transform="bbox_mask"`.
                 - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name
                   (right_eye, left_eye, nose) to its (x, y) coordinates.
                 - image_quality (str): Quality of the image.
