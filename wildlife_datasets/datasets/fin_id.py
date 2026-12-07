@@ -49,9 +49,31 @@ class FinID20(DownloadURL, WildlifeDataset):
                     "original_split": split,
                     "bbox": bboxes[scene_name],
                     "keypoints": keypoints.get(scene_name),
+                    "file_name": scene_name,
                 }
             )
-        return self.finalize_catalogue(pd.DataFrame.from_records(records))
+        df = pd.DataFrame.from_records(records)
+
+        metadata = pd.read_csv(root / "metadata.csv")
+        metadata = metadata.rename(
+            columns={
+                "AnonymizedFilename": "file_name",
+                "AnonymizedDate": "date",
+                "Photographer": "photographer",
+                "Location": "location",
+                "Age": "age",
+                "Sex": "gender",
+                "Score": "quality",
+                "Side": "orientation",
+            }
+        )
+        metadata = metadata.drop(columns=["AnonymizedLabel"])
+        metadata["gender"] = metadata["gender"].str.lower()
+        metadata["orientation"] = metadata["orientation"].str.lower()
+
+        df = pd.merge(df, metadata, on="file_name", how="left")
+        df = df.drop(columns=["file_name"])
+        return self.finalize_catalogue(df)
 
     @staticmethod
     def _read_annotations(path: Path) -> tuple[dict[str, list[float]], dict[str, dict[str, tuple[float, float]]]]:
