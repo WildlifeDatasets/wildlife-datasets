@@ -8,11 +8,11 @@ from .downloads import DownloadURL
 
 
 class FinID20(DownloadURL, WildlifeDataset):
-    """FinID-20 v2 fin crops, published splits, and optional full-scene paths."""
+    """FinID-20 full-scene images with fin bounding boxes, eye keypoints and published splits."""
 
     summary = {
-        "licenses": "Other",
-        "licenses_url": "https://zenodo.org/records/16786268",
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
         "url": "https://zenodo.org/records/16786268",
         "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954125004054",
         "cite": "barnhill2025advances",
@@ -24,7 +24,7 @@ class FinID20(DownloadURL, WildlifeDataset):
         "reported_n_total": 500,
         "reported_n_individuals": 20,
         "wild": True,
-        "cropped": True,
+        "cropped": False,
         "size": 1000,
         "description": (
             "FinID-20 is a dataset for identifying individual Bigg’s killer whales from dorsal-fin photographs. It includes 25 fin crops for each of 20 whales, along with the corresponding full-scene photographs and predefined training, validation, and test splits."
