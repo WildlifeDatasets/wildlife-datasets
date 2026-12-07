@@ -46,7 +46,7 @@ class FinID20(DownloadURL, WildlifeDataset):
                     "path": str(Path("Images") / scene_name),
                     "identity": crop.parent.name,
                     "species": "killer whale",
-                    "original_split": split,
+                    "split": split,
                     "bbox": bboxes[scene_name],
                     "keypoints": keypoints.get(scene_name),
                     "file_name": scene_name,
@@ -63,13 +63,15 @@ class FinID20(DownloadURL, WildlifeDataset):
                 "Location": "location",
                 "Age": "age",
                 "Sex": "gender",
-                "Score": "quality",
+                "Score": "image_quality",
                 "Side": "orientation",
             }
         )
         metadata = metadata.drop(columns=["AnonymizedLabel"])
         metadata["gender"] = metadata["gender"].str.lower()
         metadata["orientation"] = metadata["orientation"].str.lower()
+        metadata["image_quality"] = metadata["image_quality"].map({4: 1, 3: 2, 2: 3, 1: 4})
+        metadata["age"] = metadata["age"].astype(float)
 
         df = pd.merge(df, metadata, on="file_name", how="left")
         df = df.drop(columns=["file_name"])
