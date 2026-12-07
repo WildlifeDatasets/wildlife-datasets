@@ -1,5 +1,4 @@
 from pathlib import Path
-from zipfile import is_zipfile
 
 import pandas as pd
 
@@ -32,25 +31,6 @@ class FinID20(DownloadURL, WildlifeDataset):
     }
     url = "https://zenodo.org/records/16786268/files/finId-20.zip?download=1"
     archive = "finId-20.zip"
-
-    @classmethod
-    def get_data(cls, root: str | Path, force: bool = False, **kwargs) -> None:
-        """Download the release, or reuse an extracted dataset or local ZIP."""
-        root = Path(root)
-        if not force:
-            crop_dir = root / "cropped_images"
-            try:
-                entries = cls._read_splits(crop_dir)
-            except (FileNotFoundError, ValueError):
-                entries = []
-            if len(entries) == cls.summary["reported_n_total"] and all(
-                (crop_dir / crop).is_file() for crop, _ in entries
-            ):
-                return
-            if is_zipfile(root / cls.archive):
-                cls.extract(root, **kwargs)
-                return
-        super().get_data(root, force=True, **kwargs)
 
     def create_catalogue(self) -> pd.DataFrame:
         root = Path(self.get_root())
