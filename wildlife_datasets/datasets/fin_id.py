@@ -36,7 +36,7 @@ class FinID20(DownloadURL, WildlifeDataset):
     def create_catalogue(self) -> pd.DataFrame:
         root = Path(self.get_root())
         crop_dir = Path("cropped_images")
-        bboxes = self._read_bboxes(root / "project.json")
+        bboxes, keypoints = self._read_annotations(root / "project.json")
         records = []
         for crop, split in self._read_splits(root / crop_dir):
             scene_name = f"{crop.stem.split('_', 2)[-1]}.JPG"
@@ -48,20 +48,26 @@ class FinID20(DownloadURL, WildlifeDataset):
                     "species": "killer whale",
                     "original_split": split,
                     "bbox": bboxes[scene_name],
+                    "keypoints": keypoints.get(scene_name),
                 }
             )
         return self.finalize_catalogue(pd.DataFrame.from_records(records))
 
     @staticmethod
-    def _read_bboxes(path: Path) -> dict[str, list[float]]:
+    def _read_annotations(path: Path) -> tuple[dict[str, list[float]], dict[str, dict[str, tuple[float, float]]]]:
         with open(path) as file:
             project = json.load(file)
         bboxes = {}
+        keypoints = {}
         for entry in project["imageMap"]:
             for box in entry["value"]["boxes"]:
                 if box["label"] == "fin":
                     bboxes[entry["key"]] = [box["x"], box["y"], box["width"], box["height"]]
-        return bboxes
+                elif box["label"] == "eye":
+                    x = box["x"] + box["width"] / 2
+                    y = box["y"] + box["height"] / 2
+                    keypoints[entry["key"]] = {"eye": (x, y)}
+        return bboxes, keypoints
 
     @staticmethod
     def _read_splits(crop_dir: Path) -> list[tuple[Path, str]]:
