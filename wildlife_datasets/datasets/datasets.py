@@ -26,15 +26,21 @@ _CFR_FILL = np.array((123, 116, 103), dtype=np.uint8)
 
 @dataclass
 class DatasetImage:
-    """An indexed image with its aligned foreground mask and CFR views.
+    """An indexed image with its aligned foreground mask, label, bounding box and CFR views.
 
     Attributes:
-        image (Image.Image): Full RGB source image, before model preprocessing.
+        image (Image.Image): RGB image.
         mask (np.ndarray | None): Boolean foreground mask, or None if unavailable.
+        label (int | str | None): Identity label.
+        bbox (list[float] | None): Bounding box [x, y, w, h] in image coordinates, or None if unavailable.
+        idx (int | None): Positional index in the dataset.
     """
 
     image: Image.Image
     mask: np.ndarray | None
+    label: int | str | None = None
+    bbox: list[float] | None = None
+    idx: int | None = None
 
     def _view(self, foreground, background):
         if self.mask is None:
