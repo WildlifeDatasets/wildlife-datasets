@@ -11,8 +11,8 @@ class FinID20(DownloadURL, WildlifeDataset):
     """FinID-20 v2 fin crops, published splits, and optional full-scene paths."""
 
     summary = {
-        "licenses": "Attribution 4.0 International (CC BY 4.0)",
-        "licenses_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "licenses": "Other",
+        "licenses_url": "https://zenodo.org/records/16786268",
         "url": "https://zenodo.org/records/16786268",
         "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954125004054",
         "cite": "barnhill2025advances",
