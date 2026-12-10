@@ -35,6 +35,7 @@ summary = {
 
 
 class IPanda50(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
     downloads = [
         ("https://drive.google.com/uc?id=1nkh-g6a8JvWy-XsMaZqrN2AXoPlaXuFg", "iPanda50-images.zip"),

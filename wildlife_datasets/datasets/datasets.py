@@ -51,6 +51,7 @@ class WildlifeDataset:
     outdated_dataset = False
     determined_by_df = True
     saved_to_system_folder = False
+    download_mode = None
     download_warning = """You are trying to download an already downloaded dataset.
         This message may have happened to due interrupted download or extract.
         To force the download use the `force=True` keyword such as

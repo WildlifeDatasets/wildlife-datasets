@@ -29,6 +29,7 @@ def json_serial(obj):
 
 
 class DownloadURL:
+    download_mode = "auto"
     url = None
     archive = None
     downloads = []
@@ -62,6 +63,7 @@ class DownloadURL:
 
 
 class DownloadKaggle:
+    download_mode = "auto"
     kaggle_url: str
     kaggle_type: str
 
@@ -104,6 +106,7 @@ class DownloadKaggle:
 
 
 class DownloadHuggingFace:
+    download_mode = "auto"
     determined_by_df: bool = False
     saved_to_system_folder: bool = True
     hf_url: str
@@ -138,6 +141,7 @@ class DownloadINaturalist:
     - target_species_guess: if set, only observations with this species_guess
       are downloaded; if None, all species are accepted.
     """
+    download_mode = "auto"
 
     username: str | None = None
     project_id: int | str | None = None
@@ -248,6 +252,7 @@ class DownloadINaturalist:
 
 
 class DownloadPrivate:
+    download_mode = "private"
     @classmethod
     def _download(cls, *args, **kwargs):
         raise ValueError("This dataset is private. Contact the owner for permissions.")

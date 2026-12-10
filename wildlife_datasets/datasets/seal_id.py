@@ -36,6 +36,7 @@ summary = {
 
 
 class SealID(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     prefix = "source_"
     archive = "22b5191e-f24b-4457-93d3-95797c900fc0_ui65zipk.zip"
@@ -92,6 +93,7 @@ class SealID(WildlifeDataset):
 
 
 class SealIDSegmented(SealID):
+    download_mode = "included"
     prefix = "segmented_"
     warning = """You are trying to download or extract a segmented dataset.
         It is already included in its non-segmented version.

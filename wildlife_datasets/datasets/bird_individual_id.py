@@ -38,6 +38,7 @@ summary = {
 
 
 class BirdIndividualID(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
@@ -153,6 +154,7 @@ class BirdIndividualID(WildlifeDataset):
 
 
 class BirdIndividualIDSegmented(BirdIndividualID):
+    download_mode = "included"
     prefix1 = "Cropped_pictures"
     prefix2 = "IndividuaID"
     warning = """You are trying to download or extract a segmented dataset.

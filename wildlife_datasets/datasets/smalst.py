@@ -34,6 +34,7 @@ summary = {
 
 
 class SMALST(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://drive.google.com/uc?id=1yVy4--M4CNfE5x9wUr1QBmAXEcWb6PWF"
     archive = "zebra_training_set.zip"

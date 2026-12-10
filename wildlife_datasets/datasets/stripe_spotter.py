@@ -33,6 +33,7 @@ summary = {
 
 
 class StripeSpotter(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
 
     @classmethod

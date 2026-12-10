@@ -33,6 +33,7 @@ summary = {
 
 
 class ELPephants(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     archive = "ELPephant (elephant ID system).zip"
 
