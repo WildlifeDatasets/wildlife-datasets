@@ -55,11 +55,11 @@ def _optional_load_kwargs(cls, load_keypoints: bool) -> dict:
     return {}
 
 
-def _load_dataset_or_skip(cls, data_root, skip, load_keypoints: bool = True):
+def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True):
     extra_kwargs = _optional_load_kwargs(cls, load_keypoints)
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
-            skip(f"HuggingFace dataset not cached locally: {cls.hf_url}")
+            on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
         return cls(**extra_kwargs)
 
     root_extension = cls.display_name()
@@ -67,7 +67,7 @@ def _load_dataset_or_skip(cls, data_root, skip, load_keypoints: bool = True):
         root_extension = DATA_FOLDER[root_extension]
     root = os.path.join(data_root, root_extension)
     if not os.path.isdir(root):
-        skip(f"data not present locally: {root}")
+        on_missing(f"data not present locally: {root}")
     return cls(root, **extra_kwargs)
 
 
@@ -96,7 +96,7 @@ class TestLoadAllDatasets(unittest.TestCase):
 
 def _make_test(cls):
     def test(self):
-        dataset = _load_dataset_or_skip(cls, self.data_root, self.fail, self.load_keypoints)
+        dataset = _load_dataset(cls, self.data_root, self.fail, self.load_keypoints)
         self.assertGreater(len(dataset), 0, f"{cls.__name__} loaded with 0 rows")
         _check_snapshot(cls, dataset)
 
@@ -119,7 +119,7 @@ def _write_snapshot(data_root: str) -> None:
         if cls.__name__ in SKIP_DATASETS:
             continue
         try:
-            dataset = _load_dataset_or_skip(cls, data_root, _raise_skip, load_keypoints=False)
+            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
         except unittest.SkipTest as e:
             print(f"{cls.__name__}: skipped ({e})")
             continue
