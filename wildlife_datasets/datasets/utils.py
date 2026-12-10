@@ -274,9 +274,25 @@ class ProgressBar(tqdm):
         self.update(b * bsize - self.n)
 
 
-def download_url(url, output_path="."):
-    with ProgressBar(unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]) as t:
-        urllib.request.urlretrieve(url, filename=output_path, reporthook=t.update_to)
+def download_url(url: str, output_path: str = ".", timeout: float = 60) -> None:
+    part_path = output_path + ".part"
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        content_length = response.headers.get("Content-Length")
+        total = int(content_length) if content_length else None
+        with ProgressBar(total=total, unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]) as t:
+            with open(part_path, "wb") as file:
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    file.write(chunk)
+                    t.update(len(chunk))
+    size = os.path.getsize(part_path)
+    if size == 0:
+        raise RuntimeError(f"Downloaded file is empty: {url}")
+    if total is not None and size != total:
+        raise RuntimeError(f"Downloaded {size} bytes, expected {total}: {url}")
+    os.replace(part_path, output_path)
 
 
 def extract_archive(archive, extract_path=".", delete=False):
