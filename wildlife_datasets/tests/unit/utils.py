@@ -16,7 +16,7 @@ def load_datasets(dataset_names):
     datasets = []
     for dataset_name in dataset_names:
         csv_name = dataset_name.__name__ + ".csv"
-        csv_path = os.path.join("wildlife_datasets", "tests", "csv", csv_name)
+        csv_path = os.path.join(os.path.dirname(__file__), "csv", csv_name)
         df = pd.read_csv(csv_path, index_col=False)
         datasets.append(create_dataset(df))
     return datasets

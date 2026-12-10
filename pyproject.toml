@@ -92,4 +92,4 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["wildlife_datasets/tests"]
-addopts = "-rs"
+addopts = "-rs -m 'not real_data and not download'"
