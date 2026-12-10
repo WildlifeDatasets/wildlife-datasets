@@ -3,6 +3,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 from . import utils
 from .datasets import WildlifeDataset
@@ -162,22 +163,27 @@ class Melops(DownloadURL, WildlifeDataset):
 
         return df
 
-    @classmethod
-    def _original_size(cls, df: pd.DataFrame) -> np.ndarray:
-        # head_w and head_h are the head bbox sizes in pixels of the original image
-        return df[["head_w", "head_h"]].to_numpy() / df[["head_width", "head_height"]].to_numpy()
+    def _read_body_crop_sizes(self, paths: pd.Series) -> np.ndarray:
+        root = self.get_root()
+        sizes = []
+        for path in utils.ProgressBar(paths, desc="Melops image sizes", mininterval=1, ncols=100):
+            with Image.open(os.path.join(root, path)) as image:
+                sizes.append(image.size)
+        return np.asarray(sizes, dtype=int).reshape(-1, 2)
 
     @classmethod
-    def _bbox_to_body_crop(cls, df: pd.DataFrame, part: str) -> np.ndarray:
+    def _bbox_to_body_crop(cls, df: pd.DataFrame, part: str, crop_size: np.ndarray) -> np.ndarray:
+        if part == "body":
+            return np.column_stack([np.zeros_like(crop_size), crop_size])
+
         body = df[cls._bbox_columns("body")].to_numpy()
         boxes = df[cls._bbox_columns(part)].to_numpy()
-        original_size = cls._original_size(df)
-        crop_size = body[:, 2:] * original_size
+        source_scale = crop_size / body[:, 2:]
 
         body_top_left = body[:, :2] - body[:, 2:] / 2
         box_top_left = boxes[:, :2] - boxes[:, 2:] / 2
-        top_left = (box_top_left - body_top_left) * original_size
-        size = boxes[:, 2:] * original_size
+        top_left = (box_top_left - body_top_left) * source_scale
+        size = boxes[:, 2:] * source_scale
 
         bottom_right = np.clip(top_left + size, 0, crop_size)
         top_left = np.clip(top_left, 0, crop_size)
@@ -211,14 +217,17 @@ class Melops(DownloadURL, WildlifeDataset):
         return pd.DataFrame({"filename_year": keypoints.index, "keypoints": list(keypoints.to_numpy())})
 
     @classmethod
-    def _source_keypoints_to_body_crop(cls, df: pd.DataFrame, keypoints: np.ndarray) -> np.ndarray:
-        points = keypoints.reshape(len(df), -1, 2)
+    def _source_keypoints_to_body_crop(
+        cls, df: pd.DataFrame, keypoints: np.ndarray, crop_size: np.ndarray
+    ) -> np.ndarray:
+        points = keypoints.reshape(len(df), keypoints.shape[1] // 2, 2)
         body = df[cls._bbox_columns("body")].to_numpy()
-        body_top_left = (body[:, :2] - body[:, 2:] / 2) * cls._original_size(df)
+        source_scale = crop_size / body[:, 2:]
+        body_top_left = (body[:, :2] - body[:, 2:] / 2) * source_scale
         points = points - body_top_left[:, None, :]
-        return points.reshape(len(df), -1)
+        return points.reshape(keypoints.shape)
 
-    def _add_keypoints(self, df: pd.DataFrame) -> pd.DataFrame:
+    def _add_keypoints(self, df: pd.DataFrame, crop_size: np.ndarray) -> pd.DataFrame:
         root = self.get_root()
         for file_name, names, column in self.keypoint_files:
             path = self._find_file(root, file_name)
@@ -234,7 +243,8 @@ class Melops(DownloadURL, WildlifeDataset):
             if found.any():
                 values[found] = np.stack(df.loc[found, f"{column}_source"].to_numpy())
             df[f"{column}_source"] = self._array_series(values, df.index)
-            df[column] = self._array_series(self._source_keypoints_to_body_crop(df, values), df.index).apply(
+            crop_points = self._source_keypoints_to_body_crop(df, values, crop_size)
+            df[column] = self._array_series(crop_points, df.index).apply(
                 lambda kp: utils.keypoints_to_dict(kp, names, values_per_point=2)
             )
         if "keypoints_head" in df:
@@ -270,10 +280,11 @@ class Melops(DownloadURL, WildlifeDataset):
         df = self._add_optional_annotations(df)
         if bbox is not None or load_keypoints:
             self._check_bbox_columns(df)
-        if bbox is not None:
-            df["bbox"] = self._array_series(self._bbox_to_body_crop(df, bbox), df.index)
-        if load_keypoints:
-            df = self._add_keypoints(df)
+            crop_size = self._read_body_crop_sizes(df["path"])
+            if bbox is not None:
+                df["bbox"] = self._array_series(self._bbox_to_body_crop(df, bbox, crop_size), df.index)
+            if load_keypoints:
+                df = self._add_keypoints(df, crop_size)
         bbox_columns = [col for part in self.bbox_parts for col in self._bbox_columns(part)]
         bbox_columns += [f"bbox_{part}_source" for part in self.bbox_parts] + ["head_w", "head_h"]
         df = df.drop(columns=[col for col in bbox_columns if col in df])
