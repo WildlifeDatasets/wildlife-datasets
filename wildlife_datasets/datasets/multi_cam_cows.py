@@ -35,42 +35,22 @@ class MultiCamCows2024(DownloadURL, WildlifeDataset):
     archive = "2inu67jru7a6821kkgehxg3cv2.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
-        # Find all images in root
-        root = self.get_root()
-        data = utils.find_images(root)
-        folders = data["path"].str.split(os.path.sep, expand=True)
+        data = utils.find_images(self.get_root())
+        folders = data["path"].str.split(os.path.sep)
+        capture_folders = folders.str[-2]
+        cow_folders = folders.str[-1]
+        # All seven capture folders in the release use YYYYAugDD.
+        capture_dates = capture_folders.str.replace("Aug", "-08-", regex=False)
 
-        # Finalize the dataframe
-        n_cols = len(folders.columns)
         df = pd.DataFrame(
             {
-                "image_id": folders[n_cols - 1] + "_" + folders[n_cols - 2] + "_" + data["file"],
+                "image_id": cow_folders + "_" + capture_folders + "_" + data["file"],
                 "path": data["path"] + os.path.sep + data["file"],
-                "identity": folders[n_cols - 1].astype(int),
-                "date": folders[n_cols - 2].apply(self.extract_date),
-                "video": folders[n_cols - 2] + "_" + folders[n_cols - 1],
+                "identity": cow_folders.astype(int),
+                "date": capture_dates,
+                "video": capture_folders + "_" + cow_folders,
                 "frame_number": data["file"].str.split("_").str[0].astype(int),
                 "camera": data["file"].str.split("_").str[1].str.split(".").str[0],
             }
         )
         return self.finalize_catalogue(df)
-
-    def extract_date(self, x):
-        conversion = {
-            "jan": 1,
-            "feb": 2,
-            "mar": 3,
-            "apr": 4,
-            "may": 5,
-            "jun": 6,
-            "jul": 7,
-            "aug": 8,
-            "sep": 9,
-            "oct": 10,
-            "nov": 11,
-            "dec": 12,
-        }
-        year = int(x[:4])
-        month = conversion[x[4:7].lower()]
-        day = int(x[7:])
-        return f"{year}-{month:02d}-{day:02d}"
