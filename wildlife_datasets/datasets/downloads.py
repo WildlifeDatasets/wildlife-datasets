@@ -141,6 +141,7 @@ class DownloadINaturalist:
     - target_species_guess: if set, only observations with this species_guess
       are downloaded; if None, all species are accepted.
     """
+
     download_mode = "auto"
 
     username: str | None = None
@@ -253,6 +254,7 @@ class DownloadINaturalist:
 
 class DownloadPrivate:
     download_mode = "private"
+
     @classmethod
     def _download(cls, *args, **kwargs):
         raise ValueError("This dataset is private. Contact the owner for permissions.")

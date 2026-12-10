@@ -477,6 +477,7 @@ class TurtlewatchEgypt_New(TurtlewatchEgypt_Base):
 
 class TurtlewatchEgypt_Citizen(Dataset_Metadata):
     download_mode = "private"
+
     def __init__(self, *args, load_segmentation: bool = False, **kwargs) -> None:
         self.load_segmentation = load_segmentation
         super().__init__(*args, **kwargs)
