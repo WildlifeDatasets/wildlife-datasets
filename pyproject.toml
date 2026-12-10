@@ -93,3 +93,6 @@ indent-style = "space"
 [tool.pytest.ini_options]
 testpaths = ["wildlife_datasets/tests"]
 addopts = "-rs -m 'not real_data and not download'"
+filterwarnings = [
+    "ignore:__array__ implementation doesn't accept a copy keyword:DeprecationWarning:pycocotools",
+]
