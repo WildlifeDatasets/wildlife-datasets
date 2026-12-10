@@ -87,26 +87,14 @@ def _check_snapshot(cls, dataset) -> None:
         raise AssertionError(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}.")
 
 
-class TestLoadAllDatasets(unittest.TestCase):
-    @pytest.fixture(autouse=True)
-    def _inject_data_root(self, pytestconfig):
-        self.data_root = pytestconfig.getoption("--data-root")
-        self.load_keypoints = not pytestconfig.getoption("--no-load-keypoints")
+TESTED_DATASETS = [cls for cls in datasets.names_all if cls.__name__ not in SKIP_DATASETS]
 
 
-def _make_test(cls):
-    def test(self):
-        dataset = _load_dataset(cls, self.data_root, self.fail, self.load_keypoints)
-        self.assertGreater(len(dataset), 0, f"{cls.__name__} loaded with 0 rows")
-        _check_snapshot(cls, dataset)
-
-    return test
-
-
-for _cls in datasets.names_all:
-    if _cls.__name__ in SKIP_DATASETS:
-        continue
-    setattr(TestLoadAllDatasets, f"test_{_cls.__name__}", _make_test(_cls))
+@pytest.mark.parametrize("cls", TESTED_DATASETS, ids=lambda cls: cls.__name__)
+def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str, load_keypoints: bool) -> None:
+    dataset = _load_dataset(cls, data_root, pytest.fail, load_keypoints)
+    assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
+    _check_snapshot(cls, dataset)
 
 
 def _raise_skip(msg: str) -> None:
@@ -139,5 +127,7 @@ if __name__ == "__main__":
     if args.write_snapshot:
         _write_snapshot(args.data_root)
     else:
-        sys.argv = sys.argv[:1] + remaining
-        unittest.main()
+        pytest_args = [__file__, "-m", "real_data", f"--data-root={args.data_root}"]
+        if args.no_load_keypoints:
+            pytest_args.append("--no-load-keypoints")
+        sys.exit(pytest.main(pytest_args + remaining))

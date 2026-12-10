@@ -23,6 +23,21 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
                 item.add_marker(getattr(pytest.mark, marker))
 
 
+@pytest.fixture
+def data_root(pytestconfig: pytest.Config) -> str:
+    return pytestconfig.getoption("--data-root")
+
+
+@pytest.fixture
+def download_root(pytestconfig: pytest.Config) -> str:
+    return pytestconfig.getoption("--download-root")
+
+
+@pytest.fixture
+def load_keypoints(pytestconfig: pytest.Config) -> bool:
+    return not pytestconfig.getoption("--no-load-keypoints")
+
+
 def pytest_addoption(parser):
     parser.addoption(
         "--data-root",
