@@ -27,6 +27,7 @@ dataset_kwargs = {
     "Melops": {"load_keypoints": True, "bbox": "head"},
 }
 columns_drop = ["image_id", "identity", "path", "hf_index", "age_group", "original_identity"]
+coordinate_columns = ("latitude", "longitude")
 columns_order = [
     "bbox",
     "segmentation",
@@ -72,30 +73,40 @@ def load_dataframes(root_dataframes: str) -> dict[str, pd.DataFrame]:
 
 
 def coverage(metadata: pd.DataFrame, column: str) -> float:
+    if metadata.empty:
+        return 0.0
     if column == "split":
-        return float(any(col == "split" or col.startswith("split_") for col in metadata.columns))
+        split_columns = [col for col in metadata.columns if col == "split" or col.startswith("split_")]
+        populated = metadata[split_columns].notna().any(axis=1)
+    elif column == "latitude/longitude":
+        populated = metadata.reindex(columns=coordinate_columns).notna().all(axis=1)
     elif column not in metadata.columns:
         return 0.0
-    return metadata[column].notna().mean()
+    else:
+        populated = metadata[column].notna()
+    return float(populated.mean())
 
 
 def create_table(metadatas: dict[str, pd.DataFrame], min_count: int = 2) -> pd.DataFrame:
     cols_list = []
     for metadata in metadatas.values():
-        cols_list.extend({"split" if col.startswith("split_") else col for col in metadata.columns})
+        available = {"split" if col.startswith("split_") else col for col in metadata.columns}
+        if available.issuperset(coordinate_columns):
+            available.add("latitude/longitude")
+        cols_list.extend(available.difference(coordinate_columns))
     cols = pd.Series(cols_list).value_counts()
     columns = [col for col in cols[cols >= min_count].index if col not in columns_drop]
 
     table = pd.DataFrame(
         {name: {column: coverage(metadata, column) for column in columns} for name, metadata in metadatas.items()}
     ).T
-    if "latitude" in table and "longitude" in table:
-        table["latitude/longitude"] = table[["latitude", "longitude"]].min(axis=1)
-        table = table.drop(columns=["latitude", "longitude"])
     ordered = [col for col in columns_order if col in table]
     table = table[ordered + sorted(col for col in table if col not in ordered)]
     table.index.name = "dataset"
-    return table.round(3).replace(0, pd.NA)
+    # Reserve 0 and 1 for genuinely empty and complete coverage.
+    partial = table.gt(0) & table.lt(1)
+    rounded = table.round(3).clip(0.001, 0.999)
+    return table.where(~partial, rounded).replace(0, pd.NA)
 
 
 if __name__ == "__main__":

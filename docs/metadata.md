@@ -1,6 +1,6 @@
 # Available metadata
 
-The table below shows which [optional columns](dataframe.md#optional-columns) are available for each dataset. A checkmark ✓ means that the column is filled for all images, a percentage means that it is filled only for a part of the images, and an empty cell means that the column is not present. Dataset-specific columns are not listed. MetaDatasets and segmented versions of datasets are omitted.
+The table below shows the share of images with each [optional metadata field](dataframe.md#optional-columns). A checkmark ✓ means every image has a value, a percentage means some images have a value, and a blank means there are no values. An image counts toward `split` if it has a value in `split` or any `split_*` column. It counts toward `latitude/longitude` if both coordinates are present on the same row. The table excludes MetaDatasets, segmented variants, and dataset-specific columns.
 
 <div class="metadata-table" markdown>
 
