@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 DEFAULT_DATA_ROOT = "/data/wildlife_datasets/data"
+DEFAULT_DOWNLOAD_ROOT = "/data/wildlife_datasets/data_test"
 MARKER_DIRS = {
     "real_data": Path(__file__).parent / "real_data",
     "download": Path(__file__).parent / "download",
@@ -36,4 +37,10 @@ def pytest_addoption(parser):
         help="Do not pass load_keypoints=True to datasets whose create_catalogue supports it "
         "(used by real_data/test_real_datasets.py). Keypoints loading can be slow for some datasets "
         "(e.g. CHIRP scans every keypoints.csv sidecar file), so this speeds up local runs.",
+    )
+    parser.addoption(
+        "--download-root",
+        action="store",
+        default=DEFAULT_DOWNLOAD_ROOT,
+        help="Root folder where datasets are freshly downloaded (used by download/test_download.py).",
     )
