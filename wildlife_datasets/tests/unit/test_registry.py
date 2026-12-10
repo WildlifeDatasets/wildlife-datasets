@@ -2,6 +2,8 @@ import unittest
 
 from wildlife_datasets import datasets
 
+DOWNLOAD_MODES = {None, "auto", "manual", "included", "private"}
+
 SPECIES_GROUPS = {
     "names_birds": ["birds"],
     "names_cows": ["cows"],
@@ -37,6 +39,17 @@ class TestNamesAll(unittest.TestCase):
         self.assertIn(datasets.AnimalCLEF2025, datasets.names_all)
         self.assertIn(datasets.AnimalCLEF2026, datasets.names_all)
         self.assertIn(datasets.WildlifeReID10k, datasets.names_all)
+
+
+class TestDownloadMode(unittest.TestCase):
+    def test_every_class_has_valid_mode(self):
+        for cls in datasets._classes:
+            self.assertIn(cls.download_mode, DOWNLOAD_MODES, f"{cls.__name__} has invalid download_mode")
+
+    def test_every_class_with_summary_has_mode(self):
+        for cls in datasets._classes:
+            if cls.summary:
+                self.assertIsNotNone(cls.download_mode, f"{cls.__name__} has summary but no download_mode")
 
 
 class TestNamesWild(unittest.TestCase):
