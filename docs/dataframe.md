@@ -1,85 +1,199 @@
-Each dataset is represented by a pandas dataframe. Each row corresponds to one entry, which depicts one individual animal. Usually one entry corresponds to one image and one animal. However, sometimes, there are multiple animals in an image and then one image may generate multiple entries differentiated by additional information such as bounding box. Columns are descriptions of the entry.
+# Dataset format
 
+All datasets in WildlifeDatasets follow a common format, allowing users to work with different datasets through the same interface.
+Each dataset provides two main objects:
 
-## Required columns
+- `dataset.df` – a pandas DataFrame containing image paths, individual identities, and additional annotations.
+- `dataset.summary` – dataset-level metadata, including its source, license, and characteristics.
 
-The following three columns must be part of all dataframes.
+To inspect the MacaqueFaces dataset, just run:
 
-| Column   | Type | Description |
-|----------|------|-------------|
-| image_id | `int` or `str` | Unique id of the entry. |
-| identity | `int` or `str` | Identity (or label) of the depicted individual animal. |
-| path     | `str` | Relative path to the image. |
+```python
+from wildlife_datasets import datasets
 
-There is a special value for `identity` which describes an unknown individual. Its default value for unknown animals is
+dataset = datasets.MacaqueFaces("data/MacaqueFaces")
+dataset.df.head()
+```
+
+## DataFrame structure
+
+Each row in the DataFrame represents a sample of an individual animal. In most datasets, one sample corresponds to one image.
+A simple dataset containing five images of three individuals may look as follows:
+
+| image_id | identity | path |
+|---|---|---|
+| 0 | A | images/001.jpg |
+| 1 | A | images/002.jpg |
+| 2 | B | images/003.jpg |
+| 3 | C | images/004.jpg |
+| 4 | C | images/005.jpg |
+
+### Required columns
+
+The following three columns are available in every dataset.
+
+| Column | Type | Description |
+|---|---|---|
+| `image_id` | `int` or `str` | Unique identifier of the sample within the dataset. |
+| `identity` | `int` or `str` | Identity of the individual animal. |
+| `path` | `str` | Path to the image relative to the dataset root directory. |
+
+If an image contains multiple annotated animals, each animal is represented by a separate row with a unique `image_id` and the same `path`.
+
+### Unknown identities
+
+Some datasets contain images of animals whose individual identity is unknown. These samples are assigned a reserved identity label defined by the library.
 
 ```python exec="true" source="above" result="console"
 from wildlife_datasets import datasets
 
-datasets.WildlifeDataset.unknown_name
-print(datasets.WildlifeDataset.unknown_name) # markdown-exec: hide
+print(datasets.WildlifeDataset.unknown_name)
 ```
 
-When a dataset contains unknown individuals, the identity entry should be changed to the default value described above.
+Samples with an unknown identity should not be treated as belonging to the same individual. They may depict different individuals, including individuals already represented in the dataset.
+To select samples with known identities run:
 
+```python
+df = dataset.df
+known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
+```
 
-## Bounding boxes and segmentations
+### Dataset statistics
 
-The following two columns are optional but they are handled specially by the library.
+Basic dataset statistics can be obtained directly from the DataFrame.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| bbox | `List[float]` | Bounding box in the form [x, y, w, h]. Therefore, the topleft corner has coordinates [x, y], while the bottomright corner has coordinates [x+w, y+h]. |
-| segmentation | `List[float]` or special | Segmentation mask in the form [x1, y1, x2, y2, ...]. Additional formats are possible such as a file path to a mask image or the COCO RLE format `{"size": [h, w], "counts": ...}`. |
+```python
+df = dataset.df
+known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
 
-The `img_load` keyword uses these columns to crop or mask the images on the fly, without creating new image files. The most important options are `bbox` (crop to the bounding box) and `bbox_mask` (crop to the bounding box and black out the background). See [loading bounding boxes](wildlife_dataset.md#loading-bounding-boxes) for more examples.
+n_samples = len(df)
+n_images = df["path"].nunique()
+n_individuals = known["identity"].nunique()
+n_unknown = len(df) - len(known)
+```
 
+_Note that the number of samples, images, and individuals may differ._
 
 ## Optional columns
 
-The following columns may be present in the dataframe. Besides these columns, it is possible to define additional dataset-specific columns. The [available metadata](metadata.md) page shows which columns are available for each dataset.
+Depending on the dataset, there is a variety of supporting information about the animal, the image, the acquisition conditions, or predefined dataset splits.
+
+### Animal attributes
 
 | Column | Type | Description |
-|--------|------|-------------|
-| date | `str` | Timestamp of the photo. The preferred format is `%Y-%m-%d %H:%M:%S` (or `%Y-%m-%d` when the time is unknown) but it is sufficient to be amenable to `pd.to_datetime(x)`. |
-| split | `str` | Split provided by the dataset authors. The usual values are `train`, `val` and `test`, or `query` and `gallery` for re-identification splits. Datasets with multiple splits use additional columns starting with `split_`. |
-| orientation | `str` | Side or direction from which the animal was photographed. The usual values are `left`, `right`, `front`, `back`, `top` and `below` and their combinations such as `frontleft`. |
-| species | `str` | The depicted species. |
-| camera | `str` | Identifier of the camera (camera trap) which took the photo. |
-| keypoints | `dict[str, tuple]` | Mapping from keypoint name (e.g. `left_eye`, `nose`) to its coordinates `(x, y)`, optionally followed by extra per-point values such as a detection confidence or a COCO-style visibility flag (0: not labeled, 1: labeled but not visible, 2: visible), e.g. `(x, y, confidence)`. A keypoint is omitted from the dict rather than kept with missing coordinates. |
-| video | `int` or `str` | Identifier (index or name) of the video from which the image was extracted. |
-| frame_number | `int` | Index of the frame in the video. |
-| encounter_id | `int` or `str` | Identifier of an encounter (sighting or tracklet). All images with the same `encounter_id` depict the same individual during one encounter. |
-| image_quality | `int` | Quality of the image, where 1 is the best quality and higher values are worse. The scale depends on the dataset. |
-| gender | `str` | Sex of the depicted individual. |
-| latitude | `float` | Latitude of the location where the photo was taken. |
-| longitude | `float` | Longitude of the location where the photo was taken. |
-| location | `str` | Name or code of the location (site, territory) where the photo was taken. |
-| age | `float` | Age of the depicted individual in years. |
-| age_group | `str` | Age category of the depicted individual such as `Juvenile` or `Adult`. |
+|---|---|---|
+| `species` | `str` | Species of the animal. |
+| `gender` | `str` | Sex of the individual. |
+| `age` | `float` | Age of the individual in years. |
+| `age_group` | `str` | Age category, such as `Juvenile` or `Adult`. |
 
+### Image attributes
 
-## Metadata
+| Column | Type | Description |
+|---|---|---|
+| `orientation` | `str` | Viewpoint of the animal, such as `left`, `right`, `front`, `back`, `top`, `below`, or combinations such as `frontleft`. |
+| `image_quality` | `int` | Image quality rating. A value of `1` represents the highest quality, with larger values indicating lower quality. The scale is dataset-specific. |
 
-Besides the dataframe, each dataset also contains some metadata. All entries are optional.
+### Acquisition information
 
-| Column | Description |
-|--------|-------------|
-| licenses | License file for the dataset. |
-| licenses_url | URL for the license file. |
-| url | URL for the dataset. |
-| cite | Citation in Google Scholar type of the paper. |
-| animals | List of all animal scientific names in the dataset. |
-| animals_simple | List of all animal common names in the dataset. |
-| real_animals | Determines whether the images are of real animals as opposed to computer generated image. |
-| year | Publication year of the dataset. |
-| reported_n_total | The reported number of total animals. |
-| reported_n_individuals | The reported number of individuals. |
-| wild | Determines whether the environment that it was photographed in is wild. |
-| clear_photos | Determines whether the database is quality-controlled such that image quality is consistent across all images. |
-| pose | Determines whether the photos have one orientation (single), two orientation such as left and right flanks (double) or more (multiple). |
-| unique_pattern | Determines whether the animals have unique features (fur patern, fin shape) for recognition. |
-| from_video | Determines whether the dataset was created from photos or videos. |
-| cropped | Determines whether the photos are cropped. |
-| span | The span of the dataset (the time difference between the last and first photos). |
-| size | Size of the zipped datasets (in MB). |
+| Column | Type | Description |
+|---|---|---|
+| `date` | `str` | Date and time of image acquisition. |
+| `camera` | `str` | Identifier of the camera or camera trap. |
+| `location` | `str` | Name or identifier of the acquisition site or territory. |
+| `latitude` | `float` | Latitude of the acquisition location. |
+| `longitude` | `float` | Longitude of the acquisition location. |
+| `video` | `int` or `str` | Identifier of the source video. |
+| `frame_number` | `int` | Index of the frame within the source video. |
+| `encounter_id` | `int` or `str` | Identifier of a sighting, encounter, or tracklet involving one individual. |
+
+The preferred date format is `YYYY-MM-DD HH:MM:SS`, or `YYYY-MM-DD` when the time is unknown. Other formats are accepted if they can be parsed by `pandas.to_datetime()`.
+
+Samples sharing an `encounter_id` depict the same individual during the same encounter.
+
+### Dataset splits
+
+Some datasets provide predefined splits from their original publications.
+
+| Column | Type | Description |
+|---|---|---|
+| `split` | `str` | Predefined dataset split. |
+| `split_*` | `str` | Additional predefined dataset splits. |
+
+Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks.
+**WildlifeDatasets also provides methods for constructing custom dataset splits.**
+
+### Spatial annotations
+
+Many datasets provide bounding boxes, segmentation masks, or keypoints.
+
+| Column | Type | Description |
+|---|---|---|
+| `bbox` | `list[float]` | Bounding box in `[x, y, width, height]` format. |
+| `segmentation` | `list[float]`, `str` or `dict` | Segmentation mask of the animal. |
+| `keypoints` | `dict[str, tuple]` | Coordinates of named anatomical landmarks. |
+
+See [Spatial annotations](spatial_annotations.md) for supported formats, coordinate conventions, and examples.
+
+### Annotation availability
+
+The availability and completeness of optional columns vary between datasets.
+To inspect the available columns run:
+
+```python
+dataset.df.columns.tolist()
+```
+
+To calculate the proportion of samples with non-missing values in each column:
+
+```python
+dataset.df.notna().mean()
+```
+
+Datasets may also contain additional dataset-specific columns that preserve information from the original annotations.
+
+## Dataset-level metadata
+
+In addition to the DataFrame, each dataset provides metadata describing the dataset as a whole.
+
+```python
+dataset.summary
+```
+
+All dataset-level metadata fields are optional.
+
+### Source and licensing
+
+| Field | Description |
+|---|---|
+| `url` | Dataset website or source URL. |
+| `cite` | Citation of the associated publication. |
+| `year` | Publication year of the dataset. |
+| `licenses` | Dataset license file. |
+| `licenses_url` | URL of the dataset license file. |
+| `original_dataset` | Whether the dataset is an original dataset rather than a collection of existing datasets. |
+
+### Dataset composition
+
+| Field | Description |
+|---|---|
+| `animals` | Scientific names of the species represented in the dataset. |
+| `animals_simple` | Common names of the species represented in the dataset. |
+| `reported_n_total` | Dataset size reported by the original authors. |
+| `reported_n_individuals` | Number of individuals reported by the original authors. |
+| `size` | Size of the compressed dataset in MB. |
+
+Reported statistics may differ from those obtained from the processed DataFrame.
+
+### Dataset characteristics
+
+| Field | Description |
+|---|---|
+| `real_animals` | Whether the dataset depicts real rather than computer-generated animals. |
+| `wild` | Whether the animals were photographed in a natural environment. |
+| `clear_photos` | Whether the dataset contains quality-controlled images. |
+| `pose` | Diversity of animal viewpoints, categorized as `single`, `double`, or `multiple`. |
+| `unique_pattern` | Whether the animals exhibit distinctive visual features for individual identification, such as fur patterns or fin shapes. |
+| `from_video` | Whether the images originate from video recordings. |
+| `cropped` | Whether the distributed images are already cropped. |
+| `span` | Time interval between the earliest and latest images. |
