@@ -4,7 +4,6 @@ import json
 import os
 import sys
 import unittest
-import warnings
 
 import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
@@ -83,11 +82,10 @@ def _snapshot_entry(dataset) -> dict:
 def _check_snapshot(cls, dataset) -> None:
     expected = _SNAPSHOT.get(cls.__name__)
     if expected is None:
-        warnings.warn(f"{cls.__name__}: does not have a snapshot. ")
-        return
+        raise AssertionError(f"{cls.__name__}: does not have a snapshot.")
     actual = _snapshot_entry(dataset)
     if actual != expected:
-        warnings.warn(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}. ")
+        raise AssertionError(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}.")
 
 
 class TestLoadAllDatasets(unittest.TestCase):
@@ -99,7 +97,7 @@ class TestLoadAllDatasets(unittest.TestCase):
 
 def _make_test(cls):
     def test(self):
-        dataset = _load_dataset_or_skip(cls, self.data_root, self.skipTest, self.load_keypoints)
+        dataset = _load_dataset_or_skip(cls, self.data_root, self.fail, self.load_keypoints)
         self.assertGreater(len(dataset), 0, f"{cls.__name__} loaded with 0 rows")
         _check_snapshot(cls, dataset)
 
