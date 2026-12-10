@@ -34,6 +34,11 @@ def download_root(pytestconfig: pytest.Config) -> str:
 
 
 @pytest.fixture
+def resume_download(pytestconfig: pytest.Config) -> bool:
+    return pytestconfig.getoption("--resume-download")
+
+
+@pytest.fixture
 def load_keypoints(pytestconfig: pytest.Config) -> bool:
     return not pytestconfig.getoption("--no-load-keypoints")
 
@@ -58,4 +63,11 @@ def pytest_addoption(parser):
         action="store",
         default=DEFAULT_DOWNLOAD_ROOT,
         help="Root folder where datasets are freshly downloaded (used by download/test_download.py).",
+    )
+    parser.addoption(
+        "--resume-download",
+        action="store_true",
+        default=False,
+        help="Allow non-empty download folders from a previous run; already downloaded datasets are skipped "
+        "(used by download/test_download.py).",
     )

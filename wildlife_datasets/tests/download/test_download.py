@@ -14,9 +14,9 @@ LOCAL_AUTO_DATASETS = [cls for cls in AUTO_DATASETS if not cls.saved_to_system_f
 
 
 @pytest.mark.parametrize("cls", AUTO_DATASETS, ids=lambda cls: cls.__name__)
-def test_download(cls: type[datasets.WildlifeDataset], download_root: str) -> None:
+def test_download(cls: type[datasets.WildlifeDataset], download_root: str, resume_download: bool) -> None:
     root = os.path.join(download_root, cls.display_name())
-    if os.path.isdir(root):
+    if os.path.isdir(root) and not resume_download:
         assert not os.listdir(root), f"{cls.__name__}: download folder {root} is not empty"
     cls.get_data(root)
     if cls.saved_to_system_folder:
