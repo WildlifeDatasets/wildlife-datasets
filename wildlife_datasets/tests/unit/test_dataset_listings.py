@@ -5,7 +5,7 @@ import unittest
 import pandas as pd
 
 from wildlife_datasets import datasets
-from wildlife_datasets.tests.real_data.test_real_datasets import SKIP_DATASETS, SNAPSHOT_PATH
+from wildlife_datasets.tests.real_data.test_real_datasets import SNAPSHOT_PATH
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 METADATA_PATH = os.path.join(REPO_ROOT, "docs", "csv", "metadata.csv")
@@ -15,7 +15,7 @@ class TestSnapshotListing(unittest.TestCase):
     def test_snapshot_contains_exactly_names_all(self):
         with open(SNAPSHOT_PATH) as file:
             snapshot = json.load(file)
-        expected = {cls.__name__ for cls in datasets.names_all if cls.__name__ not in SKIP_DATASETS}
+        expected = {cls.__name__ for cls in datasets.names_all}
         self.assertEqual(set(snapshot), expected)
 
 

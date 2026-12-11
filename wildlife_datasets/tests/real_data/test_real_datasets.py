@@ -11,10 +11,6 @@ from huggingface_hub import CacheNotFound, scan_cache_dir
 from wildlife_datasets import datasets
 from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
 
-SKIP_DATASETS = {
-    "Drosophila": "slow to load",
-}
-
 DATA_FOLDER = {
     "BalearicLizardSegmented": "BalearicLizard",
 }
@@ -87,10 +83,7 @@ def _check_snapshot(cls, dataset) -> None:
         raise AssertionError(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}.")
 
 
-TESTED_DATASETS = [cls for cls in datasets.names_all if cls.__name__ not in SKIP_DATASETS]
-
-
-@pytest.mark.parametrize("cls", TESTED_DATASETS, ids=lambda cls: cls.__name__)
+@pytest.mark.parametrize("cls", datasets.names_all, ids=lambda cls: cls.__name__)
 def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str, load_keypoints: bool) -> None:
     dataset = _load_dataset(cls, data_root, pytest.fail, load_keypoints)
     assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
@@ -104,8 +97,6 @@ def _raise_skip(msg: str) -> None:
 def _write_snapshot(data_root: str) -> None:
     snapshot = dict(_SNAPSHOT)
     for cls in datasets.names_all:
-        if cls.__name__ in SKIP_DATASETS:
-            continue
         try:
             dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
         except unittest.SkipTest as e:
