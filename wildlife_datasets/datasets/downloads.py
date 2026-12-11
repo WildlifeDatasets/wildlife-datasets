@@ -58,8 +58,9 @@ class DownloadURL:
     @classmethod
     def _remove_downloads(cls) -> None:
         for file in cls._files():
-            if os.path.exists(file):
-                os.remove(file)
+            for path in (file, file + ".part"):
+                if os.path.exists(path):
+                    os.remove(path)
 
     @classmethod
     def _download(cls) -> None:
