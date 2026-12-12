@@ -46,7 +46,7 @@ class PolarBearVidID(DownloadURL, WildlifeDataset):
                 "path": data["path"] + os.path.sep + data["file"],
                 "video": data["file"].str[:10],
                 "frame_number": data["file"].str[11:14].astype(int),
-                "camera": data["file"].str[3:6],
+                "capture_device": data["file"].str[3:6],
                 "id": data["path"].astype(int),
             }
         )

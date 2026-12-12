@@ -66,7 +66,7 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
                 - cell_code (str): Grid cell reference (e.g., 10km spatial cell).
                 - latitude (float): Latitude of the observation point.
                 - longitude (float): Longitude of the observation point.
-                - camera (str): Unique identifier for the camera trap.
+                - capture_device (str): Unique identifier for the camera trap.
                 - split (str): Split selected by the `split` argument.
 
         Notes:
@@ -94,7 +94,7 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
             errors="ignore",
             inplace=True,
         )
-        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "camera"})
+        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "capture_device"})
 
         return self.finalize_catalogue(df)
 
@@ -160,7 +160,7 @@ class CzechLynxv2(CzechLynx):
                 - cell_code (str): Grid cell reference (e.g., 10km spatial cell).
                 - latitude (float): Latitude of the observation point.
                 - longitude (float): Longitude of the observation point.
-                - camera (str): Unique identifier for the camera trap.
+                - capture_device (str): Unique identifier for the camera trap.
                 - split (str): Split selected by the `split` argument.
 
         Notes:
@@ -207,6 +207,6 @@ class CzechLynxv2(CzechLynx):
             ],
             inplace=True,
         )
-        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "camera"})
+        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "capture_device"})
 
         return self.finalize_catalogue(df)

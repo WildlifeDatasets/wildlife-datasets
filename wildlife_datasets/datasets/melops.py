@@ -301,7 +301,7 @@ class Melops(DownloadURL, WildlifeDataset):
                 "lat": "latitude",
                 "lon": "longitude",
                 "sex": "gender",
-                "trapID": "camera",
+                "trapID": "capture_device",
                 "area": "location",
                 "blurry": "image_quality",
             }

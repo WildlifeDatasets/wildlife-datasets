@@ -99,7 +99,7 @@ Depending on the dataset, there is a variety of supporting information about the
 | Column | Type | Description |
 |---|---|---|
 | `date` | `str` | Date and time of image acquisition. |
-| `camera` | `str` | Identifier of the camera or camera trap. |
+| `capture_device` | `str` | Identifier of the capture device (e.g. camera or camera trap), or its model when individual devices are not distinguished. |
 | `location` | `str` | Name or identifier of the acquisition site or territory. |
 | `latitude` | `float` | Latitude of the acquisition location. |
 | `longitude` | `float` | Longitude of the acquisition location. |

@@ -54,7 +54,7 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
 
         camera_match = re.search(r"(CAM[^_]+)", stem)
         if camera_match is not None:
-            metadata["camera"] = camera_match.group(1)
+            metadata["capture_device"] = camera_match.group(1)
 
         date_match = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})", stem)
         if date_match is not None:

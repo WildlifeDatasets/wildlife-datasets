@@ -40,7 +40,7 @@ columns_order = [
     "species",
     "video",
     "frame_number",
-    "camera",
+    "capture_device",
     "age",
     "gender",
     "image_quality",

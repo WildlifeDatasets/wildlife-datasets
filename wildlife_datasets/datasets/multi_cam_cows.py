@@ -50,7 +50,7 @@ class MultiCamCows2024(DownloadURL, WildlifeDataset):
                 "date": capture_dates,
                 "video": capture_folders + "_" + cow_folders,
                 "frame_number": data["file"].str.split("_").str[0].astype(int),
-                "camera": data["file"].str.split("_").str[1].str.split(".").str[0],
+                "capture_device": data["file"].str.split("_").str[1].str.split(".").str[0],
             }
         )
         return self.finalize_catalogue(df)
