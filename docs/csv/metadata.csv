@@ -1,4 +1,4 @@
-dataset,bbox,segmentation,split,date,encounter_id,orientation,keypoints,species,video,frame_number,camera,age,gender,image_quality,latitude/longitude,location
+dataset,bbox,segmentation,split,date,encounter_id,orientation,keypoints,species,video,frame_number,capture_device,age,gender,image_quality,latitude/longitude,location
 AAUZebraFish,1.0,,,,,1.0,,,1.0,1.0,,,,,,
 AerialCattle2017,,,,,,,,,1.0,1.0,,,,,,
 AmvrakikosTurtles,1.0,,,1.0,,1.0,,,,,,,,,,
@@ -7,7 +7,7 @@ BalearicLizard,,,,1.0,,,,,,,,,,,,
 BelugaID,0.634,,1.0,1.0,,1.0,,1.0,,,,,,,,
 BirdIndividualID,,,0.99,1.0,,,,1.0,,,,,,,,
 BristolGorillas2020,1.0,,1.0,,,,,,,,,,,,,
-BrownBearHeads,,,1.0,1.0,,,1.0,1.0,,,,,,,,
+BrownBearHeads,,,1.0,1.0,,,1.0,1.0,,,1.0,,,,,
 CatIndividualImages,,,,,,,,,,,,,,,,
 CattleMuzzle,,,,,,,,,,,,,,,,
 Chicks4FreeID,,,1.0,,,,,,,,,,,,,
@@ -45,7 +45,7 @@ NDD20,,1.0,,,,1.0,,1.0,,,,,,0.518,,
 NOAARightWhale,,,1.0,,,,,,,,,,,,,
 NyalaData,,,1.0,,,1.0,,,,,,,,,,
 OpenCows2020,,,1.0,,,,,,,,,,,,,
-PolarBearVidID,,,,,,,,,1.0,1.0,1.0,,1.0,,,
+PolarBearVidID,,,,,,,,,1.0,1.0,1.0,,1.0,,,1.0
 PrimFace,,,,,,,,1.0,,,,,,,,
 RedBeeReID,1.0,,,1.0,1.0,,1.0,1.0,1.0,1.0,,,,,,
 ReunionTurtles,,,,1.0,,1.0,,1.0,,,,,,,,
