@@ -106,9 +106,7 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         # Merge the information from the JSON file
         df = pd.merge(df_images, df_annotation, on="image_id", how="outer")
         df["path"] = "turtles-data" + os.path.sep + "data" + os.path.sep + df["file_name"].str.replace("/", os.path.sep)
-        df = df.drop(
-            ["id", "file_name", "timestamp", "width", "height", "year"], axis=1
-        )
+        df = df.drop(["id", "file_name", "timestamp", "width", "height", "year"], axis=1)
         df.rename({"split_closed": "split", "clarity": "image_quality"}, axis=1, inplace=True)
         df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
 
