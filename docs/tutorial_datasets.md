@@ -88,7 +88,7 @@ analysis.display_statistics(d.df)
 print(_quiet_stop()) # markdown-exec: hide
 ```
 
-or [metadata](./dataframe.md#metadata) displayed
+or [metadata](./dataframe.md#dataset-level-metadata) displayed
 
 ```python exec="true" source="above" result="console" session="run"
 d.summary

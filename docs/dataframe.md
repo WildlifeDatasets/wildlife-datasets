@@ -133,8 +133,6 @@ Many datasets provide bounding boxes, segmentation masks, or keypoints.
 | `segmentation` | `list[float]`, `str` or `dict` | Segmentation mask of the animal. |
 | `keypoints` | `dict[str, tuple]` | Coordinates of named anatomical landmarks. |
 
-See [Spatial annotations](spatial_annotations.md) for supported formats, coordinate conventions, and examples.
-
 ### Annotation availability
 
 The availability and completeness of optional columns vary between datasets.
