@@ -36,23 +36,20 @@ def _hf_dataset_cached(hf_url: str) -> bool:
     return any(repo.repo_type == "dataset" and repo.repo_id == hf_url for repo in cache_info.repos)
 
 
-def _optional_load_kwargs(cls, load_keypoints: bool) -> dict:
+def _optional_load_kwargs(cls, load_keypoints: bool, load_segmentation: bool) -> dict:
     """Builds extra create_catalogue kwargs to exercise on every real dataset.
 
-    Currently only load_keypoints: introspects create_catalogue instead of hardcoding
-    dataset names, so any dataset that later gains a load_keypoints option is covered
-    automatically.
+    Introspects create_catalogue instead of hardcoding dataset names, so any dataset
+    that later gains a load_keypoints or load_segmentation option is covered automatically.
     """
 
-    if not load_keypoints:
-        return {}
-    if "load_keypoints" in inspect.signature(cls.create_catalogue).parameters:
-        return {"load_keypoints": True}
-    return {}
+    parameters = inspect.signature(cls.create_catalogue).parameters
+    options = {"load_keypoints": load_keypoints, "load_segmentation": load_segmentation}
+    return {name: True for name, enabled in options.items() if enabled and name in parameters}
 
 
-def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True):
-    extra_kwargs = _optional_load_kwargs(cls, load_keypoints)
+def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True):
+    extra_kwargs = _optional_load_kwargs(cls, load_keypoints, load_segmentation)
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
             on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
@@ -98,7 +95,7 @@ def _write_snapshot(data_root: str) -> None:
     snapshot = dict(_SNAPSHOT)
     for cls in datasets.names_all:
         try:
-            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
+            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, load_segmentation=False)
         except unittest.SkipTest as e:
             print(f"{cls.__name__}: skipped ({e})")
             continue
