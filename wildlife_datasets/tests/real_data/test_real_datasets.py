@@ -81,8 +81,8 @@ def _check_snapshot(cls, dataset) -> None:
 
 
 @pytest.mark.parametrize("cls", datasets.names_all, ids=lambda cls: cls.__name__)
-def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str, load_keypoints: bool) -> None:
-    dataset = _load_dataset(cls, data_root, pytest.fail, load_keypoints)
+def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> None:
+    dataset = _load_dataset(cls, data_root, pytest.fail)
     assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
     _check_snapshot(cls, dataset)
 
@@ -110,12 +110,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-snapshot", action="store_true")
     parser.add_argument("--data-root", default=DEFAULT_DATA_ROOT)
-    parser.add_argument("--no-load-keypoints", action="store_true")
     args, remaining = parser.parse_known_args()
     if args.write_snapshot:
         _write_snapshot(args.data_root)
     else:
         pytest_args = [__file__, "-m", "real_data", f"--data-root={args.data_root}"]
-        if args.no_load_keypoints:
-            pytest_args.append("--no-load-keypoints")
         sys.exit(pytest.main(pytest_args + remaining))
