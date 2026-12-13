@@ -277,7 +277,7 @@ class ProgressBar(tqdm):
         self.update(b * bsize - self.n)
 
 
-def _download_part(url: str, part_path: str, timeout: float) -> None:
+def _download_part(url: str, part_path: str, timeout: float, progress: bool) -> None:
     start = os.path.getsize(part_path) if os.path.exists(part_path) else 0
     request = urllib.request.Request(url)
     # Ask only for the missing bytes if a partial file exists
@@ -299,7 +299,7 @@ def _download_part(url: str, part_path: str, timeout: float) -> None:
             return
         # Otherwise the partial file is invalid (e.g. larger than the file), so start from scratch
         os.remove(part_path)
-        return _download_part(url, part_path, timeout)
+        return _download_part(url, part_path, timeout, progress)
 
     with response:
         content_length = response.headers.get("Content-Length")
@@ -312,7 +312,9 @@ def _download_part(url: str, part_path: str, timeout: float) -> None:
             mode = "wb"
         total = start + int(content_length) if content_length else None
         desc = url.split("/")[-1]
-        with ProgressBar(total=total, initial=start, unit="B", unit_scale=True, miniters=1, desc=desc) as t:
+        with ProgressBar(
+            total=total, initial=start, unit="B", unit_scale=True, miniters=1, desc=desc, disable=not progress
+        ) as t:
             with open(part_path, mode) as file:
                 while True:
                     chunk = response.read(1024 * 1024)
@@ -332,11 +334,11 @@ def _is_retryable(error: Exception) -> bool:
     return isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead))
 
 
-def download_url(url: str, output_path: str, timeout: float = 60, retries: int = 5) -> None:
+def download_url(url: str, output_path: str, timeout: float = 60, retries: int = 5, progress: bool = True) -> None:
     part_path = output_path + ".part"
     for attempt in range(retries + 1):
         try:
-            _download_part(url, part_path, timeout)
+            _download_part(url, part_path, timeout, progress)
             break
         except Exception as e:
             if not _is_retryable(e):

@@ -83,10 +83,6 @@ The dataset is stored [privately](https://inf-cv.uni-jena.de/home/research/datas
 datasets.ELPephants.extract('data/ELPephants')
 ```
 
-### Giraffes
-
-Downloading works only on Linux. Download it manually from the [FTP server](ftp://pbil.univ-lyon1.fr/pub/datasets/miele2021/) by using some client such as [FileZilla](https://filezilla-project.org/download.php?type=client).
-
 ### HappyWhale
 
 [Kaggle requirements](#kaggle) need to be satisfied. Also you need to go to the [competition website](https://www.kaggle.com/competitions/happy-whale-and-dolphin), the Data tab and agree with terms.
