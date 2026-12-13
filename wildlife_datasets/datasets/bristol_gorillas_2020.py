@@ -34,6 +34,7 @@ summary = {
 
 
 class BristolGorillas2020(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
     url = "https://data.bris.ac.uk/datasets/tar/jf0859kboy8k2ufv60dqeb2t8.zip"
     archive = "jf0859kboy8k2ufv60dqeb2t8.zip"
@@ -72,7 +73,7 @@ class BristolGorillas2020(WildlifeDataset):
         df1 = pd.DataFrame(
             {
                 "path": data["path"] + os.path.sep + data["file"],
-                "original_split": folders.iloc[:, -3],
+                "split": folders.iloc[:, -3],
             }
         )
 

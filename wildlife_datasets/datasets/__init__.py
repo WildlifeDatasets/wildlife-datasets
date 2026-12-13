@@ -30,6 +30,7 @@ from .dog_face_net import DogFaceNet
 from .downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
 from .drosophila import Drosophila
 from .elpephants import ELPephants
+from .fin_id import FinID20
 from .friesian_cattle import FriesianCattle2015, FriesianCattle2015v2, FriesianCattle2017
 from .gcn_id import GCN_ID
 from .general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
@@ -106,7 +107,7 @@ def _subset_wild(names_all):
 
 _classes = _all_dataset_classes()
 
-names_all = [c for c in _classes if bool(c.summary) and not c.outdated_dataset]
+names_all = [c for c in _classes if c.download_mode in ("auto", "manual", "included") and not c.outdated_dataset]
 names_small = _subset_small(names_all)
 names_wild = _subset_wild(names_all)
 

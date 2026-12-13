@@ -29,6 +29,7 @@ data = [
     (DogFaceNet, "auto", False, None),
     (Drosophila, "auto", False, None),
     (ELPephants, "auto", False, None),
+    (FinID20, "auto", False, None),
     (FriesianCattle2015v2, "crop_black", False, None),
     (FriesianCattle2017, "auto", False, None),
     (GCN_ID, "bbox_mask", True, None),

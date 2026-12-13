@@ -34,7 +34,7 @@ To incorporate the new dataset into the list of all available datasets, the [ini
 
 ## Optional: including metadata
 
-The metadata can be added by adding a dictionary as a class attribute. Its description is in a [separate file](./dataframe.md#metadata).
+The metadata can be added by adding a dictionary as a class attribute. Its description is in a [separate file](./dataframe.md#dataset-level-metadata).
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd
@@ -125,4 +125,12 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
 ## Optional: integrating into package
 
 New datasets may be integrated into the core package by pull requests on the [Github repo](https://github.com/WildlifeDatasets/wildlife-datasets). In such a case, the dataset should be freely downloadable and both download script and metadata should be provided. The added dataset should be placed into [this folder](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets).
+
+The pull request should also add the dataset to the [available metadata](./metadata.md) table. After downloading the dataset, run from the repository root
+
+```bash
+python scripts/metadata/metadata.py --root-data PATH_TO_DATASETS --dataset NewDataset
+```
+
+where `PATH_TO_DATASETS` is the folder containing the dataset in the subfolder `NewDataset` and `NewDataset` is the class name of the dataset (without a possible `v2` suffix). This adds (or replaces) a single row in `docs/csv/metadata.csv`, which should be included in the pull request. Other datasets do not need to be downloaded. Only the existing columns of the table are filled. New columns are added only when the whole table is regenerated, and only if they are filled in at least two datasets. If the dataset requires non-default arguments to load all its annotations, add them to `dataset_kwargs` in the script.
   

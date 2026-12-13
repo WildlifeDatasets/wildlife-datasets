@@ -34,6 +34,7 @@ summary = {
 
 
 class MPDD(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com/v5j6m8dzhv-1.zip"
     archive = "MPDD.zip"
@@ -61,7 +62,7 @@ class MPDD(DownloadURL, WildlifeDataset):
                 "image_id": data["file"],
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
-                "original_split": folders[2],
+                "split": folders[2],
             }
         )
         return self.finalize_catalogue(df)

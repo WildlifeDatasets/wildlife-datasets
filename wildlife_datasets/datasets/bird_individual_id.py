@@ -39,6 +39,7 @@ summary = {
 
 
 class BirdIndividualID(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
@@ -101,7 +102,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": identity,
                 "date": date,
                 "species": species,
-                "original_split": split,
+                "split": split,
             }
         )
 
@@ -125,7 +126,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": self.unknown_name,
                 "date": date,
                 "species": species,
-                "original_split": np.nan,
+                "split": np.nan,
             }
         )
         df = pd.concat([df1, df2])
@@ -154,6 +155,7 @@ class BirdIndividualID(WildlifeDataset):
 
 
 class BirdIndividualIDSegmented(BirdIndividualID):
+    download_mode = "included"
     prefix1 = "Cropped_pictures"
     prefix2 = "IndividuaID"
     warning = """You are trying to download or extract a segmented dataset.

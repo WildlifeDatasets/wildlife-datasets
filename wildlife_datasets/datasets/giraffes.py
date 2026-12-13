@@ -35,6 +35,7 @@ summary = {
 
 
 class Giraffes(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
 
     @classmethod

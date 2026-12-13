@@ -55,7 +55,7 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
 
         camera_match = re.search(r"(CAM[^_]+)", stem)
         if camera_match is not None:
-            metadata["camera"] = camera_match.group(1)
+            metadata["capture_device"] = camera_match.group(1)
 
         date_match = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})", stem)
         if date_match is not None:
@@ -118,12 +118,13 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
             col_label=self.col_label,
         )
         idx_train, idx_test = splitter.split(df)[0]
-        df["time_split"] = pd.NA
-        df.loc[idx_train, "time_split"] = "train"
-        df.loc[idx_test, "time_split"] = "test"
+        df["split"] = pd.NA
+        df.loc[idx_train, "split"] = "train"
+        df.loc[idx_test, "split"] = "test"
 
 
 class LeopardID102(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/LeopardID102",
@@ -144,6 +145,7 @@ class LeopardID102(_SpottedDataset):
 
 
 class SpottedHyenaID109(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID109",
@@ -164,6 +166,7 @@ class SpottedHyenaID109(_SpottedDataset):
 
 
 class SpottedHyenaID415(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID415",
