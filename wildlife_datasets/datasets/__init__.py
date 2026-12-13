@@ -107,7 +107,7 @@ def _subset_wild(names_all):
 
 _classes = _all_dataset_classes()
 
-names_all = [c for c in _classes if bool(c.summary) and not c.outdated_dataset]
+names_all = [c for c in _classes if c.download_mode in ("auto", "manual", "included") and not c.outdated_dataset]
 names_small = _subset_small(names_all)
 names_wild = _subset_wild(names_all)
 

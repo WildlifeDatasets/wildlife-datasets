@@ -76,6 +76,7 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
 
 
 class BalearicLizardSegmented(BalearicLizard):
+    download_mode = "included"
     root_prefix = "images-segmented"
     convert_to_png = True
     warning = """You are trying to download or extract a segmented dataset.

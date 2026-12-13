@@ -34,7 +34,7 @@ To incorporate the new dataset into the list of all available datasets, the [ini
 
 ## Optional: including metadata
 
-The metadata can be added by adding a dictionary as a class attribute. Its description is in a [separate file](./dataframe.md#metadata).
+The metadata can be added by adding a dictionary as a class attribute. Its description is in a [separate file](./dataframe.md#dataset-level-metadata).
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd

@@ -124,6 +124,7 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
 
 
 class LeopardID102(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/LeopardID102",
@@ -143,6 +144,7 @@ class LeopardID102(_SpottedDataset):
 
 
 class SpottedHyenaID109(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID109",
@@ -162,6 +164,7 @@ class SpottedHyenaID109(_SpottedDataset):
 
 
 class SpottedHyenaID415(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID415",

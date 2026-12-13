@@ -1,6 +1,12 @@
 site_name: Wildlife Datasets
 repo_url: https://github.com/WildlifeDatasets/wildlife-datasets
 repo_name: wildlife-datasets
+strict: true
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
 
 theme:
   name: "material"

@@ -37,6 +37,7 @@ summary = {
 
 
 class CHIRP(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
     outdated_dataset = False
     base_url = "https://edmond.mpg.de"

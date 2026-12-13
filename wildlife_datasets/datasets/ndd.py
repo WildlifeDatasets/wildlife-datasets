@@ -35,6 +35,7 @@ summary = {
 
 
 class NDD20(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     outdated_dataset = True
     summary = summary
     url = "https://data.ncl.ac.uk/ndownloader/files/22774175"

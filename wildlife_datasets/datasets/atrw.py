@@ -32,6 +32,7 @@ summary = {
 
 
 class ATRW(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
     url = "https://github.com/cvwc2019/ATRWEvalScript/archive/refs/heads/main.zip"
     archive = "main.zip"

@@ -4,15 +4,12 @@ import json
 import os
 import sys
 import unittest
-import warnings
 
 import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
 
 from wildlife_datasets import datasets
 from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
-
-SKIP_DATASETS = {}
 
 DATA_FOLDER = {
     "BalearicLizardSegmented": "BalearicLizard",
@@ -51,11 +48,11 @@ def _optional_load_kwargs(cls, load_keypoints: bool, load_segmentation: bool) ->
     return {name: True for name, enabled in options.items() if enabled and name in parameters}
 
 
-def _load_dataset_or_skip(cls, data_root, skip, load_keypoints: bool = True, load_segmentation: bool = True):
+def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True):
     extra_kwargs = _optional_load_kwargs(cls, load_keypoints, load_segmentation)
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
-            skip(f"HuggingFace dataset not cached locally: {cls.hf_url}")
+            on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
         return cls(**extra_kwargs)
 
     root_extension = cls.display_name()
@@ -63,7 +60,7 @@ def _load_dataset_or_skip(cls, data_root, skip, load_keypoints: bool = True, loa
         root_extension = DATA_FOLDER[root_extension]
     root = os.path.join(data_root, root_extension)
     if not os.path.isdir(root):
-        skip(f"data not present locally: {root}")
+        on_missing(f"data not present locally: {root}")
     return cls(root, **extra_kwargs)
 
 
@@ -77,34 +74,17 @@ def _snapshot_entry(dataset) -> dict:
 def _check_snapshot(cls, dataset) -> None:
     expected = _SNAPSHOT.get(cls.__name__)
     if expected is None:
-        warnings.warn(f"{cls.__name__}: does not have a snapshot. ")
-        return
+        raise AssertionError(f"{cls.__name__}: does not have a snapshot.")
     actual = _snapshot_entry(dataset)
     if actual != expected:
-        warnings.warn(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}. ")
+        raise AssertionError(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}.")
 
 
-class TestLoadAllDatasets(unittest.TestCase):
-    @pytest.fixture(autouse=True)
-    def _inject_data_root(self, pytestconfig):
-        self.data_root = pytestconfig.getoption("--data-root")
-        self.load_keypoints = not pytestconfig.getoption("--no-load-keypoints")
-        self.load_segmentation = not pytestconfig.getoption("--no-load-segmentation")
-
-
-def _make_test(cls):
-    def test(self):
-        dataset = _load_dataset_or_skip(cls, self.data_root, self.skipTest, self.load_keypoints, self.load_segmentation)
-        self.assertGreater(len(dataset), 0, f"{cls.__name__} loaded with 0 rows")
-        _check_snapshot(cls, dataset)
-
-    return test
-
-
-for _cls in datasets.names_all:
-    if _cls.__name__ in SKIP_DATASETS:
-        continue
-    setattr(TestLoadAllDatasets, f"test_{_cls.__name__}", _make_test(_cls))
+@pytest.mark.parametrize("cls", datasets.names_all, ids=lambda cls: cls.__name__)
+def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> None:
+    dataset = _load_dataset(cls, data_root, pytest.fail)
+    assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
+    _check_snapshot(cls, dataset)
 
 
 def _raise_skip(msg: str) -> None:
@@ -114,10 +94,8 @@ def _raise_skip(msg: str) -> None:
 def _write_snapshot(data_root: str) -> None:
     snapshot = dict(_SNAPSHOT)
     for cls in datasets.names_all:
-        if cls.__name__ in SKIP_DATASETS:
-            continue
         try:
-            dataset = _load_dataset_or_skip(cls, data_root, _raise_skip, load_keypoints=False, load_segmentation=False)
+            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, load_segmentation=False)
         except unittest.SkipTest as e:
             print(f"{cls.__name__}: skipped ({e})")
             continue
@@ -132,11 +110,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-snapshot", action="store_true")
     parser.add_argument("--data-root", default=DEFAULT_DATA_ROOT)
-    parser.add_argument("--no-load-keypoints", action="store_true")
-    parser.add_argument("--no-load-segmentation", action="store_true")
     args, remaining = parser.parse_known_args()
     if args.write_snapshot:
         _write_snapshot(args.data_root)
     else:
-        sys.argv = sys.argv[:1] + remaining
-        unittest.main()
+        pytest_args = [__file__, "-m", "real_data", f"--data-root={args.data_root}"]
+        sys.exit(pytest.main(pytest_args + remaining))

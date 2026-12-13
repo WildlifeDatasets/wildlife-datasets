@@ -46,6 +46,7 @@ class AnimalCLEF2026(DownloadKaggle, WildlifeDataset):
 
 
 class AnimalCLEF2026_TexasHornedLizards(DownloadURL, WildlifeDataset):
+    download_mode = None
     url = "https://repository.tcu.edu/bitstreams/f30a1884-8958-4da2-80c6-d3405819b751/download"
     archive = "7. THL images - Original.zip"
 
