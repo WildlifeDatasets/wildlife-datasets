@@ -10,15 +10,16 @@ summary = {
     "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
     "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
-    "publication_url": "https://arxiv.org/abs/2506.04931",
-    "cite": "picek2025czechlynx",
+    "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
+    "cite": "picek2026czechlynx",
     "animals": {"lynx"},
-    "animals_simple": "cats",
+    "animals_simple": "lynxes",
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "reported_n_total": 37440,
-    "reported_n_individuals": 219,
+    "n_images": 37440,
+    "n_images_identified": 37440,
+    "n_individuals": 219,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -61,20 +62,21 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
                 - source (str): Dataset partition or region (e.g., 'beskydy').
                 - date (datetime): Observation date. Converted to `datetime`.
                 - relative_age (float): Age estimate relative to first appearance.
-                - encounter (int): Unique encounter identifier.
+                - encounter_id (int): Unique encounter identifier.
                 - coat_pattern (str): Coat pattern or marking description.
                 - location (str): Specific trap or site location.
                 - cell_code (str): Grid cell reference (e.g., 10km spatial cell).
                 - latitude (float): Latitude of the observation point.
                 - longitude (float): Longitude of the observation point.
-                - trap_id (str): Unique identifier for the camera trap.
-                - split-geo_aware (str): Spatial split category.
-                - split-time_open (str): Time-aware open-world split.
-                - split-time_closed (str): Time-aware closed-world split.
+                - capture_device (str): Unique identifier for the camera trap.
+                - split (str): Split selected by the `split` argument.
+                - split_geo_aware (str): Spatial split category.
+                - split_time_open (str): Time-aware open-world split.
+                - split_time_closed (str): Time-aware closed-world split.
 
         Notes:
             - The `unique_name` column is renamed to `identity` and then dropped.
-            - No filtering is applied to the split; the selected column is kept for downstream use.
+            - No filtering is applied to the split; all predefined splits are kept as `split_*` columns.
             - All metadata columns are retained except explicitly replaced ones.
         """
 
@@ -90,30 +92,33 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
         df.loc[idx, "date"] = df.loc[idx, "date"].apply(lambda x: str(x)[6:10] + "-" + str(x)[3:5] + "-" + str(x)[:2])
         df.drop(columns=["unique_name"], inplace=True)
 
-        # Keep only selected split column, rename it
-        df["original_split"] = df[split]
-        df.drop(
-            columns=["unique_name", "split-geo_aware", "split-time_open", "split-time_closed"],
-            errors="ignore",
-            inplace=True,
-        )
+        # Use the selected split as the default split and keep all splits
+        split_columns = {
+            "split-geo_aware": "split_geo_aware",
+            "split-time_open": "split_time_open",
+            "split-time_closed": "split_time_closed",
+        }
+        df["split"] = df[split]
+        df = df.rename(columns=split_columns)
+        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "capture_device"})
 
         return self.finalize_catalogue(df)
 
 
 summary_v2 = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "licenses": "Attribution 4.0 International (CC BY 4.0)",
+    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
     "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
-    "publication_url": "https://arxiv.org/abs/2506.04931",
-    "cite": "picek2025czechlynx",
+    "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
+    "cite": "picek2026czechlynx",
     "animals": {"lynx"},
-    "animals_simple": "cats",
+    "animals_simple": "lynxes",
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "reported_n_total": 39760,
-    "reported_n_individuals": 319,
+    "n_images": 39760,
+    "n_images_identified": 39760,
+    "n_individuals": 319,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -122,7 +127,7 @@ summary_v2 = {
     "cropped": False,
     "span": "15 years",
     "size": 11000,
-    "description": "The CzechLynx dataset includes real camera-trap photographs and synthetic samples of the Eurasian lynx (Lynx lynx), organized around three computer-vision tasks: individual identification, pose estimation, and instance segmentation. It spans more than 15 years and covers two regions in Central Europe (Southwest Bohemia and the Western Carpathians).\nCzechLynx includes more than 30k camera trap images annotated with segmentation masks, identity labels, and 20-point skeletons and covers 219 unique individuals across 15 years of systematic monitoring in two geographically distinct regions: Southwest Bohemia and the Western Carpathians. To increase the data variability, we create a complementary synthetic set with more than 100k photorealistic images generated via a Unity-based pipeline and diffusion-driven text-to-texture modeling, covering diverse environments, poses, and coat-pattern variations. To allow testing generalization across spatial and temporal domains, we define three tailored evaluation protocols/splits: (i) geo-aware, (ii) time-aware open-set, and (iii) time-aware closed-set.",
+    "description": "The CzechLynx dataset includes real camera-trap photographs and synthetic samples of the Eurasian lynx (Lynx lynx), organized around three computer-vision tasks: individual identification, pose estimation, and instance segmentation. It spans more than 15 years and covers two regions in Central Europe (Southwest Bohemia and the Western Carpathians).\nCzechLynx includes 39,760 camera trap images annotated with segmentation masks, identity labels, and 20-point skeletons and covers 319 unique individuals across 15 years of systematic monitoring in two geographically distinct regions: Southwest Bohemia and the Western Carpathians. To increase the data variability, we create a complementary synthetic set with more than 100k photorealistic images generated via a Unity-based pipeline and diffusion-driven text-to-texture modeling, covering diverse environments, poses, and coat-pattern variations. To allow testing generalization across spatial and temporal domains, we define three tailored evaluation protocols/splits: (i) geo-aware, (ii) time-aware open-set, and (iii) time-aware closed-set.",
     "processing": "Kaggle required",
 }
 
@@ -156,26 +161,27 @@ class CzechLynxv2(CzechLynx):
                 - path (str): Relative path to the image file.
                 - source (str): Dataset partition or region (e.g., 'beskydy').
                 - date (datetime): Observation date. Converted to `datetime`.
-                - mask (dict): Segmentation mask for the animal.
+                - segmentation (dict): Segmentation mask for the animal.
                 - keypoints (dict): Pose keypoints of the animal (head, legs, ...).
                 - relative_age (float): Age estimate relative to first appearance.
-                - encounter (int): Unique encounter identifier.
+                - encounter_id (int): Unique encounter identifier.
                 - coat_pattern (str): Coat pattern or marking description.
                 - location (str): Specific trap or site location.
                 - cell_code (str): Grid cell reference (e.g., 10km spatial cell).
                 - latitude (float): Latitude of the observation point.
                 - longitude (float): Longitude of the observation point.
-                - trap_id (str): Unique identifier for the camera trap.
-                - split-geo_aware (str): Spatial split category.
-                - split-time_open (str): Time-aware open-world split.
-                - split-time_closed (str): Time-aware closed-world split.
-                - split-pose (str): Split for pose estimation.
+                - capture_device (str): Unique identifier for the camera trap.
+                - split (str): Split selected by the `split` argument.
+                - split_geo_aware (str): Spatial split category.
+                - split_time_open (str): Time-aware open-world split.
+                - split_time_closed (str): Time-aware closed-world split.
+                - split_pose (str): Split for pose estimation.
 
         Notes:
             - The `unique_name` column is renamed to `identity` and then dropped.
             - The `mask` column is renamed to `segmentation` and then dropped.
             - The `pose` column is renamed to `keypoints` and then dropped.
-            - No filtering is applied to the split; the selected column is kept for downstream use.
+            - No filtering is applied to the split; all predefined splits are kept as `split_*` columns.
             - All metadata columns are retained except explicitly replaced ones.
         """
 
@@ -199,21 +205,25 @@ class CzechLynxv2(CzechLynx):
         idx = ~df["date"].isnull()
         df.loc[idx, "date"] = df.loc[idx, "date"].apply(lambda x: str(x)[6:10] + "-" + str(x)[3:5] + "-" + str(x)[:2])
 
-        # Keep only selected split column, rename it
-        df["original_split"] = df[split]
+        # Use the selected split as the default split and keep all splits
+        split_columns = {
+            "split-geo_aware": "split_geo_aware",
+            "split-time_open": "split_time_open",
+            "split-time_closed": "split_time_closed",
+            "split-pose": "split_pose",
+        }
+        df["split"] = df[split]
         df["segmentation"] = df["mask"].apply(parse_bbox_mask)
         df["keypoints"] = df["pose"].apply(parse_bbox_mask)
         df.drop(
             columns=[
                 "unique_name",
-                "split-geo_aware",
-                "split-time_open",
-                "split-time_closed",
-                "split-pose",
                 "mask",
                 "pose",
             ],
             inplace=True,
         )
+        df = df.rename(columns=split_columns)
+        df = df.rename(columns={"encounter": "encounter_id", "trap_id": "capture_device"})
 
         return self.finalize_catalogue(df)

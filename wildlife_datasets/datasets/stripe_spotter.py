@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2011,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 824,
+    "n_images_identified": 820,
+    "n_individuals": 45,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -93,7 +94,7 @@ class StripeSpotter(WildlifeDataset):
                 "identity": data["animal_name"],
                 "bbox": pd.Series([[int(a) for a in b.split(" ")] for b in data["roi"]]),
                 "orientation": data["flank"],
-                "photo_quality": data["photo_quality"],
+                "image_quality": data["photo_quality"].map({"best": 1, "good": 2, "ok": 3, "bad": 4}),
                 "date": data["sighting_date"],
             }
         )

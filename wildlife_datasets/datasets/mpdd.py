@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2023,
-    "reported_n_total": 1657,
-    "reported_n_individuals": 192,
+    "n_images": 1657,
+    "n_images_identified": 1657,
+    "n_individuals": 191,
     "wild": False,
     "clear_photos": True,
     "pose": "multiple",
@@ -61,7 +62,7 @@ class MPDD(DownloadURL, WildlifeDataset):
                 "image_id": data["file"],
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
-                "original_split": folders[2],
+                "split": folders[2],
             }
         )
         return self.finalize_catalogue(df)

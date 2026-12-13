@@ -19,8 +19,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": None,
-    "reported_n_individuals": 82,
+    "n_images": 6102,
+    "n_images_identified": 2657,
+    "n_individuals": 82,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -113,6 +114,7 @@ class NDD20(DownloadURL, WildlifeDataset):
         df["image_id"] = range(len(df))
         df["path"] = df["orientation"].str.upper() + os.path.sep + df["file_name"]
         df = df.drop(["reg_type", "file_name"], axis=1)
+        df["image_quality"] = df.pop("out_of_focus").map({False: 1, True: 2})
         return self.finalize_catalogue(df)
 
 

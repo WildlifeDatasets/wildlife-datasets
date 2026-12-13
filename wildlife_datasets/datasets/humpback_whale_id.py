@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2019,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 33321,
+    "n_images_identified": 15697,
+    "n_individuals": 5004,
     "wild": True,
     "clear_photos": True,
     "pose": "single",
@@ -49,7 +50,7 @@ class HumpbackWhaleID(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0],
                 "path": "train" + os.path.sep + data["Image"],
                 "identity": data["Id"],
-                "original_split": "train",
+                "split": "train",
             }
         )
 
@@ -64,7 +65,7 @@ class HumpbackWhaleID(DownloadKaggle, WildlifeDataset):
                 "image_id": test_files.str.split(".", expand=True)[0],
                 "path": "test" + os.path.sep + test_files,
                 "identity": self.unknown_name,
-                "original_split": "test",
+                "split": "test",
             }
         )
 

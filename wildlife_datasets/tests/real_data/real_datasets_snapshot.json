@@ -239,6 +239,16 @@
     ],
     "length": 8363
   },
+  "Drosophila": {
+    "first_image_ids": [
+      "0000037acf3f5039",
+      "000004c0580527ad",
+      "00000507fabd9735",
+      "00000f9e8b66b5db",
+      "00001238a4ac6d33"
+    ],
+    "length": 2591820
+  },
   "ELPephants": {
     "first_image_ids": [
       "0010ae716882691c",

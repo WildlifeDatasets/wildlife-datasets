@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2015,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 11469,
+    "n_images_identified": 4544,
+    "n_individuals": 447,
     "wild": True,
     "clear_photos": False,
     "pose": "single",
@@ -61,7 +62,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": data["whaleID"],
-                "original_split": "train",
+                "split": "train",
             }
         )
 
@@ -72,7 +73,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": self.unknown_name,
-                "original_split": "test",
+                "split": "test",
             }
         )
 

@@ -21,8 +21,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2019,
-    "reported_n_total": 50643,
-    "reported_n_individuals": 50,
+    "n_images": 52434,
+    "n_images_identified": 51934,
+    "n_individuals": 50,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -101,7 +102,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": identity,
                 "date": date,
                 "species": species,
-                "original_split": split,
+                "split": split,
             }
         )
 
@@ -125,7 +126,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": self.unknown_name,
                 "date": date,
                 "species": species,
-                "original_split": np.nan,
+                "split": np.nan,
             }
         )
         df = pd.concat([df1, df2])

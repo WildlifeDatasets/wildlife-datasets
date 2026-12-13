@@ -5,11 +5,7 @@ import pytest
 
 from wildlife_datasets import datasets
 
-SKIP_DATASETS = {
-    "Drosophila": "slow to download",
-}
-
-AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto" and cls.__name__ not in SKIP_DATASETS]
+AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto"]
 LOCAL_AUTO_DATASETS = [cls for cls in AUTO_DATASETS if not cls.saved_to_system_folder]
 
 

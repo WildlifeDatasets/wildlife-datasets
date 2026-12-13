@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 78989,
+    "n_images_identified": 51033,
+    "n_individuals": 15587,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -49,7 +50,7 @@ class HappyWhale(DownloadKaggle, WildlifeDataset):
                 "path": "train_images" + os.path.sep + data["image"],
                 "identity": data["individual_id"],
                 "species": data["species"],
-                "original_split": "train",
+                "split": "train",
             }
         )
 
@@ -64,7 +65,7 @@ class HappyWhale(DownloadKaggle, WildlifeDataset):
                 "path": "test_images" + os.path.sep + test_files,
                 "identity": self.unknown_name,
                 "species": np.nan,
-                "original_split": "test",
+                "split": "test",
             }
         )
 

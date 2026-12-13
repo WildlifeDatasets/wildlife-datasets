@@ -1,6 +1,12 @@
 site_name: Wildlife Datasets
 repo_url: https://github.com/WildlifeDatasets/wildlife-datasets
 repo_name: wildlife-datasets
+strict: true
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
 
 theme:
   name: "material"
@@ -13,6 +19,10 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - pymdownx.superfences
+  - md_in_html
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - markdown-exec
@@ -36,6 +46,7 @@ nav:
     - Adding new datasets: adding.md
   - Advanced:
     - Dataset representation: dataframe.md
+    - Available metadata: metadata.md
     - Recommended datasets: recommended.md
     - Default splits: default_splits.md
     - Advanced splits: tutorial_splits.md

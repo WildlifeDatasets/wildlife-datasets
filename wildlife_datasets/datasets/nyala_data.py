@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 1934,
-    "reported_n_individuals": 274,
+    "n_images": 1942,
+    "n_images_identified": 1942,
+    "n_individuals": 237,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -57,7 +58,7 @@ class NyalaData(DownloadURL, WildlifeDataset):
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
                 "orientation": orientation,
-                "original_split": folders[2],
+                "split": folders[2],
             }
         )
         return self.finalize_catalogue(df)

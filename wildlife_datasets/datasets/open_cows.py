@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 4736,
-    "reported_n_individuals": 46,
+    "n_images": 4736,
+    "n_images_identified": 4736,
+    "n_individuals": 46,
     "wild": False,
     "clear_photos": True,
     "pose": "double",
@@ -56,7 +57,7 @@ class OpenCows2020(DownloadURL, WildlifeDataset):
                 "image_id": utils.create_id(identity.astype(str) + split + data["file"]),
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
-                "original_split": split,
+                "split": split,
             }
         )
         return self.finalize_catalogue(df)

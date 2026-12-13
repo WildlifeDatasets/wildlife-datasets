@@ -19,8 +19,9 @@ summary_2022 = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 8729,
-    "reported_n_individuals": 438,
+    "n_images": 8729,
+    "n_images_identified": 8729,
+    "n_individuals": 438,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -44,8 +45,9 @@ summary_heads = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 7582,
-    "reported_n_individuals": 400,
+    "n_images": 7582,
+    "n_images_identified": 7582,
+    "n_individuals": 400,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -110,10 +112,8 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         # Merge the information from the JSON file
         df = pd.merge(df_images, df_annotation, on="image_id", how="outer")
         df["path"] = "turtles-data" + os.path.sep + "data" + os.path.sep + df["file_name"].str.replace("/", os.path.sep)
-        df = df.drop(
-            ["id", "file_name", "timestamp", "width", "height", "year", "split_closed_random", "split_open"], axis=1
-        )
-        df.rename({"split_closed": "original_split"}, axis=1, inplace=True)
+        df = df.drop(["id", "file_name", "timestamp", "width", "height", "year"], axis=1)
+        df.rename({"split_closed": "split", "clarity": "image_quality"}, axis=1, inplace=True)
         df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
 
         df["image_id"] = range(1, len(df) + 1)

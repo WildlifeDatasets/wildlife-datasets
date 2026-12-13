@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "reported_n_total": 14817,
-    "reported_n_individuals": 47,
+    "n_images": 14817,
+    "n_images_identified": 14817,
+    "n_individuals": 47,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -58,13 +59,12 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
         # Add date
         file = data["file"].apply(lambda x: os.path.splitext(x)[0][1:-1])
         date = file.apply(lambda x: x.split("_")[0])
-        date = date.apply(lambda x: f"{x[:4]}-{x[4:6]}-{x[6:8]} {x[8:10]}:{x[10:12]}")
+        date = date.apply(lambda x: f"{x[:4]}-{x[4:6]}-{x[6:8]} {x[8:10]}:{x[10:12]}:00")
         data["date"] = date
 
         # Add video
-        for i, (_, df_group) in enumerate(data.groupby(["identity", "date"])):
-            data.loc[df_group.index, "video"] = i
-        data["video"] = data["video"].astype(int)
+        data["video"] = data["identity"] + "_" + file.apply(lambda x: x.split("_")[0])
+        data["frame_number"] = pd.to_numeric(file.apply(lambda x: x.split("_")[1]), errors="coerce").astype("Int64")
 
         # Finalize the dataframe
         data["image_id"] = data["identity"] + "_" + file

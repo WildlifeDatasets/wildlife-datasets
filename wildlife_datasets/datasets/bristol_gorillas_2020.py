@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 5428,
-    "reported_n_individuals": 7,
+    "n_images": 5594,
+    "n_images_identified": 5594,
+    "n_individuals": 7,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -50,7 +51,7 @@ class BristolGorillas2020(DownloadURL, WildlifeDataset):
         df1 = pd.DataFrame(
             {
                 "path": data["path"] + os.path.sep + data["file"],
-                "original_split": folders.iloc[:, -3],
+                "split": folders.iloc[:, -3],
             }
         )
 

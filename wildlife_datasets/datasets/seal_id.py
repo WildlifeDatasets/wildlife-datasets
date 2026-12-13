@@ -20,8 +20,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 2080,
-    "reported_n_individuals": 57,
+    "n_images": 2080,
+    "n_images_identified": 2080,
+    "n_individuals": 57,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -83,10 +84,10 @@ class SealID(WildlifeDataset):
                 "image_id": data["file"].str.split(".", expand=True)[0],
                 "path": "full images" + os.path.sep + self.prefix + data["reid_split"] + os.path.sep + data["file"],
                 "identity": data["class_id"].astype(int),
-                "original_split": data["segmentation_split"].replace(
+                "split": data["reid_split"],
+                "split_segmentation": data["segmentation_split"].replace(
                     {"training": "train", "testing": "test", "validation": "val"}
                 ),
-                "original_split_reid": data["reid_split"],
             }
         )
         return self.finalize_catalogue(df)

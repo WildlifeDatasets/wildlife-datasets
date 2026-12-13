@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 13293,
+    "n_images_identified": 12803,
+    "n_individuals": 2265,
     "wild": False,
     "clear_photos": True,
     "pose": "double",
@@ -64,7 +65,7 @@ class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
                 "path": "images" + os.path.sep + data["image_id"] + ".JPG",
                 "identity": data["turtle_id"],
                 "orientation": data["image_location"].str.lower(),
-                "original_split": data["split"],
+                "split": data["split"],
             }
         )
         return self.finalize_catalogue(df)

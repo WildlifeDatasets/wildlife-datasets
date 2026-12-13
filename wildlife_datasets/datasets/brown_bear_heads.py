@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2026,
-    "reported_n_total": 72939,
-    "reported_n_individuals": 109,
+    "n_images": 72939,
+    "n_images_identified": 72939,
+    "n_individuals": 109,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -86,8 +87,7 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
                 - width_original (int): Original image width before resizing.
                 - height_original (int): Original image height before resizing.
                 - date (datetime): Observation timestamp.
-                - year (int): Observation year.
-                - camera (str): Camera or camera-model metadata.
+                - capture_device (str): Camera model.
                 - split_2017 ... split_2022 (str): Original yearly split roles.
                 - split_ood (str): Standardized out-of-distribution split.
                 - split_iid (str): Standardized in-distribution split.
@@ -111,5 +111,6 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
 
         if "species" not in df.columns:
             df["species"] = "brown bear"
+        df = df.drop(columns=["year"], errors="ignore").rename(columns={"camera": "capture_device"})
 
         return self.finalize_catalogue(df)

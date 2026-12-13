@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2017,
-    "reported_n_total": 46340,
-    "reported_n_individuals": 23,
+    "n_images": 46340,
+    "n_images_identified": 46340,
+    "n_individuals": 23,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -48,7 +49,8 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
                 "image_id": utils.create_id(data["file"]),
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": folders[1].astype(int),
-                "video": folders[2].astype(int),
+                "video": folders[1] + "_" + folders[2],
+                "frame_number": data["file"].str.split(".", expand=True)[0].astype(int),
             }
         )
         return self.finalize_catalogue(df)
