@@ -2,6 +2,7 @@ import os
 
 import pandas as pd
 import pytest
+from huggingface_hub import HfApi
 
 from wildlife_datasets import datasets
 
@@ -16,6 +17,7 @@ def test_download(cls: type[datasets.WildlifeDataset], download_root: str, resum
         assert not os.listdir(root), f"{cls.__name__}: download folder {root} is not empty"
     cls.get_data(root)
     if cls.saved_to_system_folder:
+        HfApi().dataset_info(cls.hf_url)
         return
 
     marker = os.path.join(root, cls.download_mark_name)
