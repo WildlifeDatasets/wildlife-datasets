@@ -177,11 +177,10 @@ All dataset-level metadata fields are optional.
 |---|---|
 | `animals` | Scientific names of the species represented in the dataset. |
 | `animals_simple` | Common names of the species represented in the dataset. |
-| `reported_n_total` | Dataset size reported by the original authors. |
-| `reported_n_individuals` | Number of individuals reported by the original authors. |
+| `n_images` | Number of images. |
+| `n_images_identified` | Number of images with a known identity. |
+| `n_individuals` | Number of individuals (without the unknown identity). |
 | `size` | Size of the compressed dataset in MB. |
-
-Reported statistics may differ from those obtained from the processed DataFrame.
 
 ### Dataset characteristics
 
