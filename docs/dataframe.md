@@ -182,8 +182,6 @@ All dataset-level metadata fields are optional.
 | `n_individuals` | Number of individuals (without the unknown identity). |
 | `size` | Size of the compressed dataset in MB. |
 
-Reported statistics may differ from those obtained from the processed DataFrame.
-
 ### Dataset characteristics
 
 | Field | Description |
