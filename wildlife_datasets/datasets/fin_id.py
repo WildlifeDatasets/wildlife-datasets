@@ -50,9 +50,9 @@ class FinID20(DownloadURL, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Fin bounding box. Automatic use via `img_load=bbox`.
                 - date (str): Anonymized (shifted) date of the image.
-                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name
-                  (eye) to its (x, y) coordinates.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (eye) to its (x, y) coordinates.
                 - orientation (str): Side of the fin (left or right).
+                - species (str): Species name (killer whale).
                 - split (str): Original split (train, val or test).
                 - photographer (str): Anonymized photographer.
                 - location (str): Anonymized location.

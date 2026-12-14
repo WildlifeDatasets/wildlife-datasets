@@ -73,6 +73,21 @@ class StripeSpotter(WildlifeDataset):
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the StripeSpotter dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Sighting date.
+                - orientation (str): Flank of the zebra (left or right).
+                - image_quality (int): Quality of the image (1 = best, 4 = bad).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

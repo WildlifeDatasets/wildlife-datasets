@@ -53,13 +53,13 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
             metadata_filename: Relative path to the metadata CSV inside ``root``.
 
         Returns:
-            pd.DataFrame: A dataframe including the following columns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
 
-                - image_id (str): Unique identifier for each row.
-                - identity (str): Identity of the depicted individual animal.
-                                  If unknown, standardized to the framework’s unknown label.
+                - image_id (int): Unique identifier for each row.
+                - identity (str): Identity of the depicted individual animal. If unknown, standardized to the framework’s unknown label.
                 - path (str): Relative path to the image file.
-                - date (datetime): Observation date. Converted to `datetime`.
+                - date (str): Observation date.
         """
 
         # Load metadata

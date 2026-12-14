@@ -103,6 +103,26 @@ class CHIRP(DownloadURL, WildlifeDataset):
             load_segmentation (bool, optional): Whether to load the bird segmentation masks
                 into a `segmentation` column (COCO RLE format). Scans all `masks.csv` sidecar
                 files under `ReID/data/`, which takes about a minute.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (str): Individual bird identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Recording date.
+                - segmentation (dict): Bird segmentation mask in COCO RLE format (only if `load_segmentation=True`).
+                - keypoints (dict[str, tuple[float, float, float]]): Mapping from keypoint name to its (x, y, confidence) (only if `load_keypoints=True`).
+                - video (str): Identifier of the source video.
+                - frame_number (int): Frame number within the video.
+                - encounter_id (str): Identifier of the tracklet the image belongs to.
+                - location (str): Territory where the video was recorded.
+                - split_closed_set (str): Closed-set split (Train or Test).
+                - split_disjointed_set (str): Disjointed-set split (Train, Query or Gallery).
+                - split_open_set (str): Open-set split (Known_Train, Known_Test or Unknown_Test).
+                - possible_territory (str): Birds possibly present in the territory of the video.
+                - possible_neighbour (str): Birds possibly present among neighbouring territories.
         """
 
         root = self.get_root()

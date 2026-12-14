@@ -39,6 +39,20 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AmvrakikosTurtles dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (int): Individual turtle identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Capture date extracted from the image metadata.
+                - orientation (str): Side of the turtle visible in the image (left or right).
+        """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "annotations.csv"))
 

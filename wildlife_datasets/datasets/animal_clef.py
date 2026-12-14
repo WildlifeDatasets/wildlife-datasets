@@ -41,6 +41,22 @@ class AnimalCLEF2026(DownloadKaggle, WildlifeDataset):
     kaggle_type = "competitions"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AnimalCLEF2026 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (str): Individual identity label prefixed by the dataset name.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+                - split (str): Competition split (train or test).
+                - dataset (str): Name of the source dataset.
+        """
         root = self.get_root()
         metadata = pd.read_csv(os.path.join(root, "metadata.csv"))
         return self.finalize_catalogue(metadata)

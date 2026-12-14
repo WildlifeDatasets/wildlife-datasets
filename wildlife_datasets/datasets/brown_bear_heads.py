@@ -86,17 +86,17 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
                 - height (int): Resized image height.
                 - width_original (int): Original image width before resizing.
                 - height_original (int): Original image height before resizing.
-                - date (datetime): Observation timestamp.
+                - date (str): Observation timestamp.
                 - capture_device (str): Camera model.
                 - split_2017 ... split_2022 (str): Original yearly split roles.
                 - split_ood (str): Standardized out-of-distribution split.
                 - split_iid (str): Standardized in-distribution split.
                 - image_id (int): Stable image identifier.
                 - species (str): Added automatically as `brown bear` if missing.
-                - keypoints (dict[str, tuple[float, float, float]], optional): Mapping from
-                  keypoint name (keypoint_00, keypoint_01, ...) to its (x, y, score) coordinates
-                  and model confidence, loaded from `head_keypoints.csv` when
-                  `load_keypoints=True`. Points with missing (x, y) are omitted.
+                - keypoints (dict[str, tuple[float, float, float]], optional): Mapping from keypoint name (keypoint_00, keypoint_01, ...) to its (x, y, score) coordinates and model confidence, loaded from `head_keypoints.csv` when `load_keypoints=True`. Points with missing (x, y) are omitted.
+                - min_keypoint_score (float, optional): Minimum keypoint confidence, loaded when `load_keypoints=True`.
+                - mean_keypoint_score (float, optional): Mean keypoint confidence, loaded when `load_keypoints=True`.
+                - n_out_of_bounds_keypoints (int, optional): Number of keypoints outside the image, loaded when `load_keypoints=True`.
         """
 
         root = self.get_root()

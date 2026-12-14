@@ -47,6 +47,18 @@ class CowDataset(DownloadURL, WildlifeDataset):
         os.rename(dirs[0], "images")
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CowDataset dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (int): Individual cow identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the image metadata.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

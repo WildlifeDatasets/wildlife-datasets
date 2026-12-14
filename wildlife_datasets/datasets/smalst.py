@@ -62,6 +62,18 @@ class SMALST(WildlifeDataset):
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SMALST dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - segmentation (str): Relative path to the segmentation image (background subtracted).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(os.path.join(root, "zebra_training_set", "images"))

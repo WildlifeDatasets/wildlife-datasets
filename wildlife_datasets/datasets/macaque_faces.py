@@ -44,6 +44,19 @@ class MacaqueFaces(DownloadURL, WildlifeDataset):
     extract_add_folder = False
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the MacaqueFaces dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Date when the image was taken (YYYY-MM-DD).
+                - category (str): Image category from the original metadata (Contrast, Expression, Good, Obscured, Random, Rotated).
+        """
         # Load information about the dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "MacaqueFaces_ImageInfo.csv"))

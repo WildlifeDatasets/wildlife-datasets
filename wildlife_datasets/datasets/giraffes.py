@@ -70,6 +70,18 @@ class Giraffes(WildlifeDataset):
         pass
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Giraffes dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

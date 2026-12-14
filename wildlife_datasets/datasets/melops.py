@@ -261,6 +261,43 @@ class Melops(DownloadURL, WildlifeDataset):
         drop_missing: bool = True,
         load_keypoints: bool = False,
     ) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Melops dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image (body crop).
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name with year).
+                - identity (str): Individual identity label (PIT tag ID).
+                - path (str): Relative path to the body-crop image file.
+                - bbox (list[float]): Bounding box of the `bbox` part in body-crop pixels [x, y, w, h]. Only when `bbox` is given.
+                - date (str): Capture date (YYYY-MM-DD).
+                - keypoints (dict[str, tuple[float, float]]): Same as `keypoints_head`. Only when `load_keypoints=True`.
+                - orientation (str): Side of the fish (left, right).
+                - species (str): Species name (corkwing wrasse).
+                - dayseq (int): Original metadata field.
+                - tagged (int): Original metadata field (0, 1).
+                - suspected_tagloss (int): Suspected loss of the tag (0, 1).
+                - length (float): Length of the fish from the original metadata.
+                - gender (str): Sex from the original metadata (f, m, s).
+                - validated_sex (int): Whether the sex was validated (0, 1).
+                - sightings (int): Original metadata field.
+                - sightingnumb (int): Original metadata field.
+                - spawning (int): Original metadata field (0, 1, 2).
+                - cryptocotyle (int): Original metadata field (0 to 3).
+                - scaleloss (int): Original metadata field (0 to 3).
+                - zombie (int): Original metadata field (0, 1, 2).
+                - location (str): Area of the capture.
+                - capture_device (str): Trap identifier.
+                - latitude (float): Latitude of the capture.
+                - longitude (float): Longitude of the capture.
+                - image_quality (int): 1 = not blurry, 2 = blurry.
+                - keypoints_head_source (np.ndarray): Head keypoints [x1, y1, x2, y2, ...] in the source image coordinates. Only when `load_keypoints=True`.
+                - keypoints_head (dict[str, tuple[float, float]]): Mapping from head keypoint name to its (x, y) coordinates in the body crop. Only when `load_keypoints=True`.
+                - keypoints_white_card_source (np.ndarray): White-card keypoints in the source image coordinates. Only when `load_keypoints=True`.
+                - keypoints_white_card (dict[str, tuple[float, float]]): Mapping from white-card keypoint name to its (x, y) coordinates in the body crop. Only when `load_keypoints=True`.
+        """
         root = self.get_root()
         if bbox is not None and bbox not in self.bbox_parts:
             raise ValueError(f"bbox must be one of {self.bbox_parts} or None.")

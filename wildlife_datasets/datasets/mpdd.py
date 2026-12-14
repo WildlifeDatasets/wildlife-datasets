@@ -51,6 +51,18 @@ class MPDD(DownloadURL, WildlifeDataset):
         utils.extract_archive(os.path.join("Multi-pose dog dataset", "MPDD.zip"), delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the MPDD dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name).
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, val, query, gallery).
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)

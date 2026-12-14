@@ -45,6 +45,19 @@ class BristolGorillas2020(DownloadURL, WildlifeDataset):
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BristolGorillas2020 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation (one gorilla face in an image).
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the annotation.
+                - identity (str): Individual gorilla identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[float]): Bounding box.
+                - split (str): Original split (train or test).
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)

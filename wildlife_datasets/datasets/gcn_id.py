@@ -67,7 +67,7 @@ class GCN_ID(DownloadURL, WildlifeDataset):
             The dataframe includes columns:
 
                 - image_id (int): Unique image identifier.
-                - identity (str): Individual identity label.
+                - identity (int): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list): Bounding box [x, y, w, h].
                 - segmentation (dict): Segmentation mask in the RLE format.

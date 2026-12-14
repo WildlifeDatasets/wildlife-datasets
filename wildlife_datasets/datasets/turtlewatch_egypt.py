@@ -357,6 +357,24 @@ class TurtlewatchEgypt_Base(DownloadPrivate, WildlifeDataset):
 
 class TurtlewatchEgypt_Master(TurtlewatchEgypt_Base):
     def create_catalogue(self, load_segmentation: bool = False, file_name: str | None = None) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the TurtlewatchEgypt_Master dataset.
+
+        With `load_segmentation=True`, there is one row per detection and `image_id` gets a suffix.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - species (str): Species of the individual.
+                - date (str): Capture date parsed from the file name.
+                - orientation (str): Orientation code parsed from the file name (l, r, b, c, t, alf, arf, rlf or rrf).
+                - bbox (list[float]): Bounding box, only with `load_segmentation=True`.
+                - segmentation (dict): Segmentation mask in the RLE format, only with `load_segmentation=True`.
+        """
         root = self.get_root()
         self.load_individuals(file_name=file_name)
         data = utils.find_images(root)
@@ -389,6 +407,28 @@ class TurtlewatchEgypt_Master(TurtlewatchEgypt_Base):
 
 class TurtlewatchEgypt_New(TurtlewatchEgypt_Base):
     def create_catalogue(self, load_segmentation: bool = False, file_name: str | None = None) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the TurtlewatchEgypt_New dataset.
+
+        With `load_segmentation=True`, there is one row per detection and `image_id` gets a suffix.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - encounter_id (int): Identifier of an encounter (sighting).
+                - leader (str): Leader code parsed from the file names.
+                - place (str): Place parsed from the file names.
+                - author (str): Author parsed from the file names.
+                - date (str): Capture date parsed from the file names.
+                - hour (float): Hour of the capture (0-23) parsed from the file names.
+                - species (str): Species of the individual.
+                - bbox (list[float]): Bounding box, only with `load_segmentation=True`.
+                - segmentation (dict): Segmentation mask in the RLE format, only with `load_segmentation=True`.
+        """
 
         root = self.get_root()
         self.load_individuals(file_name=file_name)

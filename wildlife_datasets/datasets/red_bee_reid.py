@@ -122,6 +122,35 @@ class RedBeeReID(DownloadHuggingFace, WildlifeDataset):
         image_column: str = "rotated_masked",
         download_config: DownloadConfig | None = None,
     ) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the RedBeeReID dataset.
+
+        Images are loaded from the Hugging Face dataset, `image_column` selects
+        between `rotated_masked` and `unrotated_unmasked` crops.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image (crop).
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label (bee ID).
+                - path (None): Always missing, images are loaded via `hf_index`.
+                - bbox (list[float]): Bounding box [x, y, w, h] in the crop coordinates.
+                - date (str): Capture date from the original metadata.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (head, neck, thorax, waist, tail) to its (x, y) coordinates in the crop.
+                - species (str): Species name (honey bee).
+                - frame_number (int): Frame number within the video.
+                - encounter_id (int): Track identifier.
+                - cx, cy, angle (float): Center and angle of the bee in the source frame.
+                - crop_filename (str): File name of the crop.
+                - image_width, image_height (int): Size of the crop.
+                - keypoints_source (np.ndarray): Keypoints [x1, y1, x2, y2, ...] in the source frame coordinates.
+                - bbox_source_center (np.ndarray): Bounding box [cx, cy, w, h] in the source frame.
+                - bbox_source (np.ndarray): Bounding box [x, y, w, h] in the source frame.
+                - hf_index (int): Index of the row in the Hugging Face dataset.
+                - video (str): Identifier of the video.
+                - other columns (det_id, score, video_name, *_conf, waist_visibility, ...): Original metadata fields from the Hugging Face release.
+        """
         self._check_image_column(image_column)
         self.image_column = image_column
         if download_config is None:

@@ -90,6 +90,24 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
         return metadata
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the LeopardID102, SpottedHyenaID109
+        and SpottedHyenaID415 datasets.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (same as path).
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - species (str): Species of the animal.
+                - orientation (str): Side of the animal (left or right), only for SpottedHyenaID109.
+                - original_identity (str): Original folder name of some unknown individuals.
+                - capture_device (str): Camera identifier parsed from the file name.
+                - date (str): Capture date and time parsed from the file name.
+                - split (str): Time-aware 80/20 split (train or test), missing for unknown individuals.
+        """
         root = self.get_root()
         data = utils.find_images(root)
         if data.empty:

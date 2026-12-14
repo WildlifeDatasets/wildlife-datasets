@@ -66,6 +66,20 @@ class BirdIndividualID(WildlifeDataset):
         shutil.move(folder_move, os.path.join(folder_new, folder_move))
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BirdIndividualID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual bird identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name.
+                - species (str): Species of the bird.
+                - split (str): Original split (train, val or test).
+        """
         # Find all images in root
         root = self.get_root()
         path = os.path.join(root, self.prefix1, self.prefix2)

@@ -41,6 +41,18 @@ class HumpbackWhaleID(DownloadKaggle, WildlifeDataset):
     kaggle_type = "competitions"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the HumpbackWhaleID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test). Test images have unknown identity.
+        """
         # Load the training data
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "train.csv"))
