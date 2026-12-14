@@ -61,7 +61,7 @@ to extract it. Do not extract it manually because there is some postprocessing i
 
 ### BristolGorillas2020
 
-Downloading works only on Linux. Download it manually from its [webpage](https://data.bris.ac.uk/data/dataset/jf0859kboy8k2ufv60dqeb2t8). It may take several retries. Then either extract it manually or call
+Download it manually from its [webpage](https://data.bris.ac.uk/data/dataset/jf0859kboy8k2ufv60dqeb2t8). The automatic download is disabled because the server fails to provide a part of the archive. Then either extract it manually or call
 
 ```python
 datasets.BristolGorillas2020.extract('data/BristolGorillas2020')
@@ -82,10 +82,6 @@ The dataset is stored [privately](https://inf-cv.uni-jena.de/home/research/datas
 ```python
 datasets.ELPephants.extract('data/ELPephants')
 ```
-
-### Giraffes
-
-Downloading works only on Linux. Download it manually from the [FTP server](ftp://pbil.univ-lyon1.fr/pub/datasets/miele2021/) by using some client such as [FileZilla](https://filezilla-project.org/download.php?type=client).
 
 ### HappyWhale
 

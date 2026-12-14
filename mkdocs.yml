@@ -51,3 +51,4 @@ nav:
     - Default splits: default_splits.md
     - Advanced splits: tutorial_splits.md
     - Summary of datasets: preprocessing.md
+    - Testing: testing.md

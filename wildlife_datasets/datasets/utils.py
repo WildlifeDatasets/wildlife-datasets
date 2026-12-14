@@ -1,9 +1,12 @@
 import ast
 import hashlib
+import http.client
 import io
 import logging
 import os
 import shutil
+import time
+import urllib.error
 import urllib.request
 import warnings
 from collections.abc import Sequence
@@ -274,9 +277,94 @@ class ProgressBar(tqdm):
         self.update(b * bsize - self.n)
 
 
-def download_url(url, output_path="."):
-    with ProgressBar(unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]) as t:
-        urllib.request.urlretrieve(url, filename=output_path, reporthook=t.update_to)
+def _download_part(url: str, part_path: str, timeout: float, progress: bool) -> None:
+    start = os.path.getsize(part_path) if os.path.exists(part_path) else 0
+    request = urllib.request.Request(url)
+    # Ask only for the missing bytes if a partial file exists
+    if start > 0:
+        request.add_header("Range", f"bytes={start}-")
+    try:
+        response = urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        # Server errors (5xx) are usually temporary, so they are raised as ConnectionError to be retried
+        if e.code >= 500:
+            raise ConnectionError(f"Server error HTTP {e.code} ({e.reason}): {url}") from e
+        # 416 (Range Not Satisfiable) means that the requested start is at or beyond the end of the file
+        if e.code != 416 or start == 0:
+            # Other errors, such as 404, will not be resolved by retrying
+            raise RuntimeError(f"Request failed with HTTP {e.code} ({e.reason}): {url}") from e
+        content_range = e.headers.get("Content-Range", "")
+        # The server reports the file size; if it equals the partial file, the download is complete
+        if content_range == f"bytes */{start}":
+            return
+        # Otherwise the partial file is invalid (e.g. larger than the file), so start from scratch
+        os.remove(part_path)
+        return _download_part(url, part_path, timeout, progress)
+
+    with response:
+        content_length = response.headers.get("Content-Length")
+        # 206 (Partial Content) means the server resumes the download, so append to the partial file
+        if response.status == 206:
+            mode = "ab"
+        # Otherwise the server sends the whole file, so overwrite the partial file
+        else:
+            start = 0
+            mode = "wb"
+        total = start + int(content_length) if content_length else None
+        desc = url.split("/")[-1]
+        with ProgressBar(
+            total=total, initial=start, unit="B", unit_scale=True, miniters=1, desc=desc, disable=not progress
+        ) as t:
+            with open(part_path, mode) as file:
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    file.write(chunk)
+                    t.update(len(chunk))
+
+    size = os.path.getsize(part_path)
+    # Raised as ConnectionError so that download_url retries and resumes
+    if total is not None and size != total:
+        raise ConnectionError(f"Downloaded {size} bytes, expected {total}: {url}")
+
+
+def _is_retryable(error: Exception) -> bool:
+    # Connection problems are retried; HTTP errors are already converted in _download_part
+    return isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead))
+
+
+def download_url(url: str, output_path: str, timeout: float = 60, retries: int = 5, progress: bool = True) -> None:
+    part_path = output_path + ".part"
+    for attempt in range(retries + 1):
+        try:
+            _download_part(url, part_path, timeout, progress)
+            break
+        except Exception as e:
+            if not _is_retryable(e):
+                raise RuntimeError(
+                    f"Download failed: {url}\n"
+                    f"Running the same command again will probably not help. Check that the URL is still valid. "
+                    f"Alternatively, download the file manually and save it as {os.path.abspath(output_path)}."
+                ) from e
+            if attempt == retries:
+                raise RuntimeError(
+                    f"Download not finished after {retries} retries: {url}\n"
+                    f"The partial file is kept at {os.path.abspath(part_path)}. "
+                    f"Run the same command again to resume the download. "
+                    f"If it keeps failing, delete the partial file to start from scratch, "
+                    f"or download the file manually and save it as {os.path.abspath(output_path)}."
+                ) from e
+            logger.warning(f"Download interrupted ({e}), resuming. Attempt {attempt + 1}/{retries}.")
+            time.sleep(5)
+    if os.path.getsize(part_path) == 0:
+        os.remove(part_path)
+        raise RuntimeError(
+            f"Downloaded file is empty: {url}\n"
+            f"Run the same command again later. "
+            f"If it keeps failing, download the file manually and save it as {os.path.abspath(output_path)}."
+        )
+    os.replace(part_path, output_path)
 
 
 def extract_archive(archive, extract_path=".", delete=False):

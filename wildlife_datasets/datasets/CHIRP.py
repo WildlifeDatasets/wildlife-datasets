@@ -1,15 +1,14 @@
 import glob
 import json
 import os
-import re
 
 import numpy as np
 import pandas as pd
 import pycocotools.mask as mask_coco
-import requests
 
 from . import utils
 from .datasets import WildlifeDataset
+from .downloads import DownloadURL
 
 summary = {
     "licenses": "custom license",
@@ -37,49 +36,11 @@ summary = {
 }
 
 
-class CHIRP(WildlifeDataset):
-    download_mode = "auto"
+class CHIRP(DownloadURL, WildlifeDataset):
     summary = summary
     outdated_dataset = False
-    base_url = "https://edmond.mpg.de"
-    file_id = 345079
-    archive = "CHIRP.zip"
-
-    @classmethod
-    def _archive_name_from_response(cls, response: requests.Response, archive: str | None) -> str:
-        if archive:
-            return archive
-
-        disposition = response.headers.get("Content-Disposition", "")
-        match = re.search(r'filename="?([^"]+)"?', disposition)
-        if match:
-            return os.path.basename(match.group(1))
-        return cls.archive
-
-    @classmethod
-    def _download(cls, archive: str | None = None, timeout: int = 60) -> None:
-        url = f"{cls.base_url}/api/access/datafile/{cls.file_id}"
-
-        with requests.get(url, stream=True, timeout=timeout, allow_redirects=True) as response:
-            response.raise_for_status()
-            archive = cls._archive_name_from_response(response, archive)
-            cls.archive = archive
-            total = int(response.headers.get("Content-Length", 0))
-            desc = os.path.basename(archive)
-            with utils.ProgressBar(total=total, unit="B", unit_scale=True, miniters=1, desc=desc) as progress:
-                with open(archive, "wb") as file:
-                    for chunk in response.iter_content(chunk_size=1024 * 1024):
-                        if not chunk:
-                            continue
-                        file.write(chunk)
-                        progress.update(len(chunk))
-
-        if not os.path.exists(archive) or os.path.getsize(archive) == 0:
-            raise RuntimeError("Download failed.")
-
-    @classmethod
-    def _extract(cls, archive: str | None = None) -> None:
-        utils.extract_archive(archive or cls.archive, delete=True)
+    url = "https://edmond.mpg.de/api/access/datafile/345079"
+    archive = "ReID.zip"
 
     @staticmethod
     def _load_keypoints(root: str, img_paths: pd.Series) -> pd.Series:

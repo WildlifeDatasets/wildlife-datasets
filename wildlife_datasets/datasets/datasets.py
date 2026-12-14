@@ -395,9 +395,8 @@ class WildlifeDataset:
         """
 
         dataset_name = cls.__name__
-        mark_file_name = os.path.join(root, cls.download_mark_name)
 
-        already_downloaded = os.path.exists(mark_file_name)
+        already_downloaded = cls._already_downloaded(root)
         if not cls.saved_to_system_folder and already_downloaded and not force:
             logger.warning(f"DATASET {dataset_name}: {cls.download_warning}")
         else:
@@ -419,7 +418,7 @@ class WildlifeDataset:
         dataset_name = cls.__name__
         mark_file_name = os.path.join(root, cls.download_mark_name)
 
-        already_downloaded = os.path.exists(mark_file_name)
+        already_downloaded = cls._already_downloaded(root)
         if cls.saved_to_system_folder:
             cls._download(**kwargs)
         elif already_downloaded and not force:
@@ -428,9 +427,11 @@ class WildlifeDataset:
             if os.path.exists(mark_file_name):
                 os.remove(mark_file_name)
             with utils.data_directory(root):
+                if force:
+                    cls._remove_downloads()
                 cls._download(**kwargs)
             open(mark_file_name, "a").close()
-            if hasattr(cls, "summary") and isinstance(cls.summary, dict) and "licenses_url" in cls.summary:
+            if hasattr(cls, "summary") and isinstance(cls.summary, dict) and cls.summary.get("licenses_url"):
                 with open(os.path.join(root, cls.license_file_name), "w") as file:
                     file.write(cls.summary["licenses_url"])
 
@@ -449,6 +450,14 @@ class WildlifeDataset:
                 cls._extract(**kwargs)
             mark_file_name = os.path.join(root, cls.download_mark_name)
             open(mark_file_name, "a").close()
+
+    @classmethod
+    def _already_downloaded(cls, root: str) -> bool:
+        return os.path.exists(os.path.join(root, cls.download_mark_name))
+
+    @classmethod
+    def _remove_downloads(cls) -> None:
+        pass
 
     @classmethod
     def display_name(cls) -> str:

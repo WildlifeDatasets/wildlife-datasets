@@ -35,29 +35,59 @@ class DownloadURL:
     downloads = []
     rmtree = None
     extract_add_folder = True
+    archive_exts = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".rar", ".7z")
 
     @classmethod
-    def _download(cls):
-        if cls.url:
-            if cls.archive:
-                utils.download_url(cls.url, cls.archive)
-            else:
-                raise ValueError("When cls.url is specified, cls.archive must also be specified")
-        for url, archive in cls.downloads:
-            utils.download_url(url, archive)
-
-    @classmethod
-    def _extract(cls, exts=[".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".rar", ".7z"]):
+    def _files(cls) -> list[str]:
+        files = [archive for _, archive in cls.downloads]
         if cls.archive:
-            if any(cls.archive.endswith(ext) for ext in exts):
-                utils.extract_archive(cls.archive, delete=True)
+            files = [cls.archive] + files
+        return files
+
+    @classmethod
+    def _is_archive(cls, file: str) -> bool:
+        return any(file.endswith(ext) for ext in cls.archive_exts)
+
+    @classmethod
+    def _already_downloaded(cls, root: str) -> bool:
+        for file in cls._files():
+            if cls._is_archive(file) and os.path.exists(os.path.join(root, file)):
+                return False
+        return os.path.exists(os.path.join(root, cls.download_mark_name))
+
+    @classmethod
+    def _remove_downloads(cls) -> None:
+        for file in cls._files():
+            for path in (file, file + ".part"):
+                if os.path.exists(path):
+                    os.remove(path)
+
+    @classmethod
+    def _download(cls) -> None:
+        if cls.url:
+            if not cls.archive:
+                raise ValueError("When cls.url is specified, cls.archive must also be specified")
+            if not os.path.exists(cls.archive):
+                utils.download_url(cls.url, cls.archive)
+        for url, archive in cls.downloads:
+            if not os.path.exists(archive):
+                utils.download_url(url, archive)
+
+    @classmethod
+    def _extract(cls) -> None:
+        if cls.archive:
+            if cls._is_archive(cls.archive):
+                utils.extract_archive(cls.archive)
         for _, archive in cls.downloads:
-            if any(archive.endswith(ext) for ext in exts):
+            if cls._is_archive(archive):
                 if cls.extract_add_folder:
                     archive_name = archive.split(".")[0]
-                    utils.extract_archive(archive, extract_path=archive_name, delete=True)
+                    utils.extract_archive(archive, extract_path=archive_name)
                 else:
-                    utils.extract_archive(archive, delete=True)
+                    utils.extract_archive(archive)
+        for file in cls._files():
+            if cls._is_archive(file):
+                os.remove(file)
         if cls.rmtree:
             shutil.rmtree(cls.rmtree)
 

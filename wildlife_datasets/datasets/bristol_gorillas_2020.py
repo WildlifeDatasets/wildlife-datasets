@@ -1,10 +1,10 @@
 import os
-import subprocess
 
 import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
+from .downloads import DownloadURL
 
 summary = {
     "licenses": "Non-Commercial Government Licence for public sector information",
@@ -29,35 +29,20 @@ summary = {
     "span": "short",
     "size": 15600,
     "description": "This MP4 video and JPG image dataset of a troop of 7 western lowland gorillas (Gorilla gorilla gorilla) filmed at Bristol Zoo Gardens contains around 5k+ facial bounding box and individual gorilla identity annotations. A basic YOLOv3-powered application is able to perform facial identifications at 92% mAP when utilising single frames on the still image data. Tracking-by-detection-association and identity voting across short tracklets in videos yields an improved robust performance at 97% mAP.",
-    "processing": "Only linux: downloading",
 }
 
 
-class BristolGorillas2020(WildlifeDataset):
-    download_mode = "auto"
+class BristolGorillas2020(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://data.bris.ac.uk/datasets/tar/jf0859kboy8k2ufv60dqeb2t8.zip"
     archive = "jf0859kboy8k2ufv60dqeb2t8.zip"
 
     @classmethod
     def _download(cls):
-        exception_text = """Download works only on Linux. Please download it manually.
+        exception_text = """Dataset must be downloaded manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#bristolgorillas2020"""
-        if os.name == "posix":
-            subprocess.run(["wget", "-c", "-q", cls.url], check=True)
-        else:
-            raise RuntimeError(exception_text)
-
-    @classmethod
-    def _extract(cls):
-        exception_text = """Extracting resulted in the expection below.
-            This may have happened that because the file was not downloaded correctly.
-            Download manually or try to call (the download should resume):
-            datasets.BristolGorillas2020.get_data(root, force=True)"""
-        try:
-            utils.extract_archive(cls.archive, delete=True)
-        except Exception as e:
-            raise RuntimeError(exception_text) from e
+        raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
         root = self.get_root()
