@@ -33,9 +33,16 @@ summary = {
 
 
 class BristolGorillas2020(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://data.bris.ac.uk/datasets/tar/jf0859kboy8k2ufv60dqeb2t8.zip"
     archive = "jf0859kboy8k2ufv60dqeb2t8.zip"
+
+    @classmethod
+    def _download(cls):
+        exception_text = """Dataset must be downloaded manually.
+            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#bristolgorillas2020"""
+        raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
         root = self.get_root()
