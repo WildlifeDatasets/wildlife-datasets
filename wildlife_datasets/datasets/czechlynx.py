@@ -56,11 +56,10 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
             pd.DataFrame: A dataframe including the following columns:
 
                 - image_id (str): Unique identifier for each row.
-                - identity (str): Identity of the depicted individual animal.
-                                  If unknown, standardized to the framework’s unknown label.
+                - identity (str): Identity of the depicted individual animal. If unknown, standardized to the framework’s unknown label.
                 - path (str): Relative path to the image file.
                 - source (str): Dataset partition or region (e.g., 'beskydy').
-                - date (datetime): Observation date. Converted to `datetime`.
+                - date (str): Observation date (YYYY-MM-DD).
                 - relative_age (float): Age estimate relative to first appearance.
                 - encounter_id (int): Unique encounter identifier.
                 - coat_pattern (str): Coat pattern or marking description.
@@ -155,12 +154,11 @@ class CzechLynxv2(CzechLynx):
         Returns:
             pd.DataFrame: A dataframe including the following columns:
 
-                - image_id (str): Unique identifier for each row.
-                - identity (str): Identity of the depicted individual animal.
-                                  If unknown, standardized to the framework’s unknown label.
+                - image_id (int): Unique identifier for each row.
+                - identity (str): Identity of the depicted individual animal. If unknown, standardized to the framework’s unknown label.
                 - path (str): Relative path to the image file.
-                - source (str): Dataset partition or region (e.g., 'beskydy').
-                - date (datetime): Observation date. Converted to `datetime`.
+                - source (str): Dataset partition or region (foe_bohemia, foe_carpaths, snpa, synthetic).
+                - date (str): Observation date (YYYY-MM-DD).
                 - segmentation (dict): Segmentation mask for the animal.
                 - keypoints (dict): Pose keypoints of the animal (head, legs, ...).
                 - relative_age (float): Age estimate relative to first appearance.
@@ -176,6 +174,7 @@ class CzechLynxv2(CzechLynx):
                 - split_time_open (str): Time-aware open-world split.
                 - split_time_closed (str): Time-aware closed-world split.
                 - split_pose (str): Split for pose estimation.
+                - real_animal (bool): Whether the image is real (True) or synthetic (False).
 
         Notes:
             - The `unique_name` column is renamed to `identity` and then dropped.

@@ -77,10 +77,11 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
             pd.DataFrame: A dataframe containing one row per image.
             The dataframe includes columns:
 
+                - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (datetime): Observation timestamp.
-                - inferred (str | None): identity prediction, when the try label is missing.
+                - date (str): Observation date.
+                - inferred (float): identity prediction, when the true label is missing.
         """
 
         root = self.get_root()

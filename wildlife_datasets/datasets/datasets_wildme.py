@@ -10,6 +10,27 @@ from .datasets import WildlifeDataset
 
 class WildlifeDatasetWildMe(WildlifeDataset):
     def create_catalogue_wildme(self, prefix: str, year: int) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for WildMe datasets in the COCO format.
+
+        Args:
+            prefix (str): Prefix of the COCO folder (e.g. gzgc).
+            year (int): Year in the names of the annotation file and image folder.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation
+            (several rows per image when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box in the [x, y, w, h] format.
+                - date (str): Capture date and time. Dropped if missing for all images.
+                - orientation (str): Viewpoint of the animal (e.g. left, frontright).
+                - segmentation (list[float]): Segmentation polygon. NaN when it is equal to the bounding box. Dropped if missing for all annotations.
+                - species (str): Species name.
+        """
         root = self.get_root()
         # Get paths for annotation JSON file and for folder with images
         path_json = os.path.join(prefix + ".coco", "annotations", "instances_train" + str(year) + ".json")

@@ -38,6 +38,19 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
     archive = "3owflku95bxsx24643cybxu3qh.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AerialCattle2017 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (int): Individual cattle identity label.
+                - path (str): Relative path to the image file.
+                - video (str): Identifier of the source video.
+                - frame_number (int): Frame number within the video.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

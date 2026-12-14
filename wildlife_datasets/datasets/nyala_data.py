@@ -40,6 +40,19 @@ class NyalaData(DownloadURL, WildlifeDataset):
     rmtree = "wildlife_reidentification-main/Lion_Data_Zero"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NyalaData dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Side of the animal (left, right).
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

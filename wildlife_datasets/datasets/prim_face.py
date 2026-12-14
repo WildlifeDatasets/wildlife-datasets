@@ -108,6 +108,18 @@ class PrimFace(DownloadURL, WildlifeDataset):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the PrimFace dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name).
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - species (str): Species (chimpanzee, japanese monkey, rhesus monkey).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

@@ -71,7 +71,21 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
             category_name (str, optional): Choose one from ['turtle', 'flipper', 'head'].
 
         Returns:
-            Created dataframe.
+            pd.DataFrame: A dataframe containing one row per annotation of `category_name`
+            (images without such annotation are kept with missing bbox).
+            The dataframe includes columns:
+
+                - image_id (int): Unique row identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[float]): Bounding box of the selected category.
+                - date (str): Capture date.
+                - orientation (str): Orientation of the head or turtle (left, right, top, topleft, topright, front or below); location of the flipper for `category_name="flipper"`.
+                - segmentation (dict): Segmentation mask in the RLE format.
+                - split (str): Closed-set split (train, valid or test).
+                - split_closed_random (str): Random closed-set split (train, valid or test).
+                - split_open (str): Open-set split (train, valid or test).
+                - image_quality (int): Clarity of the image (1 = best, 4 = worst).
         """
 
         root = self.get_root()
@@ -126,6 +140,19 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SeaTurtleIDHeads dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date.
+                - orientation (str): Position of the head (left, right, top, topleft, topright, front or below).
+        """
         root = self.get_root()
         # Load annotations JSON file
         path_json = "annotations.json"

@@ -38,6 +38,20 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
     archive = "wild_raptor_id.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the WildRaptorID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date and time parsed from the file name.
+                - video (str): Identifier of the video.
+                - frame_number (int): Index of the frame in the video.
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)

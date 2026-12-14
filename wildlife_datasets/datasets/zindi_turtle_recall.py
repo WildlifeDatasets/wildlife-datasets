@@ -42,6 +42,19 @@ class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ZindiTurtleRecall dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Orientation of the turtle (left, right or top).
+                - split (str): Original split (train or test), missing for extra images.
+        """
         # Load information about the training images
         root = self.get_root()
         data_train = pd.read_csv(os.path.join(root, "train.csv"))

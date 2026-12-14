@@ -66,6 +66,18 @@ class FriesianCattle2015(DownloadURL, WildlifeDataset):
     archive = "wurzq71kfm561ljahbwjhx9n3.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the FriesianCattle2015 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -109,6 +121,17 @@ class FriesianCattle2017(DownloadURL, WildlifeDataset):
     archive = "2yizcfbkuv4352pzc32n54371r.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the FriesianCattle2017 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

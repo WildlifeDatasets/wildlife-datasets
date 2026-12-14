@@ -41,6 +41,19 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
         super()._download(hf_option)
 
     def create_catalogue(self, hf_option="chicken-re-id-all-visibility") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Chicks4FreeID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (int): Individual chicken identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - split (str): Original split (train or test).
+                - hf_index (int): Index of the image within its split of the Hugging Face dataset.
+        """
         dataset = load_dataset(self.hf_url, hf_option)
 
         n_train = dataset["train"].num_rows

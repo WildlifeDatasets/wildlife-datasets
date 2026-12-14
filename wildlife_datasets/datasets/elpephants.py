@@ -49,6 +49,20 @@ class ELPephants(WildlifeDataset):
         utils.extract_archive(cls.archive, delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ELPephants dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name (day set to 01).
+                - orientation (str): Side of the elephant (left, right, front).
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

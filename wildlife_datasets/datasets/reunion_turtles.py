@@ -39,6 +39,21 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ReunionTurtles dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date (YYYY-MM-DD).
+                - orientation (str): Side of the head (left, right).
+                - species (str): Species (Green, Hawksbill).
+                - id_code (np.ndarray): Flattened ID code of the scale pattern from the original metadata.
+        """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "data.csv"))
 

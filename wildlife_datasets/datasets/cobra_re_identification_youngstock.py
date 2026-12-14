@@ -38,6 +38,18 @@ class CoBRAReIdentificationYoungstock(DownloadURL, WildlifeDataset):
     archive = "re_identification_youngstock.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CoBRAReIdentificationYoungstock dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual calf identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Pose of the animal (lying_left, lying_right or standing).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

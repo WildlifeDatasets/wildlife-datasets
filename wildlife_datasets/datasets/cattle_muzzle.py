@@ -38,6 +38,17 @@ class CattleMuzzle(DownloadURL, WildlifeDataset):
     archive = "Cattle Identification (supplementary material).zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CattleMuzzle dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual cattle identity label.
+                - path (str): Relative path to the image file.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

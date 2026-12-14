@@ -41,6 +41,17 @@ class CatIndividualImages(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CatIndividualImages dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (int): Individual cat identity label.
+                - path (str): Relative path to the image file.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

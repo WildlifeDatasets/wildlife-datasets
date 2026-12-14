@@ -49,6 +49,22 @@ class NDD20(DownloadURL, WildlifeDataset):
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NDD20 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation
+            (several rows per image when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Whether the image was taken above or below water.
+                - segmentation (list[float]): Segmentation polygon [x1, y1, x2, y2, ...].
+                - species (str): Species code (BND, WBD).
+                - image_quality (float): 1 = in focus, 2 = out of focus. NaN for above-water images.
+        """
         # Load information about the above-water dataset
         root = self.get_root()
         with open(os.path.join(root, "ABOVE_LABELS.json")) as file:

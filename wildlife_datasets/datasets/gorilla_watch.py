@@ -57,6 +57,23 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
         super()._download(config)
 
     def create_catalogue(self, config="face_with_body") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the GorillaWatchWild dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - date (str): Capture date.
+                - split (str): Split of the Hugging Face dataset (train, validation, test, single_encounter).
+                - hf_index (int): Index of the image within its Hugging Face split.
+                - capture_device (str): Camera which captured the image.
+                - video (str): Video identifier.
+                - frame_number (int): Frame number within the video.
+        """
         dataset = load_dataset(self.hf_url, config)
 
         dfs = []
@@ -93,6 +110,24 @@ class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
         super()._download(config)
 
     def create_catalogue(self, config="face_with_body") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the GorillaZooBerlin dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - date (str): Capture date.
+                - split (str): Split of the Hugging Face dataset (always test).
+                - hf_index (int): Index of the image within its Hugging Face split.
+                - capture_device (str): Camera which captured the image.
+                - time (str): Capture time.
+                - video (str): Video identifier.
+                - frame_number (int): Frame number within the video.
+        """
         dataset = load_dataset(self.hf_url, config)
 
         n_rows = dataset["test"].num_rows

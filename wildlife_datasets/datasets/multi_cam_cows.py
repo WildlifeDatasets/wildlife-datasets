@@ -38,6 +38,21 @@ class MultiCamCows2024(DownloadURL, WildlifeDataset):
     archive = "2inu67jru7a6821kkgehxg3cv2.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the MultiCamCows2024 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date (YYYY-MM-DD).
+                - video (str): Identifier of the video (capture day and cow).
+                - frame_number (int): Frame number within the video.
+                - capture_device (str): Camera identifier (1, 2, 3).
+        """
         data = utils.find_images(self.get_root())
         folders = data["path"].str.split(os.path.sep)
         capture_folders = folders.str[-2]

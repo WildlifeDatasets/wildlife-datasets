@@ -74,6 +74,21 @@ class SealID(WildlifeDataset):
         shutil.copy(file_copy, os.path.join(folder_new, file_copy))
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SealID dataset.
+
+        For SealIDSegmented, `path` points to the segmented images.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original re-identification split (database or query).
+                - split_segmentation (str): Original segmentation split (train, val or test).
+        """
         # Load information about the dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "full images", "annotation.csv"))

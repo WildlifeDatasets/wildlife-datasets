@@ -38,6 +38,23 @@ class PolarBearVidID(DownloadURL, WildlifeDataset):
     archive = "PolarBearVidID.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the PolarBearVidID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name).
+                - identity (str): Individual identity label (name of the bear).
+                - path (str): Relative path to the image file.
+                - video (str): Identifier of the video.
+                - frame_number (int): Frame number within the video.
+                - capture_device (str): Camera identifier (C01, C02, C03).
+                - gender (str): Sex of the individual (female, male).
+                - birth (int): Year of birth of the individual.
+                - location (str): Zoo where the individual was recorded.
+        """
         root = self.get_root()
         metadata = pd.read_csv(os.path.join(root, "animal_db.csv"))
         data = utils.find_images(root)

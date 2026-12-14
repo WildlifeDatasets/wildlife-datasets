@@ -54,6 +54,18 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NOAARightWhale dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label (unknown for the test split).
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Load information about the training dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "train.csv"))

@@ -95,6 +95,20 @@ class ATRW(WildlifeDataset):
         utils.extract_archive(cls.archive, "eval_script", delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ATRW dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation (one tiger in an image).
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the annotation.
+                - identity (int): Individual tiger identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[float]): Bounding box (only for the wild test images).
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (left_ear, right_ear, nose, ..., tail, center) to its (x, y) coordinates.
+                - split (str): Original split (train or test).
+        """
         # Load information for the reid_train part of the dataset
         root = self.get_root()
         ids = pd.read_csv(

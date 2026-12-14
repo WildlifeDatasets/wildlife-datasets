@@ -47,6 +47,27 @@ class TurtlesOfSMSRC(DownloadINaturalist, Dataset_Metadata):
         super().__init__(*args, **kwargs)
 
     def create_catalogue(self, *, replace_identity: list[tuple] | None = None, **kwargs) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the TurtlesOfSMSRC dataset.
+
+        Identities listed together in `replace_identity` are merged into one.
+        With `load_segmentation=True`, there is one row per detection and `image_id` gets a suffix.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Observation date and time from iNaturalist.
+                - species (str): Species guess from iNaturalist.
+                - encounter_id (int): iNaturalist observation identifier.
+                - latitude (float): Latitude of the observation.
+                - longitude (float): Longitude of the observation.
+                - bbox (list[float]): Bounding box, only with `load_segmentation=True` in the constructor.
+                - segmentation (dict): Segmentation mask in the RLE format, only with `load_segmentation=True` in the constructor.
+        """
         self.replace_identity = [] if replace_identity is None else replace_identity
         return super().create_catalogue(**kwargs)
 

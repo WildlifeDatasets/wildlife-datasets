@@ -40,6 +40,21 @@ class BelugaID(DownloadURL, WildlifeDatasetWildMe):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BelugaID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the annotation.
+                - identity (str): Individual whale identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Capture timestamp.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+        """
         return self.create_catalogue_wildme(os.path.join("beluga", "beluga"), 2022)
 
 
@@ -47,6 +62,22 @@ class BelugaIDv2(BelugaID):
     outdated_dataset = False
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BelugaIDv2 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the annotation.
+                - identity (str): Individual whale identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box (only for the train part).
+                - date (str): Capture timestamp.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+                - split (str): Split (train for original data, test for the new data).
+        """
         root = self.get_root()
         # Use the original data
         df_train = self.create_catalogue_wildme(os.path.join("beluga", "beluga"), 2022)

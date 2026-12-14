@@ -57,6 +57,18 @@ class IPanda50(WildlifeDataset):
             utils.extract_archive(archive, delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the IPanda50 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (two points per eye, e.g. left_eye_1, left_eye_2) to its (x, y) coordinates. NaN when eye labels are missing.
+        """
         root = self.get_root()
 
         # Remove non-ASCII characters from image names while keeping backwards compatibility
