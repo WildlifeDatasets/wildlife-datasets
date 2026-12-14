@@ -53,7 +53,7 @@ class WildlifeReID10k(DownloadKaggle, WildlifeDataset):
                 - species (str): Species of the animal.
                 - split (str): Split (train or test).
                 - dataset (str): Name of the source dataset.
-                - cluster_id (str): Original metadata field.
+                - cluster_id (str): The identifier of the cluster used to generate the split.
         """
         root = self.get_root()
         df = pd.read_csv(os.path.join(root, "metadata.csv"), low_memory=False)
