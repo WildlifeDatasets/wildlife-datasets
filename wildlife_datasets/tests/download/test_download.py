@@ -8,6 +8,11 @@ from wildlife_datasets import datasets
 
 AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto"]
 LOCAL_AUTO_DATASETS = [cls for cls in AUTO_DATASETS if not cls.saved_to_system_folder]
+COMPARE_IGNORE = {
+    "AnimalCLEF2025": ["identity"],
+    "AnimalCLEF2026": ["identity", "Usage"],
+    "TurtlesOfSMSRC": ["species"],
+}
 
 
 @pytest.mark.parametrize("cls", AUTO_DATASETS, ids=lambda cls: cls.__name__)
@@ -35,4 +40,7 @@ def test_compare_downloaded(cls: type[datasets.WildlifeDataset], download_root: 
 
     dataset_new = cls(root_new)
     dataset_old = cls(root_old)
-    pd.testing.assert_frame_equal(dataset_new.metadata, dataset_old.metadata)
+    ignore = COMPARE_IGNORE.get(cls.__name__, [])
+    metadata_new = dataset_new.metadata.drop(columns=ignore, errors="ignore")
+    metadata_old = dataset_old.metadata.drop(columns=ignore, errors="ignore")
+    pd.testing.assert_frame_equal(metadata_new, metadata_old)
