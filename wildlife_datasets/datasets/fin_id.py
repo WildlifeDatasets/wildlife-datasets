@@ -39,7 +39,7 @@ class FinID20(DownloadURL, WildlifeDataset):
         Create the catalogue DataFrame for the FinID20 dataset.
 
         The dataset contains full-scene images with fin bounding boxes. Fin crops
-        can be loaded via `img_load=bbox`. Twenty images contain also eye keypoint.
+        can be loaded via `transform="bbox"`. Twenty images contain also eye keypoint.
 
         Returns:
             pd.DataFrame: A dataframe containing one row per image.
@@ -48,7 +48,7 @@ class FinID20(DownloadURL, WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - bbox (list[float]): Fin bounding box. Automatic use via `img_load=bbox`.
+                - bbox (list[float]): Fin bounding box. Automatic use via `transform="bbox"`.
                 - date (str): Anonymized (shifted) date of the image.
                 - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (eye) to its (x, y) coordinates.
                 - orientation (str): Side of the fin (left or right).
