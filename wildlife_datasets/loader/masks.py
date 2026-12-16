@@ -21,6 +21,8 @@ class MaskReader(Mapping):
     from Hugging Face using `from_hub`.
     """
 
+    hf_repo = "ankitkupadhyay/cfr-wildlife-masks"
+
     def __init__(self, path):
         path = Path(path)
         with gzip.open(path / "masks.json.gz", "rt", encoding="utf-8") as stream:
@@ -58,6 +60,18 @@ class MaskReader(Mapping):
         self.revision = None
 
     @classmethod
+    def exists_on_hub(cls, dataset_name: str) -> bool:
+        """Checks whether masks are published on Hugging Face, without downloading them."""
+
+        from huggingface_hub import file_exists
+
+        return file_exists(
+            repo_id=cls.hf_repo,
+            filename=f"data/{dataset_name}/masks.json.gz",
+            repo_type="dataset",
+        )
+
+    @classmethod
     def from_hub(cls, dataset_name, *, revision="main", cache_dir=None, local_files_only=False):
         """Loads segmentation masks from Hugging Face.
 
@@ -87,7 +101,7 @@ class MaskReader(Mapping):
             try:
                 path = Path(
                     hf_hub_download(
-                        repo_id="ankitkupadhyay/cfr-wildlife-masks",
+                        repo_id=cls.hf_repo,
                         filename=f"data/{dataset_name}/{name}",
                         repo_type="dataset",
                         revision=revision,
