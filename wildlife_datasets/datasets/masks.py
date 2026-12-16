@@ -25,6 +25,9 @@ class MaskReader(Mapping):
 
     hf_repo = "ankitkupadhyay/cfr-wildlife-masks"
     hf_names = {"WhaleSharkID": "WhaleShark"}
+    # TODO: The Melops masks are for head crops, but the dataset contains body crops.
+    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
+    hf_unusable = {"Melops"}
 
     def __init__(self, path):
         path = Path(path)

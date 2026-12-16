@@ -15,6 +15,8 @@ DATA_FOLDER = {
     "BalearicLizardSegmented": "BalearicLizard",
 }
 
+N_DECODED_MASKS = 5
+
 SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "real_datasets_snapshot.json")
 
 
@@ -26,6 +28,12 @@ def _load_snapshot() -> dict:
 
 
 _SNAPSHOT = _load_snapshot()
+
+
+def expected_generated_masks(cls) -> int | None:
+    """Number of usable generated masks or None if no masks are published for the dataset."""
+
+    return _SNAPSHOT.get(cls.__name__, {}).get("generated_masks")
 
 
 def _hf_dataset_cached(hf_url: str) -> bool:
@@ -48,8 +56,12 @@ def _optional_load_kwargs(cls, load_keypoints: bool, load_segmentation: bool) ->
     return {name: True for name, enabled in options.items() if enabled and name in parameters}
 
 
-def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True):
+def _load_dataset(
+    cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True, masks: bool = False
+):
     extra_kwargs = _optional_load_kwargs(cls, load_keypoints, load_segmentation)
+    if masks:
+        extra_kwargs["masks"] = True
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
             on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
@@ -68,13 +80,34 @@ def _snapshot_entry(dataset) -> dict:
     return {
         "length": len(dataset),
         "first_image_ids": [str(x) for x in dataset.df["image_id"].iloc[:5]],
+        "original_masks": len(_original_mask_positions(dataset)),
     }
+
+
+def _original_mask_positions(dataset) -> list[int]:
+    return [int(i) for i in dataset._has_original_masks().to_numpy().nonzero()[0]]
+
+
+def _generated_mask_positions(dataset) -> list[int]:
+    original = dataset._has_original_masks().to_numpy()
+    return [i for i in range(len(dataset)) if not original[i] and dataset.has_mask(i)]
+
+
+def _check_decoded_masks(cls, dataset, positions: list[int]) -> None:
+    step = max(1, len(positions) // N_DECODED_MASKS)
+    for i in positions[::step][:N_DECODED_MASKS]:
+        item = dataset.load_item(i)
+        width, height = item.image.size
+        assert item.mask is not None, f"{cls.__name__}: mask {i} is missing"
+        assert item.mask.shape == (height, width), f"{cls.__name__}: mask {i} does not fit the image"
+        assert item.mask.any(), f"{cls.__name__}: mask {i} is empty"
 
 
 def _check_snapshot(cls, dataset) -> None:
     expected = _SNAPSHOT.get(cls.__name__)
     if expected is None:
         raise AssertionError(f"{cls.__name__}: does not have a snapshot.")
+    expected = {name: value for name, value in expected.items() if name != "generated_masks"}
     actual = _snapshot_entry(dataset)
     if actual != expected:
         raise AssertionError(f"{cls.__name__}: snapshot mismatch. Got {actual}, expected {expected}.")
@@ -85,21 +118,47 @@ def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> No
     dataset = _load_dataset(cls, data_root, pytest.fail)
     assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
     _check_snapshot(cls, dataset)
+    _check_decoded_masks(cls, dataset, _original_mask_positions(dataset))
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [cls for cls in datasets.names_all if expected_generated_masks(cls) is not None],
+    ids=lambda cls: cls.__name__,
+)
+def test_generated_masks(cls: type[datasets.WildlifeDataset], data_root: str) -> None:
+    expected = expected_generated_masks(cls)
+    if cls._find_mask_reader() is None:
+        pytest.fail(f"generated masks not downloaded: run {cls.__name__}.get_masks()")
+    dataset = _load_dataset(cls, data_root, pytest.fail, masks=True)
+    positions = _generated_mask_positions(dataset)
+    # The published masks are not pinned, so new masks may be added.
+    assert len(positions) >= expected, f"{cls.__name__}: {len(positions)} generated masks, expected {expected}"
+    _check_decoded_masks(cls, dataset, positions)
 
 
 def _raise_skip(msg: str) -> None:
     raise unittest.SkipTest(msg)
 
 
+def _count_generated_masks(cls, data_root: str) -> int | None:
+    if cls._find_published_masks() is None:
+        return None
+    cls.get_masks()
+    dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, masks=True)
+    return len(_generated_mask_positions(dataset))
+
+
 def _write_snapshot(data_root: str) -> None:
     snapshot = dict(_SNAPSHOT)
     for cls in datasets.names_all:
         try:
-            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, load_segmentation=False)
+            dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
         except unittest.SkipTest as e:
             print(f"{cls.__name__}: skipped ({e})")
             continue
         snapshot[cls.__name__] = _snapshot_entry(dataset)
+        snapshot[cls.__name__]["generated_masks"] = _count_generated_masks(cls, data_root)
         print(f"{cls.__name__}: {snapshot[cls.__name__]}")
     with open(SNAPSHOT_PATH, "w") as file:
         json.dump(snapshot, file, indent=2, sort_keys=True)
