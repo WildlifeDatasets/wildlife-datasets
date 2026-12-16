@@ -9,7 +9,7 @@ from .animal_clef import (
     AnimalCLEF2026,
     AnimalCLEF2026_TexasHornedLizards,
 )
-from .atrw import ATRW
+from .atrw import ATRW, ATRWv2
 from .balearic_lizard import BalearicLizard, BalearicLizardSegmented
 from .beluga_id import BelugaID, BelugaIDv2
 from .bird_individual_id import BirdIndividualID, BirdIndividualIDSegmented

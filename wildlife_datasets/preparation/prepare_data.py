@@ -154,7 +154,7 @@ def prepare_amvrakikos_turtles(root, new_root, k=1, transform=None, add_split=Fa
 
 
 def prepare_atrw(root, new_root, k=1, transform=None, add_split=False, splitter=None, **kwargs):
-    dataset = datasets.ATRW(root, img_load="bbox", transform=transform, remove_unknown=True)
+    dataset = datasets.ATRWv2(root, img_load="bbox", transform=transform, remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, **kwargs)
     if add_split:
         if splitter is None:
