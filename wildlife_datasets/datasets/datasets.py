@@ -294,21 +294,34 @@ class WildlifeDataset:
 
     def _init_masks(self, masks: bool) -> bool:
         """Prepare original and, if requested, generated masks and report whether any are available."""
+        original = self._has_original_masks()
+        has_masks = bool(original.any())
+        if masks and not original.all():
+            has_generated = self._match_generated_masks(self.df[~original])
+            has_masks = has_masks or has_generated
+            if not has_masks:
+                name = type(self).__name__
+                raise ValueError(
+                    f"No usable masks found for {name}. Generated masks are downloaded by {name}.get_masks()."
+                )
+        return has_masks
+
+    def _has_original_masks(self) -> pd.Series:
         from ..loader.masks import _has_segmentation
 
-        native = self.df.get("segmentation", pd.Series(None, index=self.df.index)).map(_has_segmentation)
-        if not masks or native.all():
-            return bool(native.any())
+        if "segmentation" not in self.df:
+            return pd.Series(False, index=self.df.index)
+        return self.df["segmentation"].map(_has_segmentation)
+
+    def _match_generated_masks(self, rows: pd.DataFrame) -> bool:
+        """Match `rows` to the downloaded masks and report whether any row has a match."""
         reader = self._find_mask_reader()
-        if reader is None and not native.any():
-            name = type(self).__name__
-            raise ValueError(f"No masks found for {name}. Download the generated masks with {name}.get_masks().")
-        if reader is not None:
-            fallback = self.df.loc[~native]
-            ids = reader.match(fallback, path_col=self.col_path)
-            self.df["mask_id"] = pd.Series(ids, index=fallback.index, dtype=object)
-            self._mask_reader = reader
-        return bool(native.any() or self._mask_reader is not None)
+        if reader is None:
+            return False
+        ids = reader.match(rows, path_col=self.col_path)
+        self.df["mask_id"] = pd.Series(ids, index=rows.index, dtype=object)
+        self._mask_reader = reader
+        return bool(self.df["mask_id"].notna().any())
 
     def has_mask(self, idx: int) -> bool:
         """Check native/published annotation availability without reading mask pixels.
