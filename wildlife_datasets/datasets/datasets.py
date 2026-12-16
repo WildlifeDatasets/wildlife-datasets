@@ -158,6 +158,14 @@ class WildlifeDataset:
                 They are used only for images without original masks in the `segmentation` column.
         """
 
+        removed_args = {
+            "img_load": 'Use transform instead, for example transform="bbox".',
+            "load_label": "The label is always available as dataset[i].label.",
+            "factorize_label": "Use pd.factorize(dataset.labels).",
+        }
+        for name, message in removed_args.items():
+            if name in kwargs:
+                raise TypeError(f"Argument {name} was removed. {message}")
         if not self.saved_to_system_folder and root is not None and not os.path.exists(root):
             raise FileNotFoundError(f"Dataset root does not exist: {root}")
         if self.outdated_dataset:
@@ -345,7 +353,9 @@ class WildlifeDataset:
             The subset class.
         """
 
-        dataset = deepcopy(self)
+        # The generated masks are read-only, so the subset shares them instead of copying them.
+        memo = {id(self._mask_reader): self._mask_reader}
+        dataset = deepcopy(self, memo)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
         return dataset
 
