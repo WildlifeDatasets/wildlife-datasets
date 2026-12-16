@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +11,6 @@ authors = [
 ]
 maintainers = [
   { name="Lukáš Adam", email="lukas.adam.cr@gmail.com" },
-  { name="Vojtěch Čermák", email="cermak.vojtech@seznam.cz" },
 ]
 description = "Library for easier access and research of wildlife re-identification datasets"
 readme = "README.md"
@@ -39,6 +38,8 @@ dependencies = [
     "datasets",
     "kaggle",
     "pyinaturalist",
+    "requests",
+    "huggingface_hub",
 ]
 
 [project.optional-dependencies]
