@@ -453,7 +453,8 @@ class WildlifeDataset:
             if parent is WildlifeDataset:
                 break
             if issubclass(parent, WildlifeDataset):
-                names.append(parent.__name__)
+                name = MaskReader.hf_names.get(parent.__name__, parent.__name__)
+                names.append(name)
         return names
 
     @classmethod

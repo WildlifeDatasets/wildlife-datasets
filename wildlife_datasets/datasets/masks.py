@@ -12,6 +12,8 @@ import pandas as pd
 from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
 
+from .utils import parse_bbox_mask
+
 
 class MaskReader(Mapping):
     """Loads segmentation masks and their metadata.
@@ -22,6 +24,7 @@ class MaskReader(Mapping):
     """
 
     hf_repo = "ankitkupadhyay/cfr-wildlife-masks"
+    hf_names = {"WhaleSharkID": "WhaleShark"}
 
     def __init__(self, path):
         path = Path(path)
@@ -288,7 +291,7 @@ def _has_segmentation(value):
     if value is None or value is pd.NA:
         return False
     if isinstance(value, str) and value.lstrip().startswith(("[", "{")):
-        return _has_segmentation(json.loads(value))
+        return _has_segmentation(parse_bbox_mask(value))
     if isinstance(value, np.ndarray):
         return bool(value.size)
     if isinstance(value, (list, tuple, dict, str, Path)):
@@ -313,7 +316,7 @@ def _decode_segmentation(segmentation, image_size, *, root=None):
     if not _has_segmentation(segmentation):
         return None
     if isinstance(segmentation, str) and segmentation.lstrip().startswith(("[", "{")):
-        return _decode_segmentation(json.loads(segmentation), image_size, root=root)
+        return _decode_segmentation(parse_bbox_mask(segmentation), image_size, root=root)
     width, height = image_size
     if isinstance(segmentation, (str, Path)):
         path = Path(root or ".") / segmentation
