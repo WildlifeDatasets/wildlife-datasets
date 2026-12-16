@@ -26,8 +26,9 @@ _gorilla_summary_base = {
 summary_wild = {
     **_gorilla_summary_base,
     "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-SPAC-Wild",
-    "reported_n_total": 160818,
-    "reported_n_individuals": 135,
+    "n_images": 160818,
+    "n_images_identified": 160818,
+    "n_individuals": 135,
     "wild": True,
     "span": "4.5 years",
     "size": 59440,
@@ -37,8 +38,9 @@ summary_wild = {
 summary_zoo = {
     **_gorilla_summary_base,
     "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-Zoo-Berlin",
-    "reported_n_total": 188679,
-    "reported_n_individuals": 5,
+    "n_images": 188679,
+    "n_images_identified": 188679,
+    "n_individuals": 5,
     "wild": False,
     "span": "2 months",
     "size": 12530,
@@ -55,6 +57,23 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
         super()._download(config)
 
     def create_catalogue(self, config="face_with_body") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the GorillaWatchWild dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - date (str): Capture date.
+                - split (str): Split of the Hugging Face dataset (train, validation, test, single_encounter).
+                - hf_index (int): Index of the image within its Hugging Face split.
+                - capture_device (str): Camera which captured the image.
+                - video (str): Video identifier.
+                - frame_number (int): Frame number within the video.
+        """
         dataset = load_dataset(self.hf_url, config)
 
         dfs = []
@@ -64,11 +83,11 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
                 {
                     "identity": dataset[split]["class"],
                     "path": np.nan,
-                    "split_original": [split] * n_rows,
+                    "split": [split] * n_rows,
                     "hf_index": range(n_rows),
-                    "camera": dataset[split]["camera"],
+                    "capture_device": dataset[split]["camera"],
                     "date": dataset[split]["date"],
-                    "video_name": dataset[split]["video"],
+                    "video": dataset[split]["video"],
                     "frame_number": dataset[split]["frame_number"],
                 }
             )
@@ -76,7 +95,6 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
 
         df = pd.concat(dfs, ignore_index=True)
         df["image_id"] = range(len(df))
-        df["video"] = pd.factorize(df["video_name"])[0]
 
         self.dataset = dataset
         self.config = config
@@ -92,6 +110,24 @@ class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
         super()._download(config)
 
     def create_catalogue(self, config="face_with_body") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the GorillaZooBerlin dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - date (str): Capture date.
+                - split (str): Split of the Hugging Face dataset (always test).
+                - hf_index (int): Index of the image within its Hugging Face split.
+                - capture_device (str): Camera which captured the image.
+                - time (str): Capture time.
+                - video (str): Video identifier.
+                - frame_number (int): Frame number within the video.
+        """
         dataset = load_dataset(self.hf_url, config)
 
         n_rows = dataset["test"].num_rows
@@ -100,16 +136,15 @@ class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
                 "image_id": range(n_rows),
                 "identity": dataset["test"]["class"],
                 "path": np.nan,
-                "split_original": ["test"] * n_rows,
+                "split": ["test"] * n_rows,
                 "hf_index": range(n_rows),
-                "camera": dataset["test"]["camera"],
+                "capture_device": dataset["test"]["camera"],
                 "date": dataset["test"]["date"],
                 "time": dataset["test"]["time"],
-                "video_name": dataset["test"]["video"],
+                "video": dataset["test"]["video"],
                 "frame_number": dataset["test"]["frame_number"],
             }
         )
-        df["video"] = pd.factorize(df["video_name"])[0]
 
         self.dataset = dataset
         self.config = config

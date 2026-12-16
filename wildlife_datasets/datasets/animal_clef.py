@@ -19,8 +19,9 @@ summary_2026 = {
     "real_animals": True,
     "original_dataset": False,
     "year": 2026,
-    "reported_n_total": 15483,
-    "reported_n_individuals": 1450,
+    "n_images": 15483,
+    "n_images_identified": 15483,
+    "n_individuals": 1450,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -40,12 +41,29 @@ class AnimalCLEF2026(DownloadKaggle, WildlifeDataset):
     kaggle_type = "competitions"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AnimalCLEF2026 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (str): Individual identity label prefixed by the dataset name.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+                - split (str): Competition split (train or test).
+                - dataset (str): Name of the source dataset.
+        """
         root = self.get_root()
         metadata = pd.read_csv(os.path.join(root, "metadata.csv"))
         return self.finalize_catalogue(metadata)
 
 
 class AnimalCLEF2026_TexasHornedLizards(DownloadURL, WildlifeDataset):
+    download_mode = None
     url = "https://repository.tcu.edu/bitstreams/f30a1884-8958-4da2-80c6-d3405819b751/download"
     archive = "7. THL images - Original.zip"
 
@@ -96,8 +114,9 @@ summary_2025 = {
     "real_animals": True,
     "original_dataset": False,
     "year": 2025,
-    "reported_n_total": 15209,
-    "reported_n_individuals": 1233,
+    "n_images": 15209,
+    "n_images_identified": 15209,
+    "n_individuals": 1233,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",

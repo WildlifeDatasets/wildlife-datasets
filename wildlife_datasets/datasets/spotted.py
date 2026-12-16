@@ -55,7 +55,7 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
 
         camera_match = re.search(r"(CAM[^_]+)", stem)
         if camera_match is not None:
-            metadata["camera"] = camera_match.group(1)
+            metadata["capture_device"] = camera_match.group(1)
 
         date_match = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})", stem)
         if date_match is not None:
@@ -90,6 +90,24 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
         return metadata
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the LeopardID102, SpottedHyenaID109
+        and SpottedHyenaID415 datasets.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (same as path).
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - species (str): Species of the animal.
+                - orientation (str): Side of the animal (left or right), only for SpottedHyenaID109.
+                - original_identity (str): Original folder name of some unknown individuals.
+                - capture_device (str): Camera identifier parsed from the file name.
+                - date (str): Capture date and time parsed from the file name.
+                - split (str): Time-aware 80/20 split (train or test), missing for unknown individuals.
+        """
         root = self.get_root()
         data = utils.find_images(root)
         if data.empty:
@@ -118,19 +136,21 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
             col_label=self.col_label,
         )
         idx_train, idx_test = splitter.split(df)[0]
-        df["time_split"] = pd.NA
-        df.loc[idx_train, "time_split"] = "train"
-        df.loc[idx_test, "time_split"] = "test"
+        df["split"] = pd.NA
+        df.loc[idx_train, "split"] = "train"
+        df.loc[idx_test, "split"] = "test"
 
 
 class LeopardID102(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/LeopardID102",
         "animals": {"leopard"},
         "animals_simple": "leopards",
-        "reported_n_total": 717,
-        "reported_n_individuals": 102,
+        "n_images": 865,
+        "n_images_identified": 717,
+        "n_individuals": 101,
         "size": 865,
         "description": "LeopardID102 contains 717 labelled camera-trap photographs of 102 wild leopards from Zimbabwe, together with 148 additional leopard images that were not assigned to an individual identity. It comes from the same survey as SpottedHyenaID415 and includes all leopard images captured during that survey period. The images are full camera-trap frames and contain natural variation in viewpoint, lighting, animal size, and background clutter. No official train/test split has been provided by the authors. Therefore, we provide a time-aware 80/20 split.",
         "modifications": "Unknown animals renamed; time-aware 80/20 split added",
@@ -143,13 +163,15 @@ class LeopardID102(_SpottedDataset):
 
 
 class SpottedHyenaID109(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID109",
         "animals": {"spotted hyena"},
         "animals_simple": "hyenas",
-        "reported_n_total": 704,
-        "reported_n_individuals": 109,
+        "n_images": 704,
+        "n_images_identified": 704,
+        "n_individuals": 109,
         "size": 704,
         "description": "SpottedHyenaID109 contains 704 camera-trap photographs of 109 wild spotted hyenas from Zimbabwe. The dataset comes from a larger survey with more than 800 identified hyenas, from which the authors selected individuals with reliable labels. The images are full camera-trap frames and contain natural variation in viewpoint, lighting, animal size, and background clutter. It does not overlap with SpottedHyenaID415.  No official train/test split has been provided by the authors. Therefore, we provide a time-aware 80/20 split.",
         "modifications": "Left/right orientation preserved; time-aware 80/20 split added",
@@ -162,13 +184,15 @@ class SpottedHyenaID109(_SpottedDataset):
 
 
 class SpottedHyenaID415(_SpottedDataset):
+    download_mode = "auto"
     summary = {
         **summary_common,
         "url": "https://huggingface.co/datasets/WildCAT-Datasets/SpottedHyenaID415",
         "animals": {"spotted hyena"},
         "animals_simple": "hyenas",
-        "reported_n_total": 1871,
-        "reported_n_individuals": 415,
+        "n_images": 2247,
+        "n_images_identified": 1871,
+        "n_individuals": 415,
         "size": 2247,
         "description": "SpottedHyenaID415 contains 1,871 labelled camera-trap photographs of 415 wild spotted hyenas from Zimbabwe, together with 376 additional hyena images that were not assigned to an individual identity. It comes from the same survey as LeopardID102 and includes all spotted hyena images captured during that survey period. The dataset does not overlap with SpottedHyenaID109.  No official train/test split has been provided by the authors. Therefore, we provide a time-aware 80/20 split.",
         "modifications": "Unidentifiable animals renamed; time-aware 80/20 split added",

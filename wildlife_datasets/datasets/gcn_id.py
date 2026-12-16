@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "reported_n_total": 1232,
-    "reported_n_individuals": 206,
+    "n_images": 1232,
+    "n_images_identified": 1232,
+    "n_individuals": 197,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -66,7 +67,7 @@ class GCN_ID(DownloadURL, WildlifeDataset):
             The dataframe includes columns:
 
                 - image_id (int): Unique image identifier.
-                - identity (str): Individual identity label.
+                - identity (int): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list): Bounding box [x, y, w, h].
                 - segmentation (dict): Segmentation mask in the RLE format.

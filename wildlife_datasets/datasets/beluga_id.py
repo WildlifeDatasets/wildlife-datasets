@@ -16,8 +16,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 5902,
-    "reported_n_individuals": 788,
+    "n_images": 9304,
+    "n_images_identified": 8559,
+    "n_individuals": 788,
     "wild": True,
     "clear_photos": True,
     "pose": "single",
@@ -39,6 +40,21 @@ class BelugaID(DownloadURL, WildlifeDatasetWildMe):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BelugaID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the annotation.
+                - identity (str): Individual whale identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Capture timestamp.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+        """
         return self.create_catalogue_wildme(os.path.join("beluga", "beluga"), 2022)
 
 
@@ -46,10 +62,26 @@ class BelugaIDv2(BelugaID):
     outdated_dataset = False
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BelugaIDv2 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the annotation.
+                - identity (str): Individual whale identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box (only for the train part).
+                - date (str): Capture timestamp.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+                - split (str): Split (train for original data, test for the new data).
+        """
         root = self.get_root()
         # Use the original data
         df_train = self.create_catalogue_wildme(os.path.join("beluga", "beluga"), 2022)
-        df_train["original_split"] = "train"
+        df_train["split"] = "train"
 
         # Get the conversion of identities between original and new data
         data_train = pd.read_csv(os.path.join(root, "beluga-id-test", "private_train_metadata.csv"))
@@ -71,7 +103,7 @@ class BelugaIDv2(BelugaID):
                 "date": data_test["timestamp"],
                 "species": "beluga_whale",
                 "orientation": data_test["viewpoint"].replace({"top": "up"}),
-                "original_split": "test",
+                "split": "test",
             }
         )
 

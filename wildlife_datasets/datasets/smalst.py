@@ -18,8 +18,9 @@ summary = {
     "real_animals": False,
     "original_dataset": True,
     "year": 2019,
-    "reported_n_total": 12850,
-    "reported_n_individuals": 10,
+    "n_images": 12850,
+    "n_images_identified": 12850,
+    "n_individuals": 10,
     "wild": False,
     "clear_photos": True,
     "pose": "multiple",
@@ -34,6 +35,7 @@ summary = {
 
 
 class SMALST(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://drive.google.com/uc?id=1yVy4--M4CNfE5x9wUr1QBmAXEcWb6PWF"
     archive = "zebra_training_set.zip"
@@ -60,6 +62,18 @@ class SMALST(WildlifeDataset):
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SMALST dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - segmentation (str): Relative path to the segmentation image (background subtracted).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(os.path.join(root, "zebra_training_set", "images"))

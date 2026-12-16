@@ -16,8 +16,9 @@ summary = {
     "real_animals": True,
     "original_dataset": False,
     "year": 2025,
-    "reported_n_total": 214262,
-    "reported_n_individuals": 1034478,
+    "n_images": 140488,
+    "n_images_identified": 140488,
+    "n_individuals": 10772,
     "wild": True,
     "clear_photos": None,
     "pose": "multiple",
@@ -37,6 +38,23 @@ class WildlifeReID10k(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the WildlifeReID10k dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date.
+                - orientation (str): Orientation of the animal.
+                - species (str): Species of the animal.
+                - split (str): Split (train or test).
+                - dataset (str): Name of the source dataset.
+                - cluster_id (str): The identifier of the cluster used to generate the split.
+        """
         root = self.get_root()
         df = pd.read_csv(os.path.join(root, "metadata.csv"), low_memory=False)
         df["image_id"] = range(len(df))

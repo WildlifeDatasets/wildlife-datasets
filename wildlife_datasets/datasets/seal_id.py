@@ -20,8 +20,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 2080,
-    "reported_n_individuals": 57,
+    "n_images": 2080,
+    "n_images_identified": 2080,
+    "n_individuals": 57,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -36,6 +37,7 @@ summary = {
 
 
 class SealID(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     prefix = "source_"
     archive = "22b5191e-f24b-4457-93d3-95797c900fc0_ui65zipk.zip"
@@ -72,6 +74,21 @@ class SealID(WildlifeDataset):
         shutil.copy(file_copy, os.path.join(folder_new, file_copy))
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SealID dataset.
+
+        For SealIDSegmented, `path` points to the segmented images.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original re-identification split (database or query).
+                - split_segmentation (str): Original segmentation split (train, val or test).
+        """
         # Load information about the dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "full images", "annotation.csv"))
@@ -82,16 +99,17 @@ class SealID(WildlifeDataset):
                 "image_id": data["file"].str.split(".", expand=True)[0],
                 "path": "full images" + os.path.sep + self.prefix + data["reid_split"] + os.path.sep + data["file"],
                 "identity": data["class_id"].astype(int),
-                "original_split": data["segmentation_split"].replace(
+                "split": data["reid_split"],
+                "split_segmentation": data["segmentation_split"].replace(
                     {"training": "train", "testing": "test", "validation": "val"}
                 ),
-                "original_split_reid": data["reid_split"],
             }
         )
         return self.finalize_catalogue(df)
 
 
 class SealIDSegmented(SealID):
+    download_mode = "included"
     prefix = "segmented_"
     warning = """You are trying to download or extract a segmented dataset.
         It is already included in its non-segmented version.

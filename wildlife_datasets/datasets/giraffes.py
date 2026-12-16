@@ -1,8 +1,9 @@
+import ftplib
 import os
-import subprocess
 
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 
 from . import utils
 from .datasets import WildlifeDataset
@@ -18,8 +19,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2021,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 1393,
+    "n_images_identified": 1393,
+    "n_individuals": 178,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -29,31 +31,57 @@ summary = {
     "span": "unknown",
     "size": 1719,
     "description": "",
-    "processing": "Only linux: downloading",
 }
 
 
 class Giraffes(WildlifeDataset):
+    download_mode = "auto"
     summary = summary
+    host = "pbil.univ-lyon1.fr"
+    remote_root = "/pub/datasets/miele2021"
 
     @classmethod
-    def _download(cls):
-        url = "ftp://pbil.univ-lyon1.fr/pub/datasets/miele2021/"
-        exception_text = """Download works only on Linux. Please download it manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#giraffes"""
-        if os.name == "posix":
-            subprocess.run(
-                ["wget", "-rpk", "-l", "10", "-np", "-c", "--random-wait", "-U", "Mozilla", url, "-P", "."],
-                check=True,
-            )
-        else:
-            raise RuntimeError(exception_text)
+    def _list_files(cls, ftp: ftplib.FTP, remote_dir: str) -> list[tuple[str, int]]:
+        files = []
+        for name, facts in ftp.mlsd(remote_dir, facts=["type", "size"]):
+            remote_path = f"{remote_dir}/{name}"
+            if facts["type"] == "dir":
+                files.extend(cls._list_files(ftp, remote_path))
+            elif facts["type"] == "file":
+                files.append((remote_path, int(facts["size"])))
+        return files
+
+    @classmethod
+    def _download(cls) -> None:
+        with ftplib.FTP(cls.host, timeout=60) as ftp:
+            ftp.login()
+            files = cls._list_files(ftp, cls.remote_root)
+        for remote_path, size in tqdm(files, desc="Giraffes"):
+            # Same folder structure as created by wget in older versions
+            local_path = os.path.join(cls.host, *remote_path.strip("/").split("/"))
+            # Skip files which were already downloaded
+            if os.path.exists(local_path) and os.path.getsize(local_path) == size:
+                continue
+            os.makedirs(os.path.dirname(local_path), exist_ok=True)
+            utils.download_url(f"ftp://{cls.host}{remote_path}", local_path, progress=False)
 
     @classmethod
     def _extract(cls):
         pass
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Giraffes dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

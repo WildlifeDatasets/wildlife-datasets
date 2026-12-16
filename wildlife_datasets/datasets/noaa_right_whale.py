@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2015,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 11469,
+    "n_images_identified": 4544,
+    "n_individuals": 447,
     "wild": True,
     "clear_photos": False,
     "pose": "single",
@@ -53,6 +54,18 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NOAARightWhale dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label (unknown for the test split).
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Load information about the training dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "train.csv"))
@@ -61,7 +74,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": data["whaleID"],
-                "original_split": "train",
+                "split": "train",
             }
         )
 
@@ -72,7 +85,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": self.unknown_name,
-                "original_split": "test",
+                "split": "test",
             }
         )
 

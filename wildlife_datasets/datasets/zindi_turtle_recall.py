@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
+    "n_images": 13293,
+    "n_images_identified": 12803,
+    "n_individuals": 2265,
     "wild": False,
     "clear_photos": True,
     "pose": "double",
@@ -41,6 +42,19 @@ class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ZindiTurtleRecall dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Orientation of the turtle (left, right or top).
+                - split (str): Original split (train or test), missing for extra images.
+        """
         # Load information about the training images
         root = self.get_root()
         data_train = pd.read_csv(os.path.join(root, "train.csv"))
@@ -64,7 +78,7 @@ class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
                 "path": "images" + os.path.sep + data["image_id"] + ".JPG",
                 "identity": data["turtle_id"],
                 "orientation": data["image_location"].str.lower(),
-                "original_split": data["split"],
+                "split": data["split"],
             }
         )
         return self.finalize_catalogue(df)

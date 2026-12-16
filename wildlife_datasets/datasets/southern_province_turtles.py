@@ -16,8 +16,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2024,
-    "reported_n_total": 481,
-    "reported_n_individuals": 51,
+    "n_images": 481,
+    "n_images_identified": 481,
+    "n_individuals": 51,
     "wild": True,
     "clear_photos": False,
     "pose": "double",
@@ -37,6 +38,20 @@ class SouthernProvinceTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SouthernProvinceTurtles dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Side of the turtle (left or right).
+                - daytime (str): Time of the capture (day or night).
+                - bbox (list[float]): Bounding box, only if present in the annotation file.
+        """
         root = self.get_root()
         file_name = os.path.join(root, "annotations.csv")
         data = pd.read_csv(file_name)

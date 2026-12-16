@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2019,
-    "reported_n_total": 2078,
-    "reported_n_individuals": 276,
+    "n_images": 2078,
+    "n_images_identified": 2078,
+    "n_individuals": 274,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -33,6 +34,7 @@ summary = {
 
 
 class ELPephants(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     archive = "ELPephant (elephant ID system).zip"
 
@@ -47,6 +49,20 @@ class ELPephants(WildlifeDataset):
         utils.extract_archive(cls.archive, delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ELPephants dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name (day set to 01).
+                - orientation (str): Side of the elephant (left, right, front).
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -75,7 +91,7 @@ class ELPephants(WildlifeDataset):
                 os.path.join(root, path_txt["path"].iloc[idx_test[0]], "val.txt"), header=None, sep="\t"
             )
             data_test = data_test[1].to_numpy()
-            df["original_split"] = data["file"].apply(lambda x: utils.get_split(x, data_train, data_test))
+            df["split"] = data["file"].apply(lambda x: utils.get_split(x, data_train, data_test))
 
         # Finalize the dataframe
         return self.finalize_catalogue(df)
@@ -126,9 +142,9 @@ class ELPephants(WildlifeDataset):
         # Extract year from the beginning or end
         if len(year) >= 4:
             if represents_int(year[:4]):
-                return f"{int(year[:4])}-{conversion[month]}-1"
+                return f"{int(year[:4])}-{conversion[month]:02d}-01"
             elif represents_int(year[-4:]):
-                return f"{int(year[-4:])}-{conversion[month]}-1"
+                return f"{int(year[-4:])}-{conversion[month]:02d}-01"
         return np.nan
 
     def extract_orientation(self, x):

@@ -14,8 +14,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": None,
-    "reported_n_individuals": 430,
+    "n_images": 6825,
+    "n_images_identified": 6806,
+    "n_individuals": 430,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -35,4 +36,19 @@ class LeopardID2022(DownloadURL, WildlifeDatasetWildMe):
     archive = "leopard.coco.tar.gz"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the LeopardID2022 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation
+            (several rows per image when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box in the [x, y, w, h] format.
+                - orientation (str): Viewpoint of the animal (e.g. left, front).
+                - species (str): Species name.
+        """
         return self.create_catalogue_wildme("leopard", 2022)

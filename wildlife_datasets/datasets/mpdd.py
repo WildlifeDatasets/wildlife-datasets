@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2023,
-    "reported_n_total": 1657,
-    "reported_n_individuals": 192,
+    "n_images": 1657,
+    "n_images_identified": 1657,
+    "n_individuals": 191,
     "wild": False,
     "clear_photos": True,
     "pose": "multiple",
@@ -33,6 +34,7 @@ summary = {
 
 
 class MPDD(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     url = "https://prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com/v5j6m8dzhv-1.zip"
     archive = "MPDD.zip"
@@ -49,6 +51,18 @@ class MPDD(DownloadURL, WildlifeDataset):
         utils.extract_archive(os.path.join("Multi-pose dog dataset", "MPDD.zip"), delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the MPDD dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name).
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, val, query, gallery).
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
@@ -60,7 +74,7 @@ class MPDD(DownloadURL, WildlifeDataset):
                 "image_id": data["file"],
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
-                "original_split": folders[2],
+                "split": folders[2],
             }
         )
         return self.finalize_catalogue(df)

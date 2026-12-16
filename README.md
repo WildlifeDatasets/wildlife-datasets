@@ -44,6 +44,7 @@ Two tutorials cover [mask operations](notebooks/masks.ipynb) and [MegaDescriptor
 Do you know about any animal re-identification dataset which is not included? Post it to the [discussion forum](https://github.com/WildlifeDatasets/wildlife-datasets/discussions/6) please.
 
 ## Changelog
+[04/12/2026] Added [FinID20](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#finid20) (killer whales).  
 [20/10/2026] Supporting animal mask loading using either already provided masks or newly masks by [Upadhyay et al. 2026](ADD LINK ONCE ON ARXIV)  
 [26/08/2026] Added GorillaWatchWild, GorillaZooBerlin (primates).  
 [14/07/2026] Added BrownBearHeads (bears), CHIRP (birds), HulaPaintedFrogs (frogs), LeopardID102 (leopards), Melops (fish), RedBeeReID (bees), RotwildID_Faces (deer) and SpottedHyenaID109, SpottedHyenaID415 (hyenas).  

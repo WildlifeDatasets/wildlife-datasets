@@ -16,8 +16,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2024,
-    "reported_n_total": 1146,
-    "reported_n_individuals": 50,
+    "n_images": 1146,
+    "n_images_identified": 1146,
+    "n_individuals": 50,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -40,6 +41,19 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
         super()._download(hf_option)
 
     def create_catalogue(self, hf_option="chicken-re-id-all-visibility") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Chicks4FreeID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (int): Individual chicken identity label.
+                - path (None): Always missing, images are loaded from the Hugging Face dataset.
+                - split (str): Original split (train or test).
+                - hf_index (int): Index of the image within its split of the Hugging Face dataset.
+        """
         dataset = load_dataset(self.hf_url, hf_option)
 
         n_train = dataset["train"].num_rows
@@ -50,7 +64,7 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
                 "image_id": range(n_train + n_test),
                 "identity": list(dataset["train"]["identity"]) + list(dataset["test"]["identity"]),
                 "path": np.nan,
-                "split_original": n_train * ["train"] + n_test * ["test"],
+                "split": n_train * ["train"] + n_test * ["test"],
                 "hf_index": list(range(n_train)) + list(range(n_test)),
             }
         )

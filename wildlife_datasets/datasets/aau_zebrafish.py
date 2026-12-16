@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 6672,
-    "reported_n_individuals": 6,
+    "n_images": 6672,
+    "n_images_identified": 6672,
+    "n_individuals": 6,
     "wild": False,
     "clear_photos": True,
     "pose": "double",
@@ -38,6 +39,24 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AAUZebraFish dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation (one fish in a frame).
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the annotation.
+                - identity (int): Individual fish identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - orientation (str): Direction the fish faces (left or right).
+                - video (str): Name of the source video (Vid1 or Vid2).
+                - frame_number (int): Frame number within the video.
+                - turning (bool): Whether the fish is turning.
+                - occlusion (bool): Whether the fish is occluded.
+                - glitch (bool): Whether the frame contains a glitch.
+        """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "annotations.csv"), sep=";")
 
@@ -66,7 +85,7 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
 
         # Modify information about video sources
         video = data["Filename"].str.split("_", expand=True)[0]
-        video = video.astype("category").cat.codes
+        frame_number = data["Filename"].str.split("_", expand=True)[1].str.split(".", expand=True)[0].astype(int)
 
         # Finalize the dataframe
         df = pd.DataFrame(
@@ -75,6 +94,7 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
                 "path": "data" + os.path.sep + data["Filename"],
                 "identity": data["Object ID"],
                 "video": video,
+                "frame_number": frame_number,
                 "bbox": bbox,
                 "orientation": orientation,
             }

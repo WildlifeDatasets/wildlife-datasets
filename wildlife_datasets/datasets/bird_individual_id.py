@@ -21,8 +21,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2019,
-    "reported_n_total": 50643,
-    "reported_n_individuals": 50,
+    "n_images": 52434,
+    "n_images_identified": 51934,
+    "n_individuals": 50,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -38,6 +39,7 @@ summary = {
 
 
 class BirdIndividualID(WildlifeDataset):
+    download_mode = "manual"
     summary = summary
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
@@ -64,6 +66,20 @@ class BirdIndividualID(WildlifeDataset):
         shutil.move(folder_move, os.path.join(folder_new, folder_move))
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BirdIndividualID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual bird identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date extracted from the file name.
+                - species (str): Species of the bird.
+                - split (str): Original split (train, val or test).
+        """
         # Find all images in root
         root = self.get_root()
         path = os.path.join(root, self.prefix1, self.prefix2)
@@ -100,7 +116,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": identity,
                 "date": date,
                 "species": species,
-                "original_split": split,
+                "split": split,
             }
         )
 
@@ -124,7 +140,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": self.unknown_name,
                 "date": date,
                 "species": species,
-                "original_split": np.nan,
+                "split": np.nan,
             }
         )
         df = pd.concat([df1, df2])
@@ -153,6 +169,7 @@ class BirdIndividualID(WildlifeDataset):
 
 
 class BirdIndividualIDSegmented(BirdIndividualID):
+    download_mode = "included"
     prefix1 = "Cropped_pictures"
     prefix2 = "IndividuaID"
     warning = """You are trying to download or extract a segmented dataset.

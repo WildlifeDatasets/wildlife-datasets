@@ -16,8 +16,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2024,
-    "reported_n_total": 160,
-    "reported_n_individuals": 40,
+    "n_images": 160,
+    "n_images_identified": 160,
+    "n_individuals": 40,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -37,6 +38,20 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ZakynthosTurtles dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Capture date.
+                - orientation (str): Side of the turtle (left or right).
+        """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "annotations.csv"))
         bbox = pd.read_csv(os.path.join(root, "bbox.csv"))

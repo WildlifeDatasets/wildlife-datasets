@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2017,
-    "reported_n_total": 46340,
-    "reported_n_individuals": 23,
+    "n_images": 46340,
+    "n_images_identified": 46340,
+    "n_individuals": 23,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -37,6 +38,19 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
     archive = "3owflku95bxsx24643cybxu3qh.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AerialCattle2017 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (int): Individual cattle identity label.
+                - path (str): Relative path to the image file.
+                - video (str): Identifier of the source video.
+                - frame_number (int): Frame number within the video.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -48,7 +62,8 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
                 "image_id": utils.create_id(data["file"]),
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": folders[1].astype(int),
-                "video": folders[2].astype(int),
+                "video": folders[1] + "_" + folders[2],
+                "frame_number": data["file"].str.split(".", expand=True)[0].astype(int),
             }
         )
         return self.finalize_catalogue(df)

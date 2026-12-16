@@ -22,8 +22,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2026,
-    "reported_n_total": 9495,
-    "reported_n_individuals": 45,
+    "n_images": 9495,
+    "n_images_identified": 9487,
+    "n_individuals": 65,
     "wild": False,
     "clear_photos": True,
     "pose": "multiple",
@@ -121,6 +122,35 @@ class RedBeeReID(DownloadHuggingFace, WildlifeDataset):
         image_column: str = "rotated_masked",
         download_config: DownloadConfig | None = None,
     ) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the RedBeeReID dataset.
+
+        Images are loaded from the Hugging Face dataset, `image_column` selects
+        between `rotated_masked` and `unrotated_unmasked` crops.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image (crop).
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label (bee ID).
+                - path (None): Always missing, images are loaded via `hf_index`.
+                - bbox (list[float]): Bounding box [x, y, w, h] in the crop coordinates.
+                - date (str): Capture date from the original metadata.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (head, neck, thorax, waist, tail) to its (x, y) coordinates in the crop.
+                - species (str): Species name (honey bee).
+                - frame_number (int): Frame number within the video.
+                - encounter_id (int): Track identifier.
+                - cx, cy, angle (float): Center and angle of the bee in the source frame.
+                - crop_filename (str): File name of the crop.
+                - image_width, image_height (int): Size of the crop.
+                - keypoints_source (np.ndarray): Keypoints [x1, y1, x2, y2, ...] in the source frame coordinates.
+                - bbox_source_center (np.ndarray): Bounding box [cx, cy, w, h] in the source frame.
+                - bbox_source (np.ndarray): Bounding box [x, y, w, h] in the source frame.
+                - hf_index (int): Index of the row in the Hugging Face dataset.
+                - video (str): Identifier of the video.
+                - other columns (det_id, score, video_name, *_conf, waist_visibility, ...): Original metadata fields from the Hugging Face release.
+        """
         self._check_image_column(image_column)
         self.image_column = image_column
         if download_config is None:
@@ -137,9 +167,30 @@ class RedBeeReID(DownloadHuggingFace, WildlifeDataset):
         )
         metadata["path"] = np.nan
         metadata["hf_index"] = metadata["image_id"]
-        metadata["split_original"] = "train"
         metadata["species"] = "honey bee"
-        metadata["video"] = metadata["video_key"].astype(int)
+        metadata["video"] = metadata["crop_filename"].str.rsplit(".T", n=1).str[0]
+        metadata = metadata.drop(
+            columns=[
+                *[f"{name}_{axis}" for name in self.keypoint_names for axis in ("x", "y")],
+                *[f"{name}_visibility" for name in ("head", "neck", "thorax", "tail")],
+                "bbox_x",
+                "bbox_y",
+                "bbox_width",
+                "bbox_height",
+                "global_track",
+                "unique_track_hash",
+                "unique_frame_hash",
+                "real_crop_filename",
+                "new_filepath",
+                "video_key",
+                "vid_num",
+                "bee_id",
+                "angle_src",
+                "virtual",
+                "crop_bee_scale",
+            ]
+        )
+        metadata = metadata.rename(columns={"track_id": "encounter_id", "frame": "frame_number"})
 
         return self.finalize_catalogue(metadata)
 

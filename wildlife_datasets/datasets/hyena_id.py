@@ -14,8 +14,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2022,
-    "reported_n_total": 3129,
-    "reported_n_individuals": 256,
+    "n_images": 3129,
+    "n_images_identified": 3129,
+    "n_individuals": 256,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -34,4 +35,19 @@ class HyenaID2022(DownloadURL, WildlifeDatasetWildMe):
     archive = "hyena.coco.tar.gz"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the HyenaID2022 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation
+            (several rows per image when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box in the [x, y, w, h] format.
+                - orientation (str): Viewpoint of the animal (e.g. left, front).
+                - species (str): Species name.
+        """
         return self.create_catalogue_wildme("hyena", 2022)

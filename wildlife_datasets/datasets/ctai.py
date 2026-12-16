@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2016,
-    "reported_n_total": 5078,
-    "reported_n_individuals": 78,
+    "n_images": 5078,
+    "n_images_identified": 4662,
+    "n_individuals": 71,
     "wild": True,
     "clear_photos": True,
     "pose": "single",
@@ -41,6 +42,21 @@ class CTai(DownloadURL, WildlifeDataset):
     keypoint_names = ("right_eye", "left_eye", "mouth_center", "left_earlobe", "right_earlobe")
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CTai dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (str): Individual chimpanzee identity label.
+                - path (str): Relative path to the image file.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (right_eye, left_eye, mouth_center, left_earlobe, right_earlobe) to its (x, y) coordinates.
+                - age (float): Age of the individual.
+                - age_group (str): Age group (e.g. Infant, Juvenile, Adult).
+                - gender (str): Gender of the individual (Male, Female or Unknown).
+        """
         # Load information about the dataset
         root = self.get_root()
         path = os.path.join(

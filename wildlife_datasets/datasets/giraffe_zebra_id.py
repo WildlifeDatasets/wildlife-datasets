@@ -14,8 +14,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2017,
-    "reported_n_total": 6925,
-    "reported_n_individuals": 2056,
+    "n_images": 6925,
+    "n_images_identified": 6925,
+    "n_individuals": 2056,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -34,4 +35,21 @@ class GiraffeZebraID(DownloadURL, WildlifeDatasetWildMe):
     archive = "gzgc.coco.tar.gz"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the GiraffeZebraID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation (several rows per image
+            when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box in the [x, y, w, h] format.
+                - date (str): Capture date and time.
+                - orientation (str): Viewpoint of the animal (e.g. left, frontright, back).
+                - segmentation (list[int]): Segmentation polygon. NaN when it is equal to the bounding box.
+                - species (str): Species name (giraffe_masai, zebra_plains).
+        """
         return self.create_catalogue_wildme("gzgc", 2020)

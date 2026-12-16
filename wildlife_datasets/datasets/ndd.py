@@ -19,8 +19,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": None,
-    "reported_n_individuals": 82,
+    "n_images": 6102,
+    "n_images_identified": 2657,
+    "n_individuals": 82,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -35,6 +36,7 @@ summary = {
 
 
 class NDD20(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     outdated_dataset = True
     summary = summary
     url = "https://data.ncl.ac.uk/ndownloader/files/22774175"
@@ -47,6 +49,22 @@ class NDD20(DownloadURL, WildlifeDataset):
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NDD20 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation
+            (several rows per image when an image contains multiple animals).
+            The dataframe includes columns:
+
+                - image_id (int): Unique annotation identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - orientation (str): Whether the image was taken above or below water.
+                - segmentation (list[float]): Segmentation polygon [x1, y1, x2, y2, ...].
+                - species (str): Species code (BND, WBD).
+                - image_quality (float): 1 = in focus, 2 = out of focus. NaN for above-water images.
+        """
         # Load information about the above-water dataset
         root = self.get_root()
         with open(os.path.join(root, "ABOVE_LABELS.json")) as file:
@@ -112,6 +130,7 @@ class NDD20(DownloadURL, WildlifeDataset):
         df["image_id"] = range(len(df))
         df["path"] = df["orientation"].str.upper() + os.path.sep + df["file_name"]
         df = df.drop(["reg_type", "file_name"], axis=1)
+        df["image_quality"] = df.pop("out_of_focus").map({False: 1, True: 2})
         return self.finalize_catalogue(df)
 
 

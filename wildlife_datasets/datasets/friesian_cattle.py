@@ -18,8 +18,9 @@ summary_2015 = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2016,
-    "reported_n_total": 377,
-    "reported_n_individuals": 40,
+    "n_images": 193,
+    "n_images_identified": 193,
+    "n_individuals": 25,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -43,8 +44,9 @@ summary_2017 = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2017,
-    "reported_n_total": 940,
-    "reported_n_individuals": 89,
+    "n_images": 940,
+    "n_images_identified": 940,
+    "n_individuals": 89,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -64,6 +66,18 @@ class FriesianCattle2015(DownloadURL, WildlifeDataset):
     archive = "wurzq71kfm561ljahbwjhx9n3.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the FriesianCattle2015 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -95,7 +109,10 @@ class FriesianCattle2015v2(FriesianCattle2015):
 
         # Remove specified individuals as they are duplicates
         identities_to_remove = [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 37]
-        return self.fix_labels_remove_identity(df, identities_to_remove)
+        df = self.fix_labels_remove_identity(df, identities_to_remove)
+
+        # Only the testing part remains
+        return df.drop(columns=["split"])
 
 
 class FriesianCattle2017(DownloadURL, WildlifeDataset):
@@ -104,6 +121,17 @@ class FriesianCattle2017(DownloadURL, WildlifeDataset):
     archive = "2yizcfbkuv4352pzc32n54371r.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the FriesianCattle2017 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

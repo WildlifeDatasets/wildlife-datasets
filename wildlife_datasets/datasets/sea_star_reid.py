@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2023,
-    "reported_n_total": 2187,
-    "reported_n_individuals": 95,
+    "n_images": 2187,
+    "n_images_identified": 2187,
+    "n_individuals": 95,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -37,6 +38,19 @@ class SeaStarReID2023(DownloadURL, WildlifeDataset):
     archive = "sea-star-re-id.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the SeaStarReID2023 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date read from the image metadata.
+                - species (str): Species (Anthenea australiae or Asteria rubens).
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)

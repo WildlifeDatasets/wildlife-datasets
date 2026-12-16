@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 4736,
-    "reported_n_individuals": 46,
+    "n_images": 4736,
+    "n_images_identified": 4736,
+    "n_individuals": 46,
     "wild": False,
     "clear_photos": True,
     "pose": "double",
@@ -37,6 +38,18 @@ class OpenCows2020(DownloadURL, WildlifeDataset):
     archive = "10m32xl88x2b61zlkkgz3fml17.zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the OpenCows2020 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -56,7 +69,7 @@ class OpenCows2020(DownloadURL, WildlifeDataset):
                 "image_id": utils.create_id(identity.astype(str) + split + data["file"]),
                 "path": data["path"] + os.path.sep + data["file"],
                 "identity": identity,
-                "original_split": split,
+                "split": split,
             }
         )
         return self.finalize_catalogue(df)

@@ -9,18 +9,19 @@ from .downloads import DownloadKaggle
 logger = logging.getLogger(__name__)
 
 summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "licenses": "Attribution 4.0 International (CC BY 4.0)",
+    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
     "url": "https://www.kaggle.com/datasets/roberalcaraz/baleariclizard",
-    "publication_url": "https://sciety.org/articles/activity/10.21203/rs.3.rs-7302183/v1",
-    "cite": "alcaraz2025rematch",
+    "publication_url": "https://www.nature.com/articles/s41597-026-07411-z",
+    "cite": "alcaraz2026rematch",
     "animals": {"balearic lizard"},
     "animals_simple": "lizards",
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "reported_n_total": 4619,
-    "reported_n_individuals": 1009,
+    "n_images": 4619,
+    "n_images_identified": 4619,
+    "n_individuals": 1009,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -52,13 +53,13 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
             metadata_filename: Relative path to the metadata CSV inside ``root``.
 
         Returns:
-            pd.DataFrame: A dataframe including the following columns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
 
-                - image_id (str): Unique identifier for each row.
-                - identity (str): Identity of the depicted individual animal.
-                                  If unknown, standardized to the framework’s unknown label.
+                - image_id (int): Unique identifier for each row.
+                - identity (str): Identity of the depicted individual animal. If unknown, standardized to the framework’s unknown label.
                 - path (str): Relative path to the image file.
-                - date (datetime): Observation date. Converted to `datetime`.
+                - date (str): Observation date.
         """
 
         # Load metadata
@@ -66,6 +67,7 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
         metadata_path = os.path.join(root, metadata_filename)
         df = pd.read_csv(metadata_path)
         df = df.rename({"id": "identity"}, axis=1)
+        df = df.drop(columns=["name"], errors="ignore")
         df["image_id"] = range(len(df))
         df["path"] = self.root_prefix + os.path.sep + df["path"].str[12:]  # Strip data/images/
         if self.convert_to_png:
@@ -75,6 +77,7 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
 
 
 class BalearicLizardSegmented(BalearicLizard):
+    download_mode = "included"
     root_prefix = "images-segmented"
     convert_to_png = True
     warning = """You are trying to download or extract a segmented dataset.

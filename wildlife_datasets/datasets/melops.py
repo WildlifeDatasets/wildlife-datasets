@@ -4,7 +4,6 @@ import warnings
 import numpy as np
 import pandas as pd
 from PIL import Image
-from tqdm import tqdm
 
 from . import utils
 from .datasets import WildlifeDataset
@@ -21,8 +20,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2026,
-    "reported_n_total": 24578,
-    "reported_n_individuals": 9861,
+    "n_images": 24577,
+    "n_images_identified": 24577,
+    "n_individuals": 9861,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -61,11 +61,6 @@ class Melops(DownloadURL, WildlifeDataset):
 
         >>> headless = datasets.Melops(root, bbox="headless", transform="bbox")
 
-        Load body crops with pixel-space bbox columns:
-
-        >>> annotated = datasets.Melops(root, load_image_size=True)
-        >>> annotated.df[["bbox_body", "bbox_head", "bbox_headless"]].head()
-
         Load head and white-card keypoints when the annotation file is present:
 
         >>> pose = datasets.Melops(root, load_keypoints=True)
@@ -73,16 +68,12 @@ class Melops(DownloadURL, WildlifeDataset):
 
     Args:
         bbox: Optional part name used for the standard ``bbox`` column. Use
-            ``"body"``, ``"head"``, or ``"headless"``. Setting this also reads
-            image sizes and creates pixel-space ``bbox_body``, ``bbox_head``,
-            and ``bbox_headless`` columns.
+            ``"body"``, ``"head"``, or ``"headless"``. The bounding box is given
+            in pixels of the body crop.
         drop_missing: The Zenodo body archive is missing one metadata image
             (``P8316190_2020``). When ``True``, missing body-image rows are
             dropped with a warning. When ``False``, loading fails on missing
             body images.
-        load_image_size: Read body-crop image dimensions and add
-            ``image_width`` and ``image_height``. This is needed for
-            pixel-space bbox conversion.
         load_keypoints: Read ``keypoint_head.csv`` and
             ``keypoint_white_card.csv`` when available. Source keypoints remain
             available as ``*_source`` columns; transformed keypoints are in the
@@ -174,51 +165,40 @@ class Melops(DownloadURL, WildlifeDataset):
                 if all(col in df for col in cols):
                     df[f"bbox_{part}_source"] = self._array_series(df[cols].to_numpy(), df.index)
 
-        color_path = self._find_file(root, "colour_extraction_correction.csv")
-        if color_path is not None:
-            colors = pd.read_csv(color_path)
-            colors["filename_year"] = colors["image"].apply(lambda x: os.path.splitext(x)[0])
-            colors = colors.drop(columns=["image"])
-            df = df.merge(colors, on="filename_year", how="left")
-
         return df
 
-    def _add_image_sizes(self, df: pd.DataFrame) -> None:
+    def _read_body_crop_sizes(self, paths: pd.Series) -> np.ndarray:
         root = self.get_root()
-
-        def get_size(path):
-            with Image.open(os.path.join(root, path)) as img:
-                return img.size
-
-        sizes = [get_size(path) for path in tqdm(df["path"], desc="Melops image sizes", mininterval=1, ncols=100)]
-        df[["image_width", "image_height"]] = pd.DataFrame(sizes, index=df.index)
+        sizes = []
+        for path in utils.ProgressBar(paths, desc="Melops image sizes", mininterval=1, ncols=100):
+            with Image.open(os.path.join(root, path)) as image:
+                sizes.append(image.size)
+        return np.asarray(sizes, dtype=int).reshape(-1, 2)
 
     @classmethod
-    def _bbox_to_body_crop(cls, df: pd.DataFrame, part: str) -> np.ndarray:
+    def _bbox_to_body_crop(cls, df: pd.DataFrame, part: str, crop_size: np.ndarray) -> np.ndarray:
+        if part == "body":
+            return np.column_stack([np.zeros_like(crop_size), crop_size])
+
         body = df[cls._bbox_columns("body")].to_numpy()
         boxes = df[cls._bbox_columns(part)].to_numpy()
-        image_size = df[["image_width", "image_height"]].to_numpy()
+        source_scale = crop_size / body[:, 2:]
 
         body_top_left = body[:, :2] - body[:, 2:] / 2
         box_top_left = boxes[:, :2] - boxes[:, 2:] / 2
-        top_left = (box_top_left - body_top_left) / body[:, 2:] * image_size
-        size = boxes[:, 2:] / body[:, 2:] * image_size
+        top_left = (box_top_left - body_top_left) * source_scale
+        size = boxes[:, 2:] * source_scale
 
-        bottom_right = np.clip(top_left + size, 0, image_size)
-        top_left = np.clip(top_left, 0, image_size)
+        bottom_right = np.clip(top_left + size, 0, crop_size)
+        top_left = np.clip(top_left, 0, crop_size)
         return np.column_stack([top_left, bottom_right - top_left])
 
-    def _add_body_crop_bboxes(self, df: pd.DataFrame, bbox: str | None) -> None:
+    def _check_bbox_columns(self, df: pd.DataFrame) -> None:
         missing = [col for part in self.bbox_parts for col in self._bbox_columns(part) if col not in df]
         if missing:
             raise FileNotFoundError(
                 f"Melops_bbox_coords.txt is required for bbox conversion but these columns are missing: {missing}."
             )
-
-        for part in self.bbox_parts:
-            df[f"bbox_{part}"] = self._array_series(self._bbox_to_body_crop(df, part), df.index)
-        if bbox is not None:
-            df["bbox"] = df[f"bbox_{bbox}"]
 
     @staticmethod
     def _keypoints_to_wide(keypoints: pd.DataFrame, names: tuple[str, ...]) -> pd.DataFrame:
@@ -241,15 +221,17 @@ class Melops(DownloadURL, WildlifeDataset):
         return pd.DataFrame({"filename_year": keypoints.index, "keypoints": list(keypoints.to_numpy())})
 
     @classmethod
-    def _source_keypoints_to_body_crop(cls, df: pd.DataFrame, keypoints: np.ndarray) -> np.ndarray:
-        points = keypoints.reshape(len(df), -1, 2)
+    def _source_keypoints_to_body_crop(
+        cls, df: pd.DataFrame, keypoints: np.ndarray, crop_size: np.ndarray
+    ) -> np.ndarray:
+        points = keypoints.reshape(len(df), keypoints.shape[1] // 2, 2)
         body = df[cls._bbox_columns("body")].to_numpy()
-        source_size = df[["image_width", "image_height"]].to_numpy() / body[:, 2:]
-        body_top_left = (body[:, :2] - body[:, 2:] / 2) * source_size
+        source_scale = crop_size / body[:, 2:]
+        body_top_left = (body[:, :2] - body[:, 2:] / 2) * source_scale
         points = points - body_top_left[:, None, :]
-        return points.reshape(len(df), -1)
+        return points.reshape(keypoints.shape)
 
-    def _add_keypoints(self, df: pd.DataFrame) -> pd.DataFrame:
+    def _add_keypoints(self, df: pd.DataFrame, crop_size: np.ndarray) -> pd.DataFrame:
         root = self.get_root()
         for file_name, names, column in self.keypoint_files:
             path = self._find_file(root, file_name)
@@ -265,7 +247,8 @@ class Melops(DownloadURL, WildlifeDataset):
             if found.any():
                 values[found] = np.stack(df.loc[found, f"{column}_source"].to_numpy())
             df[f"{column}_source"] = self._array_series(values, df.index)
-            df[column] = self._array_series(self._source_keypoints_to_body_crop(df, values), df.index).apply(
+            crop_points = self._source_keypoints_to_body_crop(df, values, crop_size)
+            df[column] = self._array_series(crop_points, df.index).apply(
                 lambda kp: utils.keypoints_to_dict(kp, names, values_per_point=2)
             )
         if "keypoints_head" in df:
@@ -276,9 +259,45 @@ class Melops(DownloadURL, WildlifeDataset):
         self,
         bbox: str | None = None,
         drop_missing: bool = True,
-        load_image_size: bool = False,
         load_keypoints: bool = False,
     ) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Melops dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image (body crop).
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier (file name with year).
+                - identity (str): Individual identity label (PIT tag ID).
+                - path (str): Relative path to the body-crop image file.
+                - bbox (list[float]): Bounding box of the `bbox` part in body-crop pixels [x, y, w, h]. Only when `bbox` is given.
+                - date (str): Capture date (YYYY-MM-DD).
+                - keypoints (dict[str, tuple[float, float]]): Same as `keypoints_head`. Only when `load_keypoints=True`.
+                - orientation (str): Side of the fish (left, right).
+                - species (str): Species name (corkwing wrasse).
+                - dayseq (int): Original metadata field.
+                - tagged (int): Original metadata field (0, 1).
+                - suspected_tagloss (int): Suspected loss of the tag (0, 1).
+                - length (float): Length of the fish from the original metadata.
+                - gender (str): Sex from the original metadata (f, m, s).
+                - validated_sex (int): Whether the sex was validated (0, 1).
+                - sightings (int): Original metadata field.
+                - sightingnumb (int): Original metadata field.
+                - spawning (int): Original metadata field (0, 1, 2).
+                - cryptocotyle (int): Original metadata field (0 to 3).
+                - scaleloss (int): Original metadata field (0 to 3).
+                - zombie (int): Original metadata field (0, 1, 2).
+                - location (str): Area of the capture.
+                - capture_device (str): Trap identifier.
+                - latitude (float): Latitude of the capture.
+                - longitude (float): Longitude of the capture.
+                - image_quality (int): 1 = not blurry, 2 = blurry.
+                - keypoints_head_source (np.ndarray): Head keypoints [x1, y1, x2, y2, ...] in the source image coordinates. Only when `load_keypoints=True`.
+                - keypoints_head (dict[str, tuple[float, float]]): Mapping from head keypoint name to its (x, y) coordinates in the body crop. Only when `load_keypoints=True`.
+                - keypoints_white_card_source (np.ndarray): White-card keypoints in the source image coordinates. Only when `load_keypoints=True`.
+                - keypoints_white_card (dict[str, tuple[float, float]]): Mapping from white-card keypoint name to its (x, y) coordinates in the body crop. Only when `load_keypoints=True`.
+        """
         root = self.get_root()
         if bbox is not None and bbox not in self.bbox_parts:
             raise ValueError(f"bbox must be one of {self.bbox_parts} or None.")
@@ -300,17 +319,33 @@ class Melops(DownloadURL, WildlifeDataset):
             df = df[~missing].reset_index(drop=True)
 
         df = self._add_optional_annotations(df)
-        if bbox is not None or load_image_size or load_keypoints:
-            self._add_image_sizes(df)
-            self._add_body_crop_bboxes(df, bbox)
-        if load_keypoints:
-            df = self._add_keypoints(df)
+        if bbox is not None or load_keypoints:
+            self._check_bbox_columns(df)
+            crop_size = self._read_body_crop_sizes(df["path"])
+            if bbox is not None:
+                df["bbox"] = self._array_series(self._bbox_to_body_crop(df, bbox, crop_size), df.index)
+            if load_keypoints:
+                df = self._add_keypoints(df, crop_size)
+        bbox_columns = [col for part in self.bbox_parts for col in self._bbox_columns(part)]
+        bbox_columns += [f"bbox_{part}_source" for part in self.bbox_parts] + ["head_w", "head_h"]
+        df = df.drop(columns=[col for col in bbox_columns if col in df])
 
-        df["image_id"] = df["filename_year"]
         df["identity"] = df["ID"].astype(str)
         df["date"] = pd.to_datetime(df["date"], format="%d.%m.%Y").dt.strftime("%Y-%m-%d")
-        df["orientation"] = df["side"]
         df["species"] = "corkwing wrasse"
-        df = df.rename(columns={"lat": "latitude", "lon": "longitude"})
+        df["blurry"] = df["blurry"].map({0: 1, 1: 2})
+        df = df.drop(columns=["ID", "year"])
+        df = df.rename(
+            columns={
+                "filename_year": "image_id",
+                "side": "orientation",
+                "lat": "latitude",
+                "lon": "longitude",
+                "sex": "gender",
+                "trapID": "capture_device",
+                "area": "location",
+                "blurry": "image_quality",
+            }
+        )
 
         return self.finalize_catalogue(df)

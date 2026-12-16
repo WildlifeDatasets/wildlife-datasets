@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2024,
-    "reported_n_total": 336,
-    "reported_n_individuals": 84,
+    "n_images": 336,
+    "n_images_identified": 336,
+    "n_individuals": 84,
     "wild": True,
     "clear_photos": True,
     "pose": "double",
@@ -38,6 +39,21 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ReunionTurtles dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date (YYYY-MM-DD).
+                - orientation (str): Side of the head (left, right).
+                - species (str): Species (Green, Hawksbill).
+                - id_code (np.ndarray): Flattened ID code of the scale pattern from the original metadata.
+        """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "data.csv"))
 
@@ -75,7 +91,7 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
                 "image_id": range(len(data)),
                 "path": path,
                 "identity": data["Turtle_ID"],
-                "date": date,
+                "date": date.dt.strftime("%Y-%m-%d"),
                 "orientation": orientation,
                 "species": data["Species"],
                 "id_code": list(code),

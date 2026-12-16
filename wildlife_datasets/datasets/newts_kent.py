@@ -31,33 +31,23 @@ def get_name(x):
     return None
 
 
-summary = {
-    "licenses": "",
-    "licenses_url": "",
-    "url": "",
-    "publication_url": "",
-    "cite": "",
-    "animals": {"newts"},
-    "animals_simple": "newts",
-    "real_animals": True,
-    "year": 2026,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "5 years",
-    "size": None,
-}
-
-
 class NewtsKent(DownloadPrivate, WildlifeDataset):
-    summary = summary
-
     def create_catalogue(self, load_segmentation: bool = False) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NewtsKent dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image
+            (one row per annotation when `load_segmentation=True`).
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[float]): Bounding box in the [x, y, w, h] format. Only when `load_segmentation=True`.
+                - segmentation (list[float]): Segmentation mask. Only when `load_segmentation=True`.
+                - year (int): Year of the capture, taken from the folder name.
+        """
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)

@@ -14,8 +14,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2020,
-    "reported_n_total": 7693,
-    "reported_n_individuals": 543,
+    "n_images": 7693,
+    "n_images_identified": 7693,
+    "n_individuals": 543,
     "wild": True,
     "clear_photos": False,
     "pose": "multiple",
@@ -34,4 +35,19 @@ class WhaleSharkID(DownloadURL, WildlifeDatasetWildMe):
     archive = "whaleshark.coco.tar.gz"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the WhaleSharkID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per annotation.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - bbox (list[int]): Bounding box.
+                - date (str): Capture date and time.
+                - orientation (str): Viewpoint of the animal (left, right or back).
+                - species (str): Species name.
+        """
         return self.create_catalogue_wildme("whaleshark", 2020)

@@ -18,8 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2016,
-    "reported_n_total": 2109,
-    "reported_n_individuals": 24,
+    "n_images": 2109,
+    "n_images_identified": 2109,
+    "n_individuals": 24,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -40,6 +41,21 @@ class CZoo(DownloadURL, WildlifeDataset):
     keypoint_names = ("right_eye", "left_eye", "mouth_center", "left_earlobe", "right_earlobe")
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CZoo dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (right_eye, left_eye, mouth_center, left_earlobe, right_earlobe) to its (x, y) coordinates. Missing keypoints are NaN.
+                - age (int): Age of the individual.
+                - age_group (str): Age group (Infant, Juvenile, SubAdult, Adult).
+                - gender (str): Gender of the individual (Male, Female).
+        """
         # Load information about the dataset
         root = self.get_root()
         path = os.path.join(

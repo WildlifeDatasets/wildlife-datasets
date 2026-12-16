@@ -17,8 +17,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2021,
-    "reported_n_total": 2900,
-    "reported_n_individuals": 300,
+    "n_images": 2899,
+    "n_images_identified": 2899,
+    "n_individuals": 300,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -37,6 +38,17 @@ class CattleMuzzle(DownloadURL, WildlifeDataset):
     archive = "Cattle Identification (supplementary material).zip"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the CattleMuzzle dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual cattle identity label.
+                - path (str): Relative path to the image file.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)

@@ -9,15 +9,15 @@
     ],
     "length": 6672
   },
-  "ATRW": {
+  "ATRWv2": {
     "first_image_ids": [
       "000408498f926bc6",
       "0004d0b59e19461f",
       "000871c1fc726f0b",
       "0031e80738c8832c",
-      "00411460f7c92d21"
+      "0084ae4bc24c0795"
     ],
-    "length": 5415
+    "length": 3651
   },
   "AerialCattle2017": {
     "first_image_ids": [
@@ -239,6 +239,16 @@
     ],
     "length": 8363
   },
+  "Drosophila": {
+    "first_image_ids": [
+      "0000037acf3f5039",
+      "000004c0580527ad",
+      "00000507fabd9735",
+      "00000f9e8b66b5db",
+      "00001238a4ac6d33"
+    ],
+    "length": 2591820
+  },
   "ELPephants": {
     "first_image_ids": [
       "0010ae716882691c",
@@ -248,6 +258,16 @@
       "009d00a9013d77f7"
     ],
     "length": 2078
+  },
+  "FinID20": {
+    "first_image_ids": [
+      "05a9a14eed_fin0_IMG_0000",
+      "05a9a14eed_fin0_IMG_0001",
+      "05a9a14eed_fin0_IMG_0002",
+      "05a9a14eed_fin0_IMG_0003",
+      "05a9a14eed_fin0_IMG_0004"
+    ],
+    "length": 500
   },
   "FriesianCattle2015v2": {
     "first_image_ids": [
@@ -269,6 +289,16 @@
     ],
     "length": 940
   },
+  "GCN_ID": {
+    "first_image_ids": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "length": 1232
+  },
   "GiraffeZebraID": {
     "first_image_ids": [
       "0",
@@ -288,6 +318,26 @@
       "01528dcb1ae17c2b"
     ],
     "length": 1393
+  },
+  "GorillaWatchWild": {
+    "first_image_ids": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "length": 160818
+  },
+  "GorillaZooBerlin": {
+    "first_image_ids": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "length": 188679
   },
   "HappyWhale": {
     "first_image_ids": [
@@ -569,6 +619,16 @@
     ],
     "length": 2080
   },
+  "SideViewCows2026": {
+    "first_image_ids": [
+      "0000fb4f713ebdf8",
+      "000356fc9b1f245b",
+      "00038d672bac423f",
+      "0003e7a60f9b63c5",
+      "0004c9cd7149ec00"
+    ],
+    "length": 80260
+  },
   "SouthernProvinceTurtles": {
     "first_image_ids": [
       "0",
@@ -617,7 +677,7 @@
       "321595642_581630599",
       "321595643_581630639"
     ],
-    "length": 1527
+    "length": 1891
   },
   "WhaleSharkID": {
     "first_image_ids": [

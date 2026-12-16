@@ -8,6 +8,17 @@ from .utils import find_images, get_persistent_id
 
 class Dataset_Folder(WildlifeDataset):
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame from all images found in the root folder.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns (more may be added by `modify_metadata`):
+
+                - image_id (str): Unique image identifier derived from the path.
+                - identity (str): Identity label, always unknown.
+                - path (str): Relative path to the image file.
+        """
         root = self.get_root()
         data = find_images(root)
         df = pd.DataFrame({"identity": len(data) * ["unknown"], "path": data["path"] + os.path.sep + data["file"]})
@@ -21,6 +32,22 @@ class Dataset_Folder(WildlifeDataset):
 
 class Dataset_FolderStructured(WildlifeDataset):
     def create_catalogue(self, levels: tuple[str | None, ...] = ("identity",)) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame from images in a structured folder hierarchy.
+
+        Args:
+            levels (tuple[str | None, ...]): Column name for each folder level.
+              Levels with None are ignored.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns (more may be added by `modify_metadata`):
+
+                - image_id (str): Unique image identifier derived from the path.
+                - identity (str): Identity label taken from the folder name, or unknown when no level is named identity.
+                - path (str): Relative path to the image file.
+                - <level> (str): One column per non-None entry of `levels` with the corresponding folder name.
+        """
         root = self.get_root()
         data = find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
@@ -48,6 +75,21 @@ class Dataset_FolderStructured(WildlifeDataset):
 
 class Dataset_Metadata(WildlifeDataset):
     def create_catalogue(self, file_name: str = "metadata.csv") -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame from a CSV metadata file in the root folder.
+
+        Args:
+            file_name (str): Name of the CSV file with metadata.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per row of the CSV file.
+            The columns are taken from the CSV file (after `modify_metadata`)
+            and must include:
+
+                - image_id: Unique image identifier.
+                - identity: Individual identity label.
+                - path: Relative path to the image file.
+        """
 
         root = self.get_root()
         metadata = pd.read_csv(os.path.join(root, file_name))

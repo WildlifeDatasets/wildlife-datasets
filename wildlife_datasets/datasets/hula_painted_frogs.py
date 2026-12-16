@@ -10,15 +10,16 @@ summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
     "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
     "url": "https://zenodo.org/records/20026776",
-    "publication_url": "https://arxiv.org/abs/2601.08798",
+    "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954126003493",
     "cite": "yesharim2026near",
     "animals": {"Hula painted frog"},
     "animals_simple": "frogs",
     "real_animals": True,
     "original_dataset": True,
     "year": 2026,
-    "reported_n_total": 1233,
-    "reported_n_individuals": 191,
+    "n_images": 3640,
+    "n_images_identified": 1546,
+    "n_individuals": 207,
     "wild": False,
     "clear_photos": True,
     "pose": "single",
@@ -76,10 +77,11 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
             pd.DataFrame: A dataframe containing one row per image.
             The dataframe includes columns:
 
+                - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (datetime): Observation timestamp.
-                - inferred (str | None): identity prediction, when the try label is missing.
+                - date (str): Observation date.
+                - inferred (float): identity prediction, when the true label is missing.
         """
 
         root = self.get_root()

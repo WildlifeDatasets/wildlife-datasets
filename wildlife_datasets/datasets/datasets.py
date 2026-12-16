@@ -110,6 +110,7 @@ class WildlifeDataset:
     outdated_dataset = False
     determined_by_df = True
     saved_to_system_folder = False
+    download_mode = None
     download_warning = """You are trying to download an already downloaded dataset.
         This message may have happened to due interrupted download or extract.
         To force the download use the `force=True` keyword such as
@@ -413,13 +414,12 @@ class WildlifeDataset:
         """
 
         dataset_name = cls.__name__
-        mark_file_name = os.path.join(root, cls.download_mark_name)
 
-        already_downloaded = os.path.exists(mark_file_name)
-        print(f"DATASET {dataset_name}: DOWNLOADING STARTED.")
+        already_downloaded = cls._already_downloaded(root)
         if not cls.saved_to_system_folder and already_downloaded and not force:
             logger.warning(f"DATASET {dataset_name}: {cls.download_warning}")
         else:
+            print(f"DATASET {dataset_name}: DOWNLOADING STARTED.")
             cls.download(root, force=force, **kwargs)
             print(f"DATASET {dataset_name}: EXTRACTING STARTED.")
             cls.extract(root, **kwargs)
@@ -439,7 +439,7 @@ class WildlifeDataset:
         dataset_name = cls.__name__
         mark_file_name = os.path.join(root, cls.download_mark_name)
 
-        already_downloaded = os.path.exists(mark_file_name)
+        already_downloaded = cls._already_downloaded(root)
         if cls.saved_to_system_folder:
             cls._download(**kwargs)
         elif already_downloaded and not force:
@@ -448,6 +448,8 @@ class WildlifeDataset:
             if os.path.exists(mark_file_name):
                 os.remove(mark_file_name)
             with utils.data_directory(root):
+                if force:
+                    cls._remove_downloads()
                 cls._download(**kwargs)
             open(mark_file_name, "a").close()
             if cls.summary.get("licenses_url"):
@@ -469,6 +471,14 @@ class WildlifeDataset:
                 cls._extract(**kwargs)
             mark_file_name = os.path.join(root, cls.download_mark_name)
             open(mark_file_name, "a").close()
+
+    @classmethod
+    def _already_downloaded(cls, root: str) -> bool:
+        return os.path.exists(os.path.join(root, cls.download_mark_name))
+
+    @classmethod
+    def _remove_downloads(cls) -> None:
+        pass
 
     @classmethod
     def display_name(cls) -> str:
@@ -724,9 +734,10 @@ class WildlifeDataset:
             ("bbox", ["list_numeric"]),
             ("date", ["date"]),
             ("keypoints", ["dict"]),
-            ("position", ["str"]),
-            ("species", ["str", "list"]),
-            ("video", ["int"]),
+            ("orientation", ["str"]),
+            ("species", ["str"]),
+            ("video", ["int", "str"]),
+            ("frame_number", ["int"]),
         ]
         # Verify if the columns are in correct formats
         for col_name, allowed_types in requirements:
