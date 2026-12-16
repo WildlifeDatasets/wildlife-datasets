@@ -160,7 +160,7 @@ class MaskReader(Mapping):
     def match(self, catalogue, *, path_col="path"):
         """Matches dataset records to segmentation mask annotations.
 
-        Matching is based on image paths and, when necessary, bounding boxes.
+        Matching is based on image paths and, when necessary, bounding boxes or image IDs.
 
         Args:
             catalogue (pd.DataFrame): Dataset records to match.
@@ -184,26 +184,31 @@ class MaskReader(Mapping):
                 key for key, source in entries if path.endswith("/" + source) or source.endswith("/" + path)
             ]
             if len(candidates) > 1:
-                bbox = _vector(row.get("bbox"), 4)
-                if bbox is not None:
-                    box = np.array([bbox[0], bbox[1], bbox[0] + bbox[2], bbox[1] + bbox[3]])
-                    candidates = [
+                same_id = [key for key in candidates if key == str(row.get("image_id"))]
+                box = _bbox_to_xyxy(row.get("bbox"))
+                if box is not None:
+                    same_box = [
                         key
                         for key in candidates
                         if (source_box := _vector(self.annotations.loc[key, "source_crop_xyxy"], 4)) is not None
                         and np.allclose(box, source_box, atol=1, rtol=0)
                     ]
+                    candidates = same_box or same_id
+                elif same_id:
+                    candidates = same_id
             if len(candidates) > 1:
                 raise ValueError(f"Ambiguous mask match for {path}; check the source path and bounding box.")
             ids.append(candidates[0] if candidates else None)
         return ids
 
-    def _source_mask(self, key, image_size):
+    def _source_mask(self, key, image_size, bbox=None):
         """Restores a segmentation mask to the original image coordinates.
 
         Args:
             key (str): Annotation ID.
             image_size (tuple): Original image dimensions (width, height).
+            bbox (list, optional): Bounding box [x, y, w, h] used when the
+                published metadata has no crop coordinates.
 
         Returns:
             np.ndarray or None: Boolean mask aligned with the original image.
@@ -220,10 +225,14 @@ class MaskReader(Mapping):
         if source_size is not None and tuple(source_size.astype(int)) != image_size:
             raise ValueError(f"Source image size {image_size} differs from published {tuple(source_size)} for {key}.")
         box = _vector(info["source_crop_xyxy"], 4)
-        if box is None:
-            if info["source_transform"] != "resize_full_dataset_image":
-                raise ValueError(f"No source crop geometry for {key}; cannot safely align this mask.")
+        if box is None and info["source_transform"] == "resize_full_dataset_image":
             box = np.array([0, 0, *image_size])
+        if box is None and info["source_transform"] == "source_bbox_crop_then_resize":
+            box = _bbox_to_xyxy(bbox)
+            if box is not None and not _same_shape(box, input_size):
+                raise ValueError(f"Bounding box and mask shapes differ for {key}; cannot safely align this mask.")
+        if box is None:
+            raise ValueError(f"No source crop geometry for {key}; cannot safely align this mask.")
         x0, y0, x1, y1 = np.rint(box).astype(int)
         if x1 <= x0 or y1 <= y0:
             raise ValueError(f"Invalid source crop for {key}.")
@@ -248,6 +257,23 @@ def _vector(value, length):
         value = json.loads(value)
     values = np.asarray(value, dtype=float)
     return values if values.shape == (length,) and np.isfinite(values).all() else None
+
+
+def _bbox_to_xyxy(bbox):
+    bbox = _vector(bbox, 4)
+    if bbox is None:
+        return None
+    x, y, width, height = bbox
+    return np.array([x, y, x + width, y + height])
+
+
+def _same_shape(box, size, tolerance=0.01):
+    box_width = box[2] - box[0]
+    box_height = box[3] - box[1]
+    if box_width <= 0 or box_height <= 0:
+        return False
+    expected_width = size[1] * box_width / box_height
+    return abs(expected_width - size[0]) <= max(1, tolerance * size[0])
 
 
 def _has_segmentation(value):
@@ -348,4 +374,4 @@ def _load_mask(dataset, idx, *, image=None):
         image = dataset.get_image(idx)
     if has_native:
         return _decode_segmentation(native, image.size, root=dataset.root)
-    return dataset._mask_reader._source_mask(key, image.size)
+    return dataset._mask_reader._source_mask(key, image.size, bbox=row.get("bbox"))
