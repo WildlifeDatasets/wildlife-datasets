@@ -135,7 +135,7 @@ class WildlifeDataset:
         check_file_names: bool = True,
         col_path: str = "path",
         col_label: str = "identity",
-        masks: bool | None = None,
+        masks: bool = False,
         **kwargs,
     ) -> None:
         """Initializes the class.
@@ -157,9 +157,8 @@ class WildlifeDataset:
             check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
-            masks (bool | None): Detect native and cached masks by default, without
-                downloading. False keeps image-only access; True also prepares missing
-                published masks.
+            masks (bool, optional): Whether to use the generated masks downloaded by `get_masks`.
+                They are used only for images without original masks in the `segmentation` column.
         """
 
         if not self.saved_to_system_folder and root is not None and not os.path.exists(root):
@@ -190,8 +189,7 @@ class WildlifeDataset:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
         self._mask_reader = None
-        available = self._init_masks(local_files_only=masks is None) if masks is not False else False
-        self.masks = masks is True or available
+        self.masks = self._init_masks(masks)
         self.transform = transform
         self.compute_attributes()
 
@@ -290,18 +288,21 @@ class WildlifeDataset:
             raise ValueError(f"{transform} selected but no bbox found.")
         if transform in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"} and not self.masks:
             raise ValueError(
-                f"{transform} selected but no segmentation found; download masks with get_masks()."
+                f"{transform} selected but no masks found. Generated masks require get_masks() and masks=True."
             )
         return IMG_LOAD_TRANSFORMS[transform]
 
-    def _init_masks(self, *, local_files_only=False):
-        """Resolve native/published annotations and report whether masks are available."""
+    def _init_masks(self, masks: bool) -> bool:
+        """Prepare original and, if requested, generated masks and report whether any are available."""
         from ..loader.masks import _has_segmentation
 
         native = self.df.get("segmentation", pd.Series(None, index=self.df.index)).map(_has_segmentation)
-        if native.all():
+        if not masks or native.all():
             return bool(native.any())
-        reader = self._find_mask_reader(local_files_only=local_files_only)
+        reader = self._find_mask_reader()
+        if reader is None and not native.any():
+            name = type(self).__name__
+            raise ValueError(f"No masks found for {name}. Download the generated masks with {name}.get_masks().")
         if reader is not None:
             fallback = self.df.loc[~native]
             ids = reader.match(fallback, path_col=self.col_path)
@@ -447,11 +448,11 @@ class WildlifeDataset:
         return names
 
     @classmethod
-    def _find_mask_reader(cls, local_files_only: bool) -> MaskReader | None:
+    def _find_mask_reader(cls) -> MaskReader | None:
         from ..loader.masks import MaskReader
 
         for name in cls._get_mask_names():
-            reader = MaskReader.from_hub(name, local_files_only=local_files_only)
+            reader = MaskReader.from_hub(name, local_files_only=True)
             if reader is not None:
                 return reader
         return None
