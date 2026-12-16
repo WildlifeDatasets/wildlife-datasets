@@ -188,7 +188,6 @@ class WildlifeDataset:
         self._mask_reader = None
         self.masks = self._init_masks(masks)
         self.transform = transform
-        self.compute_attributes()
 
     @property
     def transform(self) -> str | Callable | list[str | Callable] | None:
@@ -198,6 +197,10 @@ class WildlifeDataset:
     def transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
         self.resolved_transform = self.get_transform(transform)
         self._transform = transform
+
+    @property
+    def labels(self) -> np.ndarray:
+        return self.metadata[self.col_label].to_numpy()
 
     @property
     def labels_string(self):
@@ -332,11 +335,6 @@ class WildlifeDataset:
         key = row["mask_id"]
         return bool(pd.notna(key) and self._mask_reader.is_present(key))
 
-    def compute_attributes(self) -> None:
-        if self.col_label not in self.df.columns:
-            raise ValueError(f"{self.col_label} must be in metadata columns")
-        self.labels, self.labels_map = pd.factorize(self.df[self.col_label].to_numpy())
-
     def get_subset(self, idx: list[int] | list[bool] | pd.Series | pd.Index) -> WildlifeDataset:
         """Returns a subset of the class.
 
@@ -349,7 +347,6 @@ class WildlifeDataset:
 
         dataset = deepcopy(self)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
-        dataset.compute_attributes()
         return dataset
 
     def get_absolute_path(self, path: str) -> str:
