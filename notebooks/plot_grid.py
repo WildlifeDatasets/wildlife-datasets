@@ -11,7 +11,7 @@ data = [
     (AAUZebraFish, "auto", False, None),
     (AerialCattle2017, "auto", True, None),
     (AmvrakikosTurtles, "auto", False, None),
-    (ATRW, "auto", False, None),
+    (ATRWv2, "auto", False, None),
     (BalearicLizardSegmented, "auto", False, "BalearicLizard"),
     (BelugaIDv2, "auto", True, None),
     (BrownBearHeads, "auto", False, None),

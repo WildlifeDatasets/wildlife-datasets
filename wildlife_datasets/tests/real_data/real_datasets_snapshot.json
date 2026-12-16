@@ -9,15 +9,15 @@
     ],
     "length": 6672
   },
-  "ATRW": {
+  "ATRWv2": {
     "first_image_ids": [
       "000408498f926bc6",
       "0004d0b59e19461f",
       "000871c1fc726f0b",
       "0031e80738c8832c",
-      "00411460f7c92d21"
+      "0084ae4bc24c0795"
     ],
-    "length": 5415
+    "length": 3651
   },
   "AerialCattle2017": {
     "first_image_ids": [
