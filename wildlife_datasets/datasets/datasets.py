@@ -7,7 +7,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -19,16 +19,18 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
 from .masks import MaskReader, _has_segmentation, _load_mask
-from .transforms import IMG_LOAD_TRANSFORMS, Compose, ImageOnly, ItemTransform
 
 logger = logging.getLogger(__name__)
 
-_CFR_FILL = np.array((123, 116, 103), dtype=np.uint8)
+_CFR_FILL = (123, 116, 103)
 
 
 @dataclass
 class DatasetImage:
     """An indexed image with its aligned foreground mask, label, bounding box and CFR views.
+
+    Methods such as `foreground` return a new item, so they can be chained.
+    The color `fill` replaces the removed pixels. A missing mask raises ValueError.
 
     Attributes:
         image (Image.Image): RGB image.
@@ -44,30 +46,76 @@ class DatasetImage:
     bbox: list[float] | None = None
     idx: int | None = None
 
-    def _view(self, foreground, background):
+    def _view(self, foreground: np.ndarray | Sequence[int], background: np.ndarray | Sequence[int]) -> DatasetImage:
         if self.mask is None:
-            raise ValueError("This image has no foreground mask; CFR views are unavailable.")
-        return Image.fromarray(np.where(self.mask[..., None], foreground, background))
+            raise ValueError(f"Image {self.idx} has no mask. Use has_mask() to select images with masks.")
+        foreground = np.asarray(foreground, dtype=np.uint8)
+        background = np.asarray(background, dtype=np.uint8)
+        image = Image.fromarray(np.where(self.mask[..., None], foreground, background))
+        return replace(self, image=image)
 
-    @property
-    def foreground(self) -> Image.Image:
-        """Animal foreground with the background filled by the ImageNet RGB mean."""
-        return self._view(np.asarray(self.image), _CFR_FILL)
+    def _crop(self, bbox: Sequence[float]) -> DatasetImage:
+        width, height = self.image.size
+        x, y, w, h = bbox
+        x0 = max(int(round(x)), 0)
+        y0 = max(int(round(y)), 0)
+        x1 = min(int(round(x + w)), width)
+        y1 = min(int(round(y + h)), height)
+        image = self.image.crop((x0, y0, x1, y1))
+        mask = None
+        if self.mask is not None:
+            mask = self.mask[y0:y1, x0:x1]
+        return replace(self, image=image, mask=mask, bbox=[0, 0, x1 - x0, y1 - y0])
 
-    @property
-    def background(self) -> Image.Image:
-        """Background with the animal filled by the ImageNet RGB mean."""
-        return self._view(_CFR_FILL, np.asarray(self.image))
+    def _crop_to_mask(self) -> DatasetImage:
+        if not self.mask.any():
+            raise ValueError(f"Image {self.idx} has an empty mask and cannot be cropped to it.")
+        ys, xs = np.nonzero(self.mask)
+        x = int(xs.min())
+        y = int(ys.min())
+        w = int(xs.max()) - x + 1
+        h = int(ys.max()) - y + 1
+        return self._crop([x, y, w, h])
 
-    @property
-    def shortcut(self) -> Image.Image:
-        """CFR shortcut view: the background, including the animal-shaped hole."""
-        return self.background
+    def auto(self) -> DatasetImage:
+        """Same as `foreground_crop` if the image has a mask and as `crop_bbox` otherwise."""
+        if self.mask is not None and self.mask.any():
+            return self.foreground_crop()
+        return self.crop_bbox()
 
-    @property
-    def silhouette(self) -> Image.Image:
-        """Black animal silhouette on the ImageNet RGB mean background."""
-        return self._view(np.zeros(3, dtype=np.uint8), _CFR_FILL)
+    def foreground(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+        """Animal with the background filled."""
+        return self._view(np.asarray(self.image.convert("RGB")), fill)
+
+    def background(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+        """Background with the animal filled."""
+        return self._view(fill, np.asarray(self.image.convert("RGB")))
+
+    def silhouette(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+        """Black animal silhouette with the background filled."""
+        return self._view((0, 0, 0), fill)
+
+    def foreground_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+        """Same as `foreground` but cropped to the mask."""
+        return self.foreground(fill)._crop_to_mask()
+
+    def background_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+        """Same as `background` but cropped to the mask."""
+        return self.background(fill)._crop_to_mask()
+
+    def crop_bbox(self) -> DatasetImage:
+        """Image cropped to its bounding box or the unchanged image if it has none."""
+        if self.bbox is None:
+            return self
+        return self._crop(self.bbox)
+
+    def crop_black(self) -> DatasetImage:
+        """Image without its black border."""
+        return replace(self, image=utils.crop_black(self.image), mask=None, bbox=None)
+
+    def crop_white(self) -> DatasetImage:
+        """Image without its white border."""
+        return replace(self, image=utils.crop_white(self.image), mask=None, bbox=None)
 
     @property
     def cfr_views(self) -> dict[str, Image.Image]:
@@ -78,10 +126,35 @@ class DatasetImage:
         """
         return {
             "full": self.image.copy(),
-            "foreground": self.foreground,
-            "shortcut": self.shortcut,
-            "silhouette": self.silhouette,
+            "foreground": self.foreground().image,
+            "shortcut": self.background().image,
+            "silhouette": self.silhouette().image,
         }
+
+
+_TRANSFORMS = {
+    "auto": DatasetImage.auto,
+    "bbox": DatasetImage.crop_bbox,
+    "crop_black": DatasetImage.crop_black,
+    "crop_white": DatasetImage.crop_white,
+    "foreground": DatasetImage.foreground,
+    "background": DatasetImage.background,
+    "silhouette": DatasetImage.silhouette,
+    "foreground_crop": DatasetImage.foreground_crop,
+    "background_crop": DatasetImage.background_crop,
+}
+
+_MASK_TRANSFORMS = ["foreground", "background", "silhouette", "foreground_crop", "background_crop"]
+
+
+class ItemTransform:
+    """Marks a function which transforms the whole `DatasetImage` and not only its image."""
+
+    def __init__(self, function: Callable[[DatasetImage], DatasetImage]) -> None:
+        self.function = function
+
+    def __call__(self, item: DatasetImage) -> DatasetImage:
+        return self.function(item)
 
 
 class WildlifeDataset:
@@ -99,8 +172,7 @@ class WildlifeDataset:
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
-      transform (str | Callable | list[str | Callable] | None): Transform as passed by the user, see `get_transform`.
-      resolved_transform (ItemTransform | None): `transform` resolved by `get_transform`, applied to the loaded `DatasetImage`.
+      transform (str | Callable | list[str | Callable] | None): Transform applied to the loaded `DatasetImage`.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -144,7 +216,7 @@ class WildlifeDataset:
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
             update_wrong_labels (bool, optional): Whether `fix_labels` should be called.
             transform (str | Callable | list[str | Callable] | None, optional): Transform applied to the loaded `DatasetImage`.
-                A string selects a built-in transform from `IMG_LOAD_TRANSFORMS` or "auto".
+                A string selects a built-in transform from `_TRANSFORMS`.
                 An `ItemTransform` receives the whole item. Any other callable is applied to the image only.
                 A list applies its elements in order, e.g. `["bbox", T.Resize(224)]`.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
@@ -200,7 +272,7 @@ class WildlifeDataset:
 
     @transform.setter
     def transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
-        self.resolved_transform = self.get_transform(transform)
+        self._check_transform(transform)
         self._transform = transform
 
     @property
@@ -228,9 +300,7 @@ class WildlifeDataset:
     def __getitem__(self, idx: int) -> DatasetImage:
         """Load the item at positional index `idx` with `self.transform` applied."""
         item = self.load_item(idx)
-        if self.resolved_transform is not None:
-            item = self.resolved_transform(item)
-        return item
+        return self._apply_transform(item, self.transform)
 
     def load_item(self, idx: int) -> DatasetImage:
         """Load the item at positional index `idx` without any transform."""
@@ -253,27 +323,18 @@ class WildlifeDataset:
             return None
         return list(bbox)
 
-    def get_transform(self, transform: str | Callable | list[str | Callable] | None) -> ItemTransform | None:
-        if transform is None:
-            return None
+    def _check_transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
         if isinstance(transform, list):
-            return Compose([self.get_transform(t) for t in transform if t is not None])
-        if isinstance(transform, ItemTransform):
-            return transform
+            for t in transform:
+                self._check_transform(t)
+            return
         if not isinstance(transform, str):
-            return ImageOnly(transform)
-        if transform == "auto":
-            if self.masks:
-                transform = "bbox_mask"
-            elif "bbox" in self.df:
-                transform = "bbox"
-            else:
-                transform = "full"
-        if transform not in IMG_LOAD_TRANSFORMS:
-            raise ValueError(f"Invalid transform: {transform}")
+            return
+        if transform not in _TRANSFORMS:
+            raise ValueError(f"Invalid transform: {transform}. Allowed transforms = {list(_TRANSFORMS)}")
         if transform == "bbox" and "bbox" not in self.df:
             raise ValueError(f"{transform} selected but no bbox found.")
-        if transform in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"}:
+        if transform in _MASK_TRANSFORMS:
             if self._misses_generated_masks():
                 name = type(self).__name__
                 raise ValueError(
@@ -282,7 +343,23 @@ class WildlifeDataset:
                 )
             if not self.masks:
                 raise ValueError(f"{transform} selected but no masks found.")
-        return IMG_LOAD_TRANSFORMS[transform]
+
+    def _apply_transform(
+        self, item: DatasetImage, transform: str | Callable | list[str | Callable] | None
+    ) -> DatasetImage:
+        if transform is None:
+            return item
+        if isinstance(transform, list):
+            for t in transform:
+                item = self._apply_transform(item, t)
+            return item
+        if isinstance(transform, str):
+            function = _TRANSFORMS[transform]
+            return function(item)
+        if isinstance(transform, ItemTransform):
+            return transform(item)
+        image = transform(item.image)
+        return replace(item, image=image)
 
     def _init_masks(self) -> bool:
         """Prepare original and downloaded generated masks and report whether any are available."""
@@ -955,8 +1032,8 @@ class WildlifeDataset:
         for k in idx:
             if k is not None and k >= 0:
                 item = self.load_item(k)
-                if keep_transform and self.resolved_transform is not None:
-                    item = self.resolved_transform(item)
+                if keep_transform:
+                    item = self._apply_transform(item, self.transform)
                 im = item.image
                 ims.append(im)
                 ratios.append(im.size[0] / im.size[1])
@@ -1091,8 +1168,8 @@ class WildlifeDataset:
                         draw.text((x + radius, y - radius), str(name), fill=color, font=font)
 
         # Apply transforms
-        if keep_transform and self.resolved_transform is not None:
-            item = self.resolved_transform(item)
+        if keep_transform:
+            item = self._apply_transform(item, self.transform)
         im = item.image
 
         fig = plt.figure()

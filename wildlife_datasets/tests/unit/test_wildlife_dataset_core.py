@@ -92,15 +92,15 @@ class TestTemporaryAttrs(unittest.TestCase):
     def test_sets_and_restores(self):
         dataset = create_dataset(make_base_df())
         original = dataset.transform
-        with dataset.temporary_attrs(transform="full"):
-            self.assertEqual(dataset.transform, "full")
+        with dataset.temporary_attrs(transform="auto"):
+            self.assertEqual(dataset.transform, "auto")
         self.assertEqual(dataset.transform, original)
 
     def test_restores_on_exception(self):
         dataset = create_dataset(make_base_df())
         original = dataset.transform
         with self.assertRaises(RuntimeError):
-            with dataset.temporary_attrs(transform="full"):
+            with dataset.temporary_attrs(transform="auto"):
                 raise RuntimeError("boom")
         self.assertEqual(dataset.transform, original)
 

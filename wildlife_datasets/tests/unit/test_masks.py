@@ -146,12 +146,12 @@ class TestChoosingMasks(MasksTestCase):
 
     def test_mask_transform_without_matching_mask_raises(self):
         with self.assertRaisesRegex(ValueError, "no masks found"):
-            self.build(self.make_df(), [make_record("a", "other.png", BOX_A)], transform="bbox_mask")
+            self.build(self.make_df(), [make_record("a", "other.png", BOX_A)], transform="foreground_crop")
 
     def test_mask_transform_without_downloaded_masks_raises(self):
         df = self.make_df(segmentation=[box_polygon(BOX_B), np.nan])
         with self.assertRaisesRegex(ValueError, "not downloaded"):
-            self.build(df, None, transform="bbox_mask")
+            self.build(df, None, transform="foreground_crop")
 
     def test_rejected_mask_is_missing(self):
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", BOX_A, accepted=False)]

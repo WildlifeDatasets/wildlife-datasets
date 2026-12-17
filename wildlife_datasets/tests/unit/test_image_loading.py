@@ -9,7 +9,6 @@ import pycocotools.mask as mask_coco
 from PIL import Image
 
 from wildlife_datasets.datasets import utils as ds_utils
-from wildlife_datasets.datasets.transforms import IMG_LOAD_TRANSFORMS
 
 from .utils import create_dataset
 
@@ -21,6 +20,7 @@ BOX = (2, 2, 4, 4)  # x, y, w, h
 RED = (255, 0, 0)
 BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
+GREY = (123, 116, 103)
 
 
 def make_box_mask() -> np.ndarray:
@@ -94,8 +94,8 @@ class ImageLoadingTestCase(unittest.TestCase):
 
 
 class TestTransformModes(ImageLoadingTestCase):
-    def test_full_returns_image_unchanged(self):
-        dataset = self.build(bbox=list(BOX), segmentation=make_polygon(), transform="full")
+    def test_no_transform_returns_image_unchanged(self):
+        dataset = self.build(bbox=list(BOX), segmentation=make_polygon())
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
@@ -107,43 +107,43 @@ class TestTransformModes(ImageLoadingTestCase):
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_full_mask_zeroes_background_keeps_object(self):
-        dataset = self.build(segmentation=make_polygon(), transform="full_mask")
+    def test_foreground_fills_background_keeps_object(self):
+        dataset = self.build(segmentation=make_polygon(), transform="foreground")
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
-        self.assertEqual(img.getpixel((0, 0)), BLACK)
+        self.assertEqual(img.getpixel((0, 0)), GREY)
         self.assertEqual(img.getpixel((3, 3)), BLUE)
 
-    def test_full_hide_zeroes_object_keeps_background(self):
-        dataset = self.build(segmentation=make_polygon(), transform="full_hide")
+    def test_background_fills_object_keeps_background(self):
+        dataset = self.build(segmentation=make_polygon(), transform="background")
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
-        self.assertEqual(img.getpixel((3, 3)), BLACK)
+        self.assertEqual(img.getpixel((3, 3)), GREY)
 
-    def test_bbox_mask_crops_to_object_bbox_and_keeps_it(self):
-        dataset = self.build(segmentation=make_polygon(), transform="bbox_mask")
+    def test_foreground_crop_crops_to_object_bbox_and_keeps_it(self):
+        dataset = self.build(segmentation=make_polygon(), transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_bbox_hide_of_object_filling_its_own_bbox_is_all_black(self):
-        dataset = self.build(segmentation=make_polygon(), transform="bbox_hide")
+    def test_background_crop_of_object_filling_its_own_bbox_is_all_fill(self):
+        dataset = self.build(segmentation=make_polygon(), transform="background_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
-        self.assertTrue(np.all(np.asarray(img) == BLACK))
+        self.assertTrue(np.all(np.asarray(img) == GREY))
 
-    def test_auto_picks_bbox_mask_when_segmentation_present(self):
-        dataset = self.build(bbox=list(BOX), segmentation=make_polygon(), transform="auto")
-        self.assertIs(dataset.resolved_transform, IMG_LOAD_TRANSFORMS["bbox_mask"])
+    def test_auto_picks_foreground_crop_when_segmentation_present(self):
+        dataset = self.build(bbox=[0, 0, *IMG_SIZE], segmentation=make_polygon(), transform="auto")
+        self.assertEqual(dataset[0].image.size, (BOX[2], BOX[3]))
 
     def test_auto_picks_bbox_when_only_bbox_present(self):
         dataset = self.build(bbox=list(BOX), transform="auto")
-        self.assertIs(dataset.resolved_transform, IMG_LOAD_TRANSFORMS["bbox"])
+        self.assertEqual(dataset[0].image.size, (BOX[2], BOX[3]))
 
-    def test_auto_picks_full_when_neither_present(self):
+    def test_auto_returns_image_unchanged_when_neither_present(self):
         dataset = self.build(transform="auto")
-        self.assertIs(dataset.resolved_transform, IMG_LOAD_TRANSFORMS["full"])
+        self.assertEqual(dataset[0].image.size, IMG_SIZE)
 
     def test_invalid_transform_raises(self):
         with self.assertRaises(ValueError):
@@ -153,14 +153,14 @@ class TestTransformModes(ImageLoadingTestCase):
         with self.assertRaises(ValueError):
             self.build(transform="bbox")
 
-    def test_bbox_mask_mode_without_segmentation_column_raises(self):
+    def test_foreground_crop_mode_without_segmentation_column_raises(self):
         with self.assertRaises(ValueError):
-            self.build(bbox=list(BOX), transform="bbox_mask")
+            self.build(bbox=list(BOX), transform="foreground_crop")
 
 
 class TestSegmentationFormats(ImageLoadingTestCase):
     def test_polygon_list(self):
-        dataset = self.build(segmentation=make_polygon(), transform="bbox_mask")
+        dataset = self.build(segmentation=make_polygon(), transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
@@ -168,7 +168,7 @@ class TestSegmentationFormats(ImageLoadingTestCase):
     def test_uncompressed_rle_list_counts(self):
         mask = make_box_mask()
         rle = {"counts": mask_to_uncompressed_rle_counts(mask), "size": [IMG_SIZE[1], IMG_SIZE[0]]}
-        dataset = self.build(segmentation=rle, transform="bbox_mask")
+        dataset = self.build(segmentation=rle, transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
@@ -179,7 +179,7 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         rle = mask_coco.encode(fortran_mask)
         if isinstance(rle["counts"], bytes):
             rle["counts"] = rle["counts"].decode("ascii")
-        dataset = self.build(segmentation=rle, transform="bbox_mask")
+        dataset = self.build(segmentation=rle, transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
@@ -188,24 +188,22 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         mask = make_box_mask().astype(np.uint8)
         mask_path = "mask.png"
         Image.fromarray(mask, mode="L").save(os.path.join(self.root, mask_path))
-        dataset = self.build(segmentation=mask_path, transform="bbox_mask")
+        dataset = self.build(segmentation=mask_path, transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_null_segmentation_is_passthrough(self):
+    def test_null_segmentation_raises(self):
         df_mask = make_dataframe(self.root, segmentation=make_polygon())
         df_null = make_dataframe(self.root, segmentation=np.nan)
         df = pd.concat([df_mask, df_null], ignore_index=True)
         df["image_id"] = [0, 1]
-        dataset = create_dataset(df, root=self.root, transform="full_mask")
-        img = dataset[1].image
-        self.assertEqual(img.size, IMG_SIZE)
-        self.assertEqual(img.getpixel((0, 0)), RED)
-        self.assertEqual(img.getpixel((3, 3)), BLUE)
+        dataset = create_dataset(df, root=self.root, transform="foreground")
+        with self.assertRaisesRegex(ValueError, "has no mask"):
+            dataset[1]
 
     def test_unrecognized_segmentation_type_raises(self):
-        dataset = self.build(segmentation=12345, transform="full_mask")
+        dataset = self.build(segmentation=12345, transform="foreground")
         with self.assertRaises(ValueError):
             dataset[0]
 
