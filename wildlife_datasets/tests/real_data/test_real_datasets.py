@@ -5,6 +5,7 @@ import os
 import sys
 import unittest
 
+import numpy as np
 import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
 
@@ -15,6 +16,7 @@ DATA_FOLDER = {
     "BalearicLizardSegmented": "BalearicLizard",
 }
 
+N_LOADED_IMAGES = 5
 N_DECODED_MASKS = 5
 
 SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "real_datasets_snapshot.json")
@@ -93,6 +95,14 @@ def _generated_mask_positions(dataset) -> list[int]:
     return [i for i in range(len(dataset)) if not original[i] and dataset.has_mask(i)]
 
 
+def _check_loaded_images(cls, dataset) -> None:
+    step = max(1, len(dataset) // N_LOADED_IMAGES)
+    for i in range(0, len(dataset), step)[:N_LOADED_IMAGES]:
+        image = np.asarray(dataset[i].image)
+        assert image.size > 0, f"{cls.__name__}: image {i} is empty"
+        assert image.min() < image.max(), f"{cls.__name__}: image {i} has a single color"
+
+
 def _check_decoded_masks(cls, dataset, positions: list[int]) -> None:
     step = max(1, len(positions) // N_DECODED_MASKS)
     for i in positions[::step][:N_DECODED_MASKS]:
@@ -118,6 +128,7 @@ def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> No
     dataset = _load_dataset(cls, data_root, pytest.fail)
     assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
     _check_snapshot(cls, dataset)
+    _check_loaded_images(cls, dataset)
     _check_decoded_masks(cls, dataset, _original_mask_positions(dataset))
 
 

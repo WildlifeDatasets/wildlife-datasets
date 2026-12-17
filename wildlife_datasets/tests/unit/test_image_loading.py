@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pycocotools.mask as mask_coco
@@ -259,6 +260,18 @@ class TestCropBlackWhite(unittest.TestCase):
         img = Image.new("RGB", (8, 8), color=BLACK)
         cropped = ds_utils.crop_white(img)
         self.assertEqual(cropped.size, img.size)
+
+
+class TestPlotGrid(ImageLoadingTestCase):
+    def test_plots_transformed_images(self):
+        dataset = self.build(bbox=list(BOX), transform="bbox")
+        fig = dataset.plot_grid(n_rows=1, n_cols=2, offset=10, img_min=20, idx=[0, 0])
+        self.addCleanup(plt.close, fig)
+        grid = np.asarray(fig.axes[0].images[0].get_array())
+        self.assertEqual(grid.shape, (20, 50, 3))
+        self.assertTrue(np.all(grid[:, :20] == BLUE))
+        self.assertTrue(np.all(grid[:, 20:30] == BLACK))
+        self.assertTrue(np.all(grid[:, 30:] == BLUE))
 
 
 if __name__ == "__main__":
