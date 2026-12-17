@@ -3,24 +3,28 @@
 WildlifeDatasets provides segmentation masks that separate animals from their surroundings. 
 These masks can be used to generate foreground and background views, apply image augmentations, or evaluate whether identification models rely on the animal itself or contextual information.
 
-The library supports both original dataset annotations and collection of generated segmentation masks, developed as part of [PAPER REFERENCE — TO BE ADDED]. 
+The library supports both original dataset annotations and collection of generated segmentation masks, developed as part of [Upadhyay et al. 2026](https://arxiv.org/abs/2611.06864). 
 Both sources are accessible through the same interface, making it easy to work with masks across datasets.
 
 ## Loading Segmentation Masks
 
-Segmentation masks can be access once downloaded using the standard dataset preparation procedure and by setting `masks=True`:
+Original masks are part of the dataset and are always loaded. Generated masks are downloaded by `get_masks()` and used only when the dataset is created with `masks=True`:
 
 ```python
 from wildlife_datasets import datasets
 
 root = "data/NyalaData"
-datasets.NyalaData.get_data(root, masks=True)
+datasets.NyalaData.get_data(root)
+datasets.NyalaData.get_masks()
 
-dataset = datasets.NyalaData(root)
+dataset = datasets.NyalaData(root, masks=True)
 ```
 
-If the dataset images are already downloaded, only the missing masks will we _prepared_. 
-Once available, masks are automatically loaded with the dataset.
+If the images are already downloaded, only `get_masks()` is needed. The generated masks are stored in the Hugging Face cache and not in `root`.
+If an image has an original mask, it is always preferred to the generated one.
+The [metadata table](metadata.md) shows which datasets have original and generated masks.
+
+> **Note**: The generated masks are predictions of [SAM3](https://github.com/facebookresearch/sam3) and were not all manually verified. Some of them may be imprecise or select a wrong animal.
 
 ## Accessing Segmentation Masks
 
@@ -133,7 +137,7 @@ For applications requiring a more natural background, WildlifeDatasets provides 
 First, install the additional dependencies:
 
 ```bash
-pip install "wildlife-datasets[fast-inpainting]"
+pip install "wildlife-datasets[inpainting]"
 ```
 
 Then initialize the background filler and apply it to a dataset item:

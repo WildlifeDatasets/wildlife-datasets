@@ -1,5 +1,7 @@
 # Training machine learning models
 
+> **Note**: This page is being updated. Datasets now return an item with the image, mask and identity instead of a tuple, and the arguments `load_label` and `factorize_label` were removed. The code below does not work until WildlifeTools supports the new format.
+
 While WildlifeDatasets are not primarily intended to be used for training of deep networks, they can be easily paired with our sister project [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools). The classes created by WildlifeDatasets may be directly plugged into WildlifeTools:
 
 - Specify that we are interested in loading labels by `load_label=True` and `factorize_label=True`.

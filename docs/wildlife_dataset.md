@@ -10,7 +10,7 @@ dataset = MacaqueFaces(root0, df)
 
 # WildlifeDataset class
 
-The class `WildlifeDataset` is the core of the WildlifeDatasets package. It has implemnted the attributes `__len__` and `__getitem__`, which means that it can be directly [used with pytorch](./training.md). It also means that individual images can be accessed by indexing the class. Indexing returns an item containing the image, its identity, bounding box and segmentation mask (if available).
+The class `WildlifeDataset` is the core of the WildlifeDatasets package. It implements `__len__` and `__getitem__`, which means that individual images can be accessed by indexing the class. Indexing returns an item containing the image, its identity, bounding box and segmentation mask (if available).
 
 ```python
 from wildlife_datasets.datasets import MacaqueFaces, SeaTurtleID2022
@@ -40,7 +40,7 @@ dataset[0].label
 print(dataset[0].label)
 ```
 
-Sometimes it is necessary to have the labels converted into numerical values. These are stored in `dataset.labels`.
+The identities of all images are stored in `dataset.labels`. If numerical values are needed, use `pd.factorize(dataset.labels)`.
 
 ```python
 dataset.labels[0]

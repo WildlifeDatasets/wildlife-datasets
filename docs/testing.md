@@ -36,7 +36,10 @@ The test `real_data/test_real_datasets.py` loads every dataset from `datasets.na
 
 - the dataset loads without an error,
 - the dataset is not empty,
-- its number of rows and its first five `image_id`s match the snapshot stored in `real_data/real_datasets_snapshot.json`.
+- its number of rows, its first five `image_id`s and its number of original masks match the snapshot stored in `real_data/real_datasets_snapshot.json`,
+- several of its original masks can be loaded and fit the images.
+
+For datasets with [generated masks](masks.md), a second test checks that several of the masks can be loaded and that their number is not lower than in the snapshot. It may be higher because new masks may be published at any time. The masks must be downloaded by `get_masks()` beforehand.
 
 Datasets with the `load_keypoints` or `load_segmentation` argument are loaded with these annotations enabled. A dataset whose data are missing fails the test.
 
@@ -61,7 +64,7 @@ When a dataset is added or its catalogue intentionally changes, regenerate the s
 python wildlife_datasets/tests/real_data/test_real_datasets.py --write-snapshot --data-root PATH_TO_DATASETS
 ```
 
-Datasets not present locally are skipped and keep their previous snapshot entries. Check the changes in `real_datasets_snapshot.json` before committing them.
+This also downloads the generated masks. Datasets not present locally are skipped and keep their previous snapshot entries. Check the changes in `real_datasets_snapshot.json` before committing them.
 
 ## Download tests
 
@@ -80,7 +83,7 @@ pytest -m download
 pytest -m download --download-root PATH_TO_NEW_DOWNLOADS --data-root PATH_TO_DATASETS
 ```
 
-The file contains two tests:
+The file contains two tests for images:
 
 - `test_download` downloads each dataset to `--download-root` (default `/data/wildlife_datasets/data_test`). The dataset folder must be empty, and after the download it must contain the download marker and some data.
 - `test_compare_downloaded` loads each freshly downloaded dataset and the same dataset from `--data-root`, and checks that both have identical metadata.
@@ -94,6 +97,14 @@ pytest -m download --resume-download
 ### Hugging Face datasets
 
 Hugging Face datasets are downloaded by `load_dataset` into the Hugging Face cache (`~/.cache/huggingface` by default), not into `--download-root`. If a dataset is already cached, it is not downloaded again. Since `load_dataset` falls back to the cached copy when the repository can no longer be reached, `test_download` additionally checks that the repository still exists on the Hugging Face Hub. These datasets are not part of `test_compare_downloaded`.
+
+### Generated masks
+
+`test_download_masks` downloads the generated masks into the Hugging Face cache for all datasets, which have them according to the snapshot. For the other datasets, it checks that no masks are published. When it fails because new masks were published, update the snapshot.
+
+```bash
+pytest -m download -k test_download_masks
+```
 
 ## Continuous integration
 

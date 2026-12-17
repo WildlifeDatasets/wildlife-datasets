@@ -28,30 +28,30 @@ Conversely, **high CFR and high SSI** indicate that both the animal and shortcut
 
 ## Computing CFR and SSI
 
-To compute CFR and SSI, you only need to infer your model on each image view and collect the predicted individual identities. 
+To compute CFR and SSI, you need to infer your model on each image view and compute its Recall@k. 
 The different views are available through `dataset[i].cfr_views` (see the [mask guide](masks.md) for details).
 
-Once you have the predictions, both metrics can be computed directly using the `wildlife_datasets.metrics` module:
+Once you have the Recall@k values, both metrics can be computed using the `wildlife_datasets.metrics` module:
 
 ```python
 from wildlife_datasets import metrics
 
-predictions = {
-    "full": full_predictions,
-    "foreground": foreground_predictions,
-    "shortcut": shortcut_predictions,
-    "silhouette": silhouette_predictions,  # Optional
+recalls = {
+    "full": full_recall,
+    "foreground": foreground_recall,
+    "shortcut": shortcut_recall,
+    "silhouette": silhouette_recall,  # Optional
 }
 
-cfr_score = metrics.cfr(dataset, predictions)
-ssi_score = metrics.ssi(dataset, predictions)
+cfr_score = metrics.cfr(recalls, random_recall)
+ssi_score = metrics.ssi(recalls, random_recall)
 ```
 
-Each entry in `predictions` should contain the predicted individual IDs in dataset order, either as a single ID per image or as a ranked list of IDs for Recall@k.
+Each entry in `recalls` is the Recall@k of one view and `random_recall` is the expected Recall@k of a random ranking for the same queries, gallery and k. All values are fractions between 0 and 1. The functions do not compute them; the [example notebook](#example-notebook) shows how to do so.
 
-All views must be evaluated against the same masked gallery of known individuals, with self-matches excluded. The functions automatically retrieve the ground-truth identities and mask coverage from the dataset and compute the required Recall@k values and random baselines.
+All views must be evaluated against the same gallery of known individuals with available masks, with self-matches excluded.
 
-Both metrics range from 0 to 1 when defined.
+Both metrics range from 0 to 1. They are `NaN` when undefined, for example SSI when the recall of the full images is not better than random.
 
 **Note:** For species where shape is an important identification cue, such as whales identified by their flukes, use `silhouette_is_shortcut=False` when computing SSI.
 
