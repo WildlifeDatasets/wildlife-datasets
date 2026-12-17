@@ -72,8 +72,6 @@ def make_reader(root: str, records: list[dict]) -> MaskReader:
     with gzip.open(os.path.join(root, "masks.json.gz"), "wt", encoding="utf-8") as file:
         json.dump({"format": "cfr-mask-rle-v1", "annotations": annotations}, file)
     pd.DataFrame(records).to_parquet(os.path.join(root, "metadata.parquet"))
-    with open(os.path.join(root, "summary.json"), "w") as file:
-        json.dump({}, file)
     return MaskReader(root)
 
 

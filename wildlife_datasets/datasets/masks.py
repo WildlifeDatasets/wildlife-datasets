@@ -56,25 +56,14 @@ class MaskReader(Mapping):
         accepted = [self.is_present(key) for key in self.annotations.index]
         if not np.array_equal(self.annotations["accepted"].to_numpy(), accepted):
             raise ValueError("Mask and metadata acceptance flags differ.")
-        self.summary = json.loads((path / "summary.json").read_text())
-        self.revision = None
 
     @classmethod
-    def from_hub(
-        cls,
-        path: str,
-        *,
-        revision: str = "main",
-        cache_dir: str | Path | None = None,
-        local_files_only: bool = False,
-    ) -> MaskReader | None:
+    def from_hub(cls, path: str, local_files_only: bool = False) -> MaskReader | None:
         """Loads segmentation masks from Hugging Face.
 
         Args:
             path (str): Hugging Face dataset repository followed by the folder with the masks,
                 for example `imageomics/cfr-wildlife-masks/data/NyalaData`.
-            revision (str, optional): Repository revision or commit hash.
-            cache_dir (str or Path, optional): Directory for cached files.
             local_files_only (bool, optional): Whether to use only cached files.
 
         Returns:
@@ -86,26 +75,19 @@ class MaskReader(Mapping):
         from huggingface_hub.utils import LocalEntryNotFoundError
 
         owner, repo, folder = path.split("/", 2)
-        for name in ("masks.json.gz", "metadata.parquet", "summary.json"):
-            try:
+        try:
+            for name in ("masks.json.gz", "metadata.parquet"):
                 file_name = hf_hub_download(
                     repo_id=f"{owner}/{repo}",
                     filename=f"{folder}/{name}",
                     repo_type="dataset",
-                    revision=revision,
-                    cache_dir=cache_dir,
                     local_files_only=local_files_only,
                 )
-            except LocalEntryNotFoundError:
-                if local_files_only:
-                    return None
-                raise
-            local_folder = Path(file_name).parent
-            # Pin the remaining files to the first file's cached revision.
-            revision = local_folder.parents[len(Path(folder).parts) - 1].name
-        reader = cls(local_folder)
-        reader.revision = revision
-        return reader
+        except LocalEntryNotFoundError:
+            if local_files_only:
+                return None
+            raise
+        return cls(Path(file_name).parent)
 
     def __getitem__(self, key):
         record = self._records[str(key)]
