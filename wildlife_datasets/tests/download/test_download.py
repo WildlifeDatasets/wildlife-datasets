@@ -37,9 +37,9 @@ def test_download(cls: type[datasets.WildlifeDataset], download_root: str, resum
 def test_download_masks(cls: type[datasets.WildlifeDataset]) -> None:
     if expected_generated_masks(cls) is None:
         with pytest.raises(ValueError, match="No generated masks are available"):
-            cls.get_masks()
+            cls.download_masks()
         return
-    cls.get_masks()
+    cls.download_masks()
     reader = MaskReader.from_hub(cls.masks_url, local_files_only=True)
     assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
