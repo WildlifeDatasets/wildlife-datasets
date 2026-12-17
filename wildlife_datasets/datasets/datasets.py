@@ -101,7 +101,6 @@ class WildlifeDataset:
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
       transform (str | Callable | list[str | Callable] | None): Transform as passed by the user, see `get_transform`.
       resolved_transform (ItemTransform | None): `transform` resolved by `get_transform`, applied to the loaded `DatasetImage`.
-      labels_string (List[str]): List of labels in strings.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -161,7 +160,7 @@ class WildlifeDataset:
         removed_args = {
             "img_load": 'Use transform instead, for example transform="bbox".',
             "load_label": "The label is always available as dataset[i].label.",
-            "factorize_label": "Use pd.factorize(dataset.labels).",
+            "factorize_label": "Use pd.factorize(dataset.df[dataset.col_label]).",
         }
         for name, message in removed_args.items():
             if name in kwargs:
@@ -205,22 +204,6 @@ class WildlifeDataset:
     def transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
         self.resolved_transform = self.get_transform(transform)
         self._transform = transform
-
-    @property
-    def labels(self) -> np.ndarray:
-        return self.metadata[self.col_label].to_numpy()
-
-    @property
-    def labels_string(self):
-        return self.df[self.col_label].astype(str).to_numpy()
-
-    @property
-    def num_classes(self):
-        return self.df[self.col_label].nunique()
-
-    @property
-    def identities(self):
-        return self.df[self.col_label].unique()
 
     @property
     def metadata(self):

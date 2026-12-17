@@ -40,13 +40,13 @@ dataset[0].label
 print(dataset[0].label)
 ```
 
-The identities of all images are stored in `dataset.labels`. If numerical values are needed, use `pd.factorize(dataset.labels)`.
+The identities of all images are stored in the `identity` column of `dataset.df`. If numerical values are needed, use `pd.factorize(dataset.df["identity"])`.
 
 ```python
-dataset.labels[0]
+dataset.df["identity"][0]
 ```
 ```python exec="true" session="run" result="console" 
-print(dataset.labels[0])
+print(dataset.df["identity"][0])
 ```
 
 ## Loading bounding boxes

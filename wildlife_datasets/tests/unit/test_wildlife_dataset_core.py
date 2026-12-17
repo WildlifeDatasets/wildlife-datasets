@@ -63,7 +63,6 @@ class TestGetSubset(unittest.TestCase):
             dataset_new = dataset_old.get_subset(range(n_new))
             for dataset, n in zip([dataset_old, dataset_new], [n_old, n_new]):
                 self.assertEqual(n, len(dataset))
-                self.assertEqual(list(dataset.df["identity"]), list(dataset.labels))
 
     def test_boolean_mask(self):
         dataset = create_dataset(make_base_df())
@@ -87,11 +86,6 @@ class TestGetSubset(unittest.TestCase):
         subset = dataset.get_subset([0, 2])
         subset.df.loc[0, "identity"] = "changed"
         self.assertEqual(dataset.df.loc[0, "identity"], "a")
-
-    def test_labels_of_subset(self):
-        dataset = create_dataset(make_base_df())
-        subset = dataset.get_subset([0, 2])
-        self.assertEqual(list(subset.labels), ["a", "b"])
 
 
 class TestTemporaryAttrs(unittest.TestCase):
