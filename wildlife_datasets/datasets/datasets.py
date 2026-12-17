@@ -132,7 +132,6 @@ class WildlifeDataset:
         check_file_names: bool = True,
         col_path: str = "path",
         col_label: str = "identity",
-        masks: bool = False,
         **kwargs,
     ) -> None:
         """Initializes the class.
@@ -154,8 +153,6 @@ class WildlifeDataset:
             check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
-            masks (bool, optional): Whether to use the generated masks downloaded by `get_masks`.
-                They are used only for images without original masks in the `segmentation` column.
         """
 
         removed_args = {
@@ -194,7 +191,7 @@ class WildlifeDataset:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
         self._mask_reader = None
-        self.masks = self._init_masks(masks)
+        self.masks = self._init_masks()
         self.transform = transform
 
     @property
@@ -276,25 +273,31 @@ class WildlifeDataset:
             raise ValueError(f"Invalid transform: {transform}")
         if transform == "bbox" and "bbox" not in self.df:
             raise ValueError(f"{transform} selected but no bbox found.")
-        if transform in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"} and not self.masks:
-            raise ValueError(
-                f"{transform} selected but no masks found. Generated masks require get_masks() and masks=True."
-            )
-        return IMG_LOAD_TRANSFORMS[transform]
-
-    def _init_masks(self, masks: bool) -> bool:
-        """Prepare original and, if requested, generated masks and report whether any are available."""
-        original = self._has_original_masks()
-        has_masks = bool(original.any())
-        if masks and not original.all():
-            has_generated = self._match_generated_masks(self.df[~original])
-            has_masks = has_masks or has_generated
-            if not has_masks:
+        if transform in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"}:
+            if self._misses_generated_masks():
                 name = type(self).__name__
                 raise ValueError(
-                    f"No usable masks found for {name}. Generated masks are downloaded by {name}.get_masks()."
+                    f"{transform} selected but the generated masks are not downloaded. "
+                    f"Run {name}.get_masks() and create the dataset again."
                 )
+            if not self.masks:
+                raise ValueError(f"{transform} selected but no masks found.")
+        return IMG_LOAD_TRANSFORMS[transform]
+
+    def _init_masks(self) -> bool:
+        """Prepare original and downloaded generated masks and report whether any are available."""
+        original = self._has_original_masks()
+        has_masks = bool(original.any())
+        if not original.all():
+            has_generated = self._match_generated_masks(self.df[~original])
+            has_masks = has_masks or has_generated
         return has_masks
+
+    def _misses_generated_masks(self) -> bool:
+        """Report whether some images need generated masks which are published but not downloaded."""
+        if self.masks_url is None or self._mask_reader is not None:
+            return False
+        return not self._has_original_masks().all()
 
     def _has_original_masks(self) -> pd.Series:
         if "segmentation" not in self.df:

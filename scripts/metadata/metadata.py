@@ -61,7 +61,7 @@ def load_metadata(root_data: str, name: str) -> pd.DataFrame:
     if dataset_class.masks_url is None:
         return dataset_class(root, **kwargs).metadata
     dataset_class.get_masks()
-    dataset = dataset_class(root, masks=True, **kwargs)
+    dataset = dataset_class(root, **kwargs)
     return add_generated_masks(dataset)
 
 

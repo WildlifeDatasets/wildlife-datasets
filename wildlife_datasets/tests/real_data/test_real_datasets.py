@@ -59,12 +59,8 @@ def _optional_load_kwargs(cls, load_keypoints: bool, load_segmentation: bool) ->
     return {name: True for name, enabled in options.items() if enabled and name in parameters}
 
 
-def _load_dataset(
-    cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True, masks: bool = False
-):
+def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True):
     extra_kwargs = _optional_load_kwargs(cls, load_keypoints, load_segmentation)
-    if masks:
-        extra_kwargs["masks"] = True
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
             on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
@@ -142,7 +138,7 @@ def test_generated_masks(cls: type[datasets.WildlifeDataset], data_root: str) ->
     expected = expected_generated_masks(cls)
     if MaskReader.from_hub(cls.masks_url, local_files_only=True) is None:
         pytest.fail(f"generated masks not downloaded: run {cls.__name__}.get_masks()")
-    dataset = _load_dataset(cls, data_root, pytest.fail, masks=True)
+    dataset = _load_dataset(cls, data_root, pytest.fail)
     positions = _generated_mask_positions(dataset)
     # The published masks are not pinned, so new masks may be added.
     assert len(positions) >= expected, f"{cls.__name__}: {len(positions)} generated masks, expected {expected}"
@@ -157,7 +153,7 @@ def _count_generated_masks(cls, data_root: str) -> int | None:
     if cls.masks_url is None:
         return None
     cls.get_masks()
-    dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, masks=True)
+    dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
     return len(_generated_mask_positions(dataset))
 
 

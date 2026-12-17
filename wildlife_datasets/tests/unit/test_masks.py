@@ -110,24 +110,18 @@ class MasksTestCase(unittest.TestCase):
 
 
 class TestChoosingMasks(MasksTestCase):
-    def test_generated_masks_are_not_used_by_default(self):
-        with mock.patch.object(MaskReader, "from_hub") as from_hub:
-            dataset = Animals(self.root, df=self.make_df())
-        from_hub.assert_not_called()
-        self.assertFalse(dataset.masks)
-        self.assertIsNone(dataset[0].mask)
-
-    def test_generated_masks_are_used_when_requested(self):
+    def test_generated_masks_are_used_by_default(self):
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", None)]
-        dataset = self.build(self.make_df(), records, masks=True)
+        dataset = self.build(self.make_df(), records)
         self.assertTrue(dataset.masks)
         np.testing.assert_array_equal(dataset[0].mask, box_mask(BOX_A))
         self.assertTrue(dataset[1].mask.all())
 
     def test_constructor_does_not_download(self):
         with mock.patch.object(MaskReader, "from_hub", return_value=None) as from_hub:
-            with self.assertRaises(ValueError):
-                Animals(self.root, df=self.make_df(), masks=True)
+            dataset = Animals(self.root, df=self.make_df())
+        self.assertFalse(dataset.masks)
+        self.assertIsNone(dataset[0].mask)
         for call in from_hub.call_args_list:
             self.assertTrue(call.kwargs["local_files_only"])
 
@@ -141,32 +135,33 @@ class TestChoosingMasks(MasksTestCase):
     def test_generated_masks_only_fill_missing_original_masks(self):
         df = self.make_df(segmentation=[box_polygon(BOX_B), np.nan])
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", BOX_A)]
-        dataset = self.build(df, records, masks=True)
+        dataset = self.build(df, records)
         np.testing.assert_array_equal(dataset[0].mask, box_mask(BOX_B))
         np.testing.assert_array_equal(dataset[1].mask, box_mask(BOX_A))
 
     def test_original_masks_are_enough_without_generated_masks(self):
         df = self.make_df(segmentation=[box_polygon(BOX_B), np.nan])
-        dataset = self.build(df, None, masks=True)
+        dataset = self.build(df, None)
         self.assertEqual([dataset.has_mask(i) for i in range(2)], [True, False])
 
-    def test_no_matching_mask_raises(self):
-        with self.assertRaisesRegex(ValueError, "No usable masks"):
-            self.build(self.make_df(), [make_record("a", "other.png", BOX_A)], masks=True)
-
-    def test_mask_transform_without_masks_raises(self):
+    def test_mask_transform_without_matching_mask_raises(self):
         with self.assertRaisesRegex(ValueError, "no masks found"):
-            self.build(self.make_df(), None, transform="bbox_mask")
+            self.build(self.make_df(), [make_record("a", "other.png", BOX_A)], transform="bbox_mask")
+
+    def test_mask_transform_without_downloaded_masks_raises(self):
+        df = self.make_df(segmentation=[box_polygon(BOX_B), np.nan])
+        with self.assertRaisesRegex(ValueError, "not downloaded"):
+            self.build(df, None, transform="bbox_mask")
 
     def test_rejected_mask_is_missing(self):
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", BOX_A, accepted=False)]
-        dataset = self.build(self.make_df(), records, masks=True)
+        dataset = self.build(self.make_df(), records)
         self.assertEqual([dataset.has_mask(i) for i in range(2)], [True, False])
         self.assertIsNone(dataset[1].mask)
 
     def test_subset_keeps_and_shares_masks(self):
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", BOX_B)]
-        dataset = self.build(self.make_df(), records, masks=True)
+        dataset = self.build(self.make_df(), records)
         subset = dataset.get_subset([1])
         np.testing.assert_array_equal(subset[0].mask, box_mask(BOX_B))
         self.assertIs(subset._mask_reader, dataset._mask_reader)
@@ -179,7 +174,7 @@ class TestPlacingMasks(MasksTestCase):
             make_record("b", "img0.png", BOX_B, known_crop=known_crop),
             make_record("a", "img0.png", BOX_A, known_crop=known_crop),
         ]
-        dataset = self.build(df, records, masks=True)
+        dataset = self.build(df, records)
         np.testing.assert_array_equal(dataset[0].mask, box_mask(BOX_A))
         np.testing.assert_array_equal(dataset[1].mask, box_mask(BOX_B))
 
@@ -193,24 +188,24 @@ class TestPlacingMasks(MasksTestCase):
         df = self.make_df(path=["img0.png", "img0.png"])
         records = [make_record("c", "img0.png", BOX_A), make_record("d", "img0.png", BOX_B)]
         with self.assertRaisesRegex(ValueError, "Ambiguous"):
-            self.build(df, records, masks=True)
+            self.build(df, records)
 
     def test_resized_mask_is_placed_into_bbox(self):
         df = self.make_df(bbox=[BOX_A, BOX_B])
         records = [make_record("a", "img0.png", BOX_A, known_crop=False, input_size=(8, 8))]
-        dataset = self.build(df, records, masks=True)
+        dataset = self.build(df, records)
         np.testing.assert_array_equal(dataset[0].mask, box_mask(BOX_A))
 
     def test_bbox_with_different_shape_raises(self):
         df = self.make_df(bbox=[BOX_A, BOX_B])
         records = [make_record("a", "img0.png", BOX_A, known_crop=False, input_size=(8, 4))]
-        dataset = self.build(df, records, masks=True)
+        dataset = self.build(df, records)
         with self.assertRaisesRegex(ValueError, "shapes differ"):
             dataset[0]
 
     def test_unknown_position_raises(self):
         records = [make_record("a", "img0.png", BOX_A, known_crop=False)]
-        dataset = self.build(self.make_df(), records, masks=True)
+        dataset = self.build(self.make_df(), records)
         with self.assertRaisesRegex(ValueError, "No source crop geometry"):
             dataset[0]
 
