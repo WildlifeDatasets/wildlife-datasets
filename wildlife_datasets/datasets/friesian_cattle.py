@@ -117,6 +117,7 @@ class FriesianCattle2015v2(FriesianCattle2015):
 
 class FriesianCattle2017(DownloadURL, WildlifeDataset):
     summary = summary_2017
+    masks_url = "imageomics/cfr-wildlife-masks/data/FriesianCattle2017"
     url = "https://data.bris.ac.uk/datasets/2yizcfbkuv4352pzc32n54371r/2yizcfbkuv4352pzc32n54371r.zip"
     archive = "2yizcfbkuv4352pzc32n54371r.zip"
 

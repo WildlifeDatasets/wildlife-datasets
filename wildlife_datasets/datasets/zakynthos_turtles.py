@@ -34,6 +34,7 @@ summary = {
 
 class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/ZakynthosTurtles"
     kaggle_url = "wildlifedatasets/zakynthosturtles"
     kaggle_type = "datasets"
 

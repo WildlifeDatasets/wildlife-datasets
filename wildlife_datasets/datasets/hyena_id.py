@@ -31,6 +31,7 @@ summary = {
 
 class HyenaID2022(DownloadURL, WildlifeDatasetWildMe):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/HyenaID2022"
     url = "https://lilawildlife.blob.core.windows.net/lila-wildlife/wild-me/hyena.coco.tar.gz"
     archive = "hyena.coco.tar.gz"
 

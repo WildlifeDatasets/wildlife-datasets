@@ -34,6 +34,7 @@ summary = {
 class BelugaID(DownloadURL, WildlifeDatasetWildMe):
     outdated_dataset = True
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/BelugaID"
     downloads = [
         ("https://lilawildlife.blob.core.windows.net/lila-wildlife/wild-me/beluga.coco.tar.gz", "beluga.coco.tar.gz"),
         ("https://lilawildlife.blob.core.windows.net/lila-wildlife/wild-me/beluga-id-test.zip", "beluga-id-test.zip"),

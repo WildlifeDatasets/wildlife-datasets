@@ -34,6 +34,7 @@ summary = {
 
 class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/ZindiTurtleRecall"
     downloads = [
         ("https://storage.googleapis.com/dm-turtle-recall/train.csv", "train.csv"),
         ("https://storage.googleapis.com/dm-turtle-recall/extra_images.csv", "extra_images.csv"),

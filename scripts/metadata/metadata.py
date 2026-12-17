@@ -58,7 +58,7 @@ def load_metadata(root_data: str, name: str) -> pd.DataFrame:
     dataset_class = datasets_by_name[name]
     kwargs = dataset_kwargs.get(name, {})
     root = os.path.join(root_data, name)
-    if dataset_class._find_published_masks() is None:
+    if dataset_class.masks_url is None:
         return dataset_class(root, **kwargs).metadata
     dataset_class.get_masks()
     dataset = dataset_class(root, masks=True, **kwargs)

@@ -51,6 +51,7 @@ class ATRW(WildlifeDataset):
     outdated_dataset = True
     download_mode = "auto"
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/ATRW"
     url = "https://github.com/cvwc2019/ATRWEvalScript/archive/refs/heads/main.zip"
     archive = "main.zip"
     keypoint_names = (

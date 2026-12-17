@@ -5,6 +5,7 @@ import pytest
 from huggingface_hub import HfApi
 
 from wildlife_datasets import datasets
+from wildlife_datasets.datasets.masks import MaskReader
 from wildlife_datasets.tests.real_data.test_real_datasets import expected_generated_masks
 
 AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto"]
@@ -39,7 +40,8 @@ def test_download_masks(cls: type[datasets.WildlifeDataset]) -> None:
             cls.get_masks()
         return
     cls.get_masks()
-    assert cls._find_mask_reader() is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
+    reader = MaskReader.from_hub(cls.masks_url, local_files_only=True)
+    assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
 
 @pytest.mark.parametrize("cls", LOCAL_AUTO_DATASETS, ids=lambda cls: cls.__name__)

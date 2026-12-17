@@ -34,6 +34,7 @@ summary = {
 
 class DogFaceNet(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/DogFaceNet"
     url = "https://github.com/GuillaumeMougeot/DogFaceNet/releases/download/dataset/DogFaceNet_Dataset_224_1.zip"
     archive = "DogFaceNet_Dataset_224_1.zip"
 

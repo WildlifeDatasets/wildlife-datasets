@@ -37,6 +37,7 @@ summary = {
 
 class HumpbackWhaleID(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/HumpbackWhaleID"
     kaggle_url = "humpback-whale-identification"
     kaggle_type = "competitions"
 

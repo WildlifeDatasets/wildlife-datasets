@@ -23,12 +23,6 @@ class MaskReader(Mapping):
     from Hugging Face using `from_hub`.
     """
 
-    hf_repo = "imageomics/cfr-wildlife-masks"
-    hf_names = {"WhaleSharkID": "WhaleShark"}
-    # TODO: The Melops masks are for head crops, but the dataset contains body crops.
-    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
-    hf_unusable = {"Melops"}
-
     def __init__(self, path):
         path = Path(path)
         with gzip.open(path / "masks.json.gz", "rt", encoding="utf-8") as stream:
@@ -66,71 +60,50 @@ class MaskReader(Mapping):
         self.revision = None
 
     @classmethod
-    def exists_on_hub(cls, dataset_name: str) -> bool:
-        """Checks whether masks are published on Hugging Face, without downloading them."""
-
-        from huggingface_hub import file_exists
-
-        return file_exists(
-            repo_id=cls.hf_repo,
-            filename=f"data/{dataset_name}/masks.json.gz",
-            repo_type="dataset",
-        )
-
-    @classmethod
-    def from_hub(cls, dataset_name, *, revision="main", cache_dir=None, local_files_only=False):
+    def from_hub(
+        cls,
+        path: str,
+        *,
+        revision: str = "main",
+        cache_dir: str | Path | None = None,
+        local_files_only: bool = False,
+    ) -> MaskReader | None:
         """Loads segmentation masks from Hugging Face.
 
         Args:
-            dataset_name (str): Name of the dataset.
+            path (str): Hugging Face dataset repository followed by the folder with the masks,
+                for example `imageomics/cfr-wildlife-masks/data/NyalaData`.
             revision (str, optional): Repository revision or commit hash.
             cache_dir (str or Path, optional): Directory for cached files.
             local_files_only (bool, optional): Whether to use only cached files.
 
         Returns:
             MaskReader or None: Reader containing the available masks,
-                or None if no mask collection is available.
+                or None if `local_files_only` is set and the masks are not cached.
         """
 
         from huggingface_hub import hf_hub_download
-        from huggingface_hub.utils import EntryNotFoundError, LocalEntryNotFoundError
+        from huggingface_hub.utils import LocalEntryNotFoundError
 
-        if (
-            not isinstance(dataset_name, str)
-            or not dataset_name
-            or dataset_name in (".", "..")
-            or any(separator in dataset_name for separator in ("/", "\\", "*", "?", "[", "]"))
-        ):
-            raise ValueError("dataset_name must be a published dataset name, such as 'NyalaData'.")
-        paths, missing = [], []
+        owner, repo, folder = path.split("/", 2)
         for name in ("masks.json.gz", "metadata.parquet", "summary.json"):
             try:
-                path = Path(
-                    hf_hub_download(
-                        repo_id=cls.hf_repo,
-                        filename=f"data/{dataset_name}/{name}",
-                        repo_type="dataset",
-                        revision=revision,
-                        cache_dir=cache_dir,
-                        local_files_only=local_files_only,
-                    )
+                file_name = hf_hub_download(
+                    repo_id=f"{owner}/{repo}",
+                    filename=f"{folder}/{name}",
+                    repo_type="dataset",
+                    revision=revision,
+                    cache_dir=cache_dir,
+                    local_files_only=local_files_only,
                 )
             except LocalEntryNotFoundError:
                 if local_files_only:
                     return None
-                # Offline download failures still surface during preparation.
                 raise
-            except EntryNotFoundError:
-                missing.append(name)
-                continue
+            local_folder = Path(file_name).parent
             # Pin the remaining files to the first file's cached revision.
-            revision = path.parents[2].name
-            paths.append(path)
-        if not paths:
-            return None
-        if missing:
-            raise FileNotFoundError(f"Incomplete published mask release for {dataset_name}: {missing}")
-        reader = cls(paths[0].parent)
+            revision = local_folder.parents[len(Path(folder).parts) - 1].name
+        reader = cls(local_folder)
         reader.revision = revision
         return reader
 

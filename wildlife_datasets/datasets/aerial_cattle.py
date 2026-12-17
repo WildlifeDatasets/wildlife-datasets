@@ -34,6 +34,7 @@ summary = {
 
 class AerialCattle2017(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/AerialCattle2017"
     url = "https://data.bris.ac.uk/datasets/tar/3owflku95bxsx24643cybxu3qh.zip"
     archive = "3owflku95bxsx24643cybxu3qh.zip"
 

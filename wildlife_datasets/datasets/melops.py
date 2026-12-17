@@ -81,6 +81,9 @@ class Melops(DownloadURL, WildlifeDataset):
     """
 
     summary = summary
+    # TODO: The published masks are for head crops, but the dataset contains body crops.
+    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
+    masks_url = None
     bbox_parts = ("body", "head", "headless")
     head_keypoint_names = (
         "snout",

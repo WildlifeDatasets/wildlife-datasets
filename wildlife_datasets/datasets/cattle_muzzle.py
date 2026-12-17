@@ -34,6 +34,7 @@ summary = {
 
 class CattleMuzzle(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/CattleMuzzle"
     url = "https://cloud.une.edu.au/index.php/s/eMwaHAPK08dCDru/download"
     archive = "Cattle Identification (supplementary material).zip"
 

@@ -37,6 +37,7 @@ summary = {
 class Cows2021(DownloadURL, WildlifeDataset):
     outdated_dataset = True
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/Cows2021"
     url = "https://data.bris.ac.uk/datasets/tar/4vnrca7qw1642qlwxjadp87h7.zip"
     archive = "4vnrca7qw1642qlwxjadp87h7.zip"
 

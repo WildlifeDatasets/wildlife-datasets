@@ -34,6 +34,7 @@ summary = {
 
 class LionData(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/LionData"
     url = "https://github.com/tvanzyl/wildlife_reidentification/archive/refs/heads/main.zip"
     archive = "main.zip"
     rmtree = "wildlife_reidentification-main/Nyala_Data_Zero"

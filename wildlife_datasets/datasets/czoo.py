@@ -35,6 +35,7 @@ summary = {
 
 class CZoo(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/CZoo"
     url = "https://github.com/cvjena/chimpanzee_faces/archive/refs/heads/master.zip"
     archive = "master.zip"
     rmtree = "chimpanzee_faces-master/datasets_cropped_chimpanzee_faces/data_CTai"

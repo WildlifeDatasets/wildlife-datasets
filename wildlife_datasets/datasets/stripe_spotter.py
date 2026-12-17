@@ -36,6 +36,7 @@ summary = {
 class StripeSpotter(WildlifeDataset):
     download_mode = "auto"
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/StripeSpotter"
 
     @classmethod
     def _download(cls):

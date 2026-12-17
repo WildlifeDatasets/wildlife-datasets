@@ -10,7 +10,7 @@ import pandas as pd
 import pycocotools.mask as mask_coco
 from PIL import Image
 
-from wildlife_datasets.datasets import Melops, WhaleSharkID, WildlifeDataset
+from wildlife_datasets.datasets import WildlifeDataset
 from wildlife_datasets.datasets.masks import MaskReader
 
 IMG_SIZE = (12, 8)  # (width, height)
@@ -19,7 +19,7 @@ BOX_B = [6, 2, 5, 5]
 
 
 class Animals(WildlifeDataset):
-    pass
+    masks_url = "user/masks/data/Animals"
 
 
 class AnimalsV2(Animals):
@@ -218,30 +218,17 @@ class TestPlacingMasks(MasksTestCase):
 
 
 class TestGetMasks(unittest.TestCase):
-    def test_names_include_parents(self):
-        self.assertEqual(AnimalsV2._get_mask_names(), ["AnimalsV2", "Animals"])
-
-    def test_names_are_translated(self):
-        self.assertEqual(WhaleSharkID._get_mask_names()[0], "WhaleShark")
-
-    def test_unusable_masks_are_ignored(self):
-        self.assertEqual(Melops._get_mask_names(), [])
-
     def test_parent_masks_are_downloaded(self):
-        with (
-            mock.patch.object(MaskReader, "exists_on_hub", side_effect=lambda name: name == "Animals"),
-            mock.patch.object(MaskReader, "from_hub") as from_hub,
-        ):
+        with mock.patch.object(MaskReader, "from_hub") as from_hub:
             AnimalsV2.get_masks()
-        from_hub.assert_called_once_with("Animals")
+        from_hub.assert_called_once_with("user/masks/data/Animals")
 
     def test_unpublished_masks_raise(self):
         with (
-            mock.patch.object(MaskReader, "exists_on_hub", return_value=False),
             mock.patch.object(MaskReader, "from_hub") as from_hub,
-            self.assertRaisesRegex(ValueError, "No generated masks are available for Animals"),
+            self.assertRaisesRegex(ValueError, "No generated masks are available for WildlifeDataset"),
         ):
-            Animals.get_masks()
+            WildlifeDataset.get_masks()
         from_hub.assert_not_called()
 
 

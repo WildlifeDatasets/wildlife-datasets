@@ -31,6 +31,7 @@ summary = {
 
 class WhaleSharkID(DownloadURL, WildlifeDatasetWildMe):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/WhaleShark"
     url = "https://lilawildlife.blob.core.windows.net/lila-wildlife/wild-me/whaleshark.coco.tar.gz"
     archive = "whaleshark.coco.tar.gz"
 

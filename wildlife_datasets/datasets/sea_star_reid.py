@@ -34,6 +34,7 @@ summary = {
 
 class SeaStarReID2023(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/SeaStarReID2023"
     url = "https://storage.googleapis.com/public-datasets-lila/sea-star-re-id/sea-star-re-id.zip"
     archive = "sea-star-re-id.zip"
 

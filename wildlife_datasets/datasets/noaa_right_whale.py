@@ -36,6 +36,7 @@ summary = {
 
 class NOAARightWhale(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/NOAARightWhale"
     kaggle_url = "noaa-right-whale-recognition"
     kaggle_type = "competitions"
 

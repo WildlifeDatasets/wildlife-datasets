@@ -31,6 +31,7 @@ summary = {
 
 class GiraffeZebraID(DownloadURL, WildlifeDatasetWildMe):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/GiraffeZebraID"
     url = "https://lilawildlife.blob.core.windows.net/lila-wildlife/wild-me/gzgc.coco.tar.gz"
     archive = "gzgc.coco.tar.gz"
 

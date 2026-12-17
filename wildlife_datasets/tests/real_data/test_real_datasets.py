@@ -10,6 +10,7 @@ import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
 
 from wildlife_datasets import datasets
+from wildlife_datasets.datasets.masks import MaskReader
 from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
 
 DATA_FOLDER = {
@@ -139,7 +140,7 @@ def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> No
 )
 def test_generated_masks(cls: type[datasets.WildlifeDataset], data_root: str) -> None:
     expected = expected_generated_masks(cls)
-    if cls._find_mask_reader() is None:
+    if MaskReader.from_hub(cls.masks_url, local_files_only=True) is None:
         pytest.fail(f"generated masks not downloaded: run {cls.__name__}.get_masks()")
     dataset = _load_dataset(cls, data_root, pytest.fail, masks=True)
     positions = _generated_mask_positions(dataset)
@@ -153,7 +154,7 @@ def _raise_skip(msg: str) -> None:
 
 
 def _count_generated_masks(cls, data_root: str) -> int | None:
-    if cls._find_published_masks() is None:
+    if cls.masks_url is None:
         return None
     cls.get_masks()
     dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False, masks=True)

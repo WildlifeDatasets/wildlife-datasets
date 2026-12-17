@@ -34,6 +34,7 @@ summary = {
 
 class MacaqueFaces(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/MacaqueFaces"
     downloads = [
         ("https://github.com/clwitham/MacaqueFaces/raw/master/ModelSet/MacaqueFaces.zip", "MacaqueFaces.zip"),
         (
