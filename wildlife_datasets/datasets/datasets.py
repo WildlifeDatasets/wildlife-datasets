@@ -192,6 +192,10 @@ class WildlifeDataset:
 
     def _check_view(self, view: str | Callable | list[str | Callable] | None) -> None:
         if isinstance(view, list):
+            views = [v for v in view if v is not None]
+            for v in views[:-1]:
+                if v in ("crop_black", "crop_white"):
+                    raise ValueError(f"{v} must be the last view, because it removes the mask and bounding box.")
             for v in view:
                 self._check_view(v)
             return
