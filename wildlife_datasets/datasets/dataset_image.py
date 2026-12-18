@@ -65,13 +65,18 @@ class DatasetImage:
         return [left, top, right - left, bottom - top]
 
     def _crop_to_content(self, content: np.ndarray) -> DatasetImage:
-        ys, xs = np.nonzero(content)[:2]
+        rows = content.any(axis=tuple(range(1, content.ndim)))
+        cols = content.any(axis=0)
+        if cols.ndim == 2:
+            cols = cols.any(axis=1)
+        ys = np.flatnonzero(rows)
+        xs = np.flatnonzero(cols)
         if xs.size == 0:
             return self
-        x = int(xs.min())
-        y = int(ys.min())
-        w = int(xs.max()) - x + 1
-        h = int(ys.max()) - y + 1
+        x = int(xs[0])
+        y = int(ys[0])
+        w = int(xs[-1]) - x + 1
+        h = int(ys[-1]) - y + 1
         return self._crop([x, y, w, h])
 
     def _has_animal(self) -> bool:
