@@ -145,6 +145,34 @@ class TestViews(ImageLoadingTestCase):
         dataset = self.build(view="auto")
         self.assertEqual(dataset[0].image.size, IMG_SIZE)
 
+    def test_crop_black_keeps_mask_and_bbox_aligned(self) -> None:
+        # Black border around a red area (x 2-7, y 1-6) with a blue animal (x 4-5, y 3-4).
+        array = np.zeros((8, 10, 3), dtype=np.uint8)
+        array[1:7, 2:8] = RED
+        array[3:5, 4:6] = BLUE
+        Image.fromarray(array).save(os.path.join(self.root, "img.png"))
+        df = pd.DataFrame(
+            [
+                {
+                    "image_id": 0,
+                    "identity": "id0",
+                    "path": "img.png",
+                    "bbox": [4, 3, 2, 2],
+                    "segmentation": [4, 3, 6, 3, 6, 5, 4, 5],
+                }
+            ]
+        )
+        dataset = create_dataset(df, root=self.root, view=["crop_black", "foreground"])
+        item = dataset[0]
+        expected_mask = np.zeros((6, 6), dtype=bool)
+        expected_mask[2:4, 2:4] = True
+        self.assertEqual(item.image.size, (6, 6))
+        np.testing.assert_array_equal(item.mask, expected_mask)
+        self.assertEqual(item.bbox, [2, 2, 2, 2])
+        pixels = np.asarray(item.image)
+        self.assertTrue(np.all(pixels[expected_mask] == BLUE))
+        self.assertTrue(np.all(pixels[~expected_mask] == GREY))
+
     def test_invalid_view_raises(self) -> None:
         with self.assertRaises(ValueError):
             self.build(view="not_a_real_mode")
