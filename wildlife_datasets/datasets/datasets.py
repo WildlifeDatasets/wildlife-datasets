@@ -4,7 +4,7 @@ import json
 import logging
 import os
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from contextlib import contextmanager
 from copy import deepcopy
 
@@ -38,7 +38,7 @@ class WildlifeDataset:
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
-      view (str | Callable | list[str | Callable] | None): View applied to the loaded `DatasetImage`.
+      view (str | list[str] | None): View applied to the loaded `DatasetImage`.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -63,7 +63,7 @@ class WildlifeDataset:
         root: str | None = None,
         df: pd.DataFrame | None = None,
         update_wrong_labels: bool = True,
-        view: str | Callable | list[str | Callable] | None = None,
+        view: str | list[str] | None = None,
         remove_unknown: bool = False,
         remove_columns: bool = False,
         check_files: bool = True,
@@ -81,10 +81,9 @@ class WildlifeDataset:
             root (Optional[str], optional): Root directory for the data.
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
             update_wrong_labels (bool, optional): Whether `fix_labels` should be called.
-            view (str | Callable | list[str | Callable] | None, optional): View applied to the loaded `DatasetImage`.
-                A string selects a built-in view from `VIEWS`.
-                An `ItemView` receives the whole item. Any other callable receives the image and must return a PIL image.
-                A list applies its elements in order, e.g. `["bbox", lambda img: img.rotate(90)]`.
+            view (str | list[str] | None, optional): View applied to the loaded `DatasetImage`.
+                A string selects a built-in view from `VIEWS`. A list applies its elements in order.
+                Custom functions are not supported, they belong to WildlifeTools.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
@@ -134,11 +133,11 @@ class WildlifeDataset:
         self.view = view
 
     @property
-    def view(self) -> str | Callable | list[str | Callable] | None:
+    def view(self) -> str | list[str] | None:
         return self._view
 
     @view.setter
-    def view(self, view: str | Callable | list[str | Callable] | None) -> None:
+    def view(self, view: str | list[str] | None) -> None:
         self._check_view(view)
         self._view = view
 
@@ -190,17 +189,18 @@ class WildlifeDataset:
             return None
         return list(bbox)
 
-    def _check_view(self, view: str | Callable | list[str | Callable] | None) -> None:
+    def _check_view(self, view: str | list[str] | None) -> None:
+        if view is None:
+            return
         if isinstance(view, list):
-            views = [v for v in view if v is not None]
-            for v in views[:-1]:
-                if v in ("crop_black", "crop_white"):
-                    raise ValueError(f"{v} must be the last view, because it removes the mask and bounding box.")
             for v in view:
                 self._check_view(v)
             return
         if not isinstance(view, str):
-            return
+            raise TypeError(
+                f"Views must be strings, got {type(view).__name__}. "
+                "Custom functions are not supported, apply them in WildlifeTools."
+            )
         if view not in VIEWS:
             raise ValueError(f"Invalid view: {view}. Allowed views = {list(VIEWS)}")
         if view == "bbox" and "bbox" not in self.df:
@@ -447,7 +447,7 @@ class WildlifeDataset:
 
         raise NotImplementedError("Needs to be implemented by subclasses.")
 
-    def set_view(self, view: str | Callable | list[str | Callable] | None) -> None:
+    def set_view(self, view: str | list[str] | None) -> None:
         self.view = view
 
     def create_catalogue(self):

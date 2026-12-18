@@ -121,18 +121,7 @@ flipped_image = ImageOps.mirror(image)
 flipped_mask = np.fliplr(mask).copy()
 ```
 
-To apply such a transformation automatically when loading items, wrap a function in `ItemView` and pass it to the dataset. Unlike plain functions, which receive only the image, it receives the whole item:
-
-```python
-from dataclasses import replace
-from wildlife_datasets.datasets import ItemView
-
-def flip(item):
-    mask = None if item.mask is None else np.fliplr(item.mask).copy()
-    return replace(item, image=ImageOps.mirror(item.image), mask=mask, bbox=None)
-
-dataset = datasets.NyalaData(root, view=[ItemView(flip), "foreground_crop"])
-```
+Views passed to the dataset are limited to the built-in names. Custom transformations are applied to the loaded item, or in [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) when training.
 
 When resizing masks, use nearest-neighbor interpolation to preserve their binary values.
 

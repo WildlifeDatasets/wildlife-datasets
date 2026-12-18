@@ -65,33 +65,16 @@ The following grid figure shows the possible outcomes of the keyword.
 
 ## Applying views
 
-The first image has 100x100 pixels.
+Multiple views can be combined in a list, which applies them in order. The bounding box and the mask stay aligned with the image after each view. This example first crops the image to its bounding box and then removes its background.
+
+```python
+dataset = SeaTurtleID2022('data/SeaTurtleID2022', view=['bbox', 'foreground'])
+dataset[0].image
+```
+
+Only the built-in views are supported. Other changes of the image, such as resizing or augmentations, should be applied afterwards, for example by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools). For a single image, it is possible to apply them directly:
 
 ```python
 dataset = MacaqueFaces(root)
-dataset[0].image.size
-```
-```python exec="true" session="run" result="console" 
-dataset = MacaqueFaces(root0, df)
-print(dataset[0].image.size)
-```
-
-When a change of the image, such as resizing or rotating, is needed, pass a function to the `view` keyword. The function receives a PIL image and must return a PIL image. This example resizes the original image from 100x100 to 200x200 pixels.
-
-```python
-resize = lambda x: x.resize((200, 200))
-dataset = MacaqueFaces(root, view=resize)
-dataset[0].image.size
-```
-```python exec="true" session="run" result="console" 
-resize = lambda x: x.resize((200, 200))
-dataset = MacaqueFaces(root0, df, view=resize)
-print(dataset[0].image.size)
-```
-
-Multiple views can be combined in a list, which applies them in order. This example first crops the image to its bounding box and then resizes it.
-
-```python
-dataset = SeaTurtleID2022('data/SeaTurtleID2022', view=['bbox', resize])
-dataset[0].image.size
+dataset[0].image.resize((200, 200))
 ```

@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
-from . import utils
-
-_CFR_FILL = (123, 116, 103)
+DEFAULT_FILL = (123, 116, 103)
 
 
 @dataclass
@@ -51,44 +49,62 @@ class DatasetImage:
         mask = None
         if self.mask is not None:
             mask = self.mask[y0:y1, x0:x1]
-        return replace(self, image=image, mask=mask, bbox=[0, 0, x1 - x0, y1 - y0])
+        bbox = self._shifted_bbox(x0, y0, x1 - x0, y1 - y0)
+        return replace(self, image=image, mask=mask, bbox=bbox)
 
-    def _has_animal(self) -> bool:
-        return self.mask is not None and bool(self.mask.any())
+    def _shifted_bbox(self, x0: int, y0: int, width: int, height: int) -> list[float] | None:
+        if self.bbox is None:
+            return None
+        x, y, w, h = self.bbox
+        left = max(x - x0, 0)
+        top = max(y - y0, 0)
+        right = min(x + w - x0, width)
+        bottom = min(y + h - y0, height)
+        if right <= left or bottom <= top:
+            return None
+        return [left, top, right - left, bottom - top]
 
-    def _crop_to_mask(self) -> DatasetImage:
-        ys, xs = np.nonzero(self.mask)
+    def _crop_to_content(self, content: np.ndarray) -> DatasetImage:
+        ys, xs = np.nonzero(content)[:2]
+        if xs.size == 0:
+            return self
         x = int(xs.min())
         y = int(ys.min())
         w = int(xs.max()) - x + 1
         h = int(ys.max()) - y + 1
         return self._crop([x, y, w, h])
 
-    def auto(self) -> DatasetImage:
+    def _has_animal(self) -> bool:
+        return self.mask is not None and bool(self.mask.any())
+
+    def _crop_to_mask(self) -> DatasetImage:
+        return self._crop_to_content(self.mask)
+
+    def auto(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Same as `foreground_crop` if the image has a mask and as `crop_bbox` otherwise."""
         if self._has_animal():
-            return self.foreground_crop()
+            return self.foreground_crop(fill)
         return self.crop_bbox()
 
-    def foreground(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+    def foreground(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Animal with the background filled."""
         return self._view(np.asarray(self.image.convert("RGB")), fill)
 
-    def background(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+    def background(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Background with the animal filled."""
         return self._view(fill, np.asarray(self.image.convert("RGB")))
 
-    def silhouette(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+    def silhouette(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Black animal silhouette with the background filled."""
         return self._view((0, 0, 0), fill)
 
-    def foreground_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+    def foreground_crop(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Same as `foreground` but cropped to the mask."""
         if not self._has_animal():
             return self
         return self.foreground(fill)._crop_to_mask()
 
-    def background_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
+    def background_crop(self, fill: Sequence[int] = DEFAULT_FILL) -> DatasetImage:
         """Same as `background` but cropped to the mask."""
         if not self._has_animal():
             return self
@@ -102,11 +118,13 @@ class DatasetImage:
 
     def crop_black(self) -> DatasetImage:
         """Image without its black border."""
-        return replace(self, image=utils.crop_black(self.image), mask=None, bbox=None)
+        content = np.asarray(self.image.convert("RGB"))
+        return self._crop_to_content(content)
 
     def crop_white(self) -> DatasetImage:
         """Image without its white border."""
-        return replace(self, image=utils.crop_white(self.image), mask=None, bbox=None)
+        content = np.asarray(ImageOps.invert(self.image.convert("RGB")))
+        return self._crop_to_content(content)
 
     @property
     def cfr_views(self) -> dict[str, Image.Image]:
@@ -140,30 +158,21 @@ VIEWS = {
 
 MASK_VIEWS = ["foreground", "background", "silhouette", "foreground_crop", "background_crop"]
 
-
-class ItemView:
-    """Marks a function which changes the whole `DatasetImage` and not only its image."""
-
-    def __init__(self, function: Callable[[DatasetImage], DatasetImage]) -> None:
-        self.function = function
-
-    def __call__(self, item: DatasetImage) -> DatasetImage:
-        return self.function(item)
+FILL_VIEWS = ["auto", *MASK_VIEWS]
 
 
-def apply_view(item: DatasetImage, view: str | Callable | list[str | Callable] | None) -> DatasetImage:
+def apply_view(
+    item: DatasetImage,
+    view: str | list[str] | None,
+    fill: Sequence[int] = DEFAULT_FILL,
+) -> DatasetImage:
     if view is None:
         return item
     if isinstance(view, list):
         for v in view:
-            item = apply_view(item, v)
+            item = apply_view(item, v, fill)
         return item
-    if isinstance(view, str):
-        function = VIEWS[view]
-        return function(item)
-    if isinstance(view, ItemView):
-        return view(item)
-    image = view(item.image)
-    if not isinstance(image, Image.Image):
-        raise TypeError(f"A view must return a PIL image, got {type(image).__name__}.")
-    return replace(item, image=image)
+    function = VIEWS[view]
+    if view in FILL_VIEWS:
+        return function(item, fill)
+    return function(item)
