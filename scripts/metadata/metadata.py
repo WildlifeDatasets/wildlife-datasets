@@ -5,9 +5,8 @@ Without arguments, all datasets are loaded and the file is created from scratch.
 filled in at least two datasets are kept. With `--dataset`, only the row of the given dataset is
 added or replaced in the existing file and no new columns are added.
 
-The column `segmentation` contains original masks. The column `segmentation_generated` contains images
-without an original mask, for which a generated mask is available. Generated masks are downloaded into
-the Hugging Face cache.
+The column `segmentation` contains images with a mask, either original or generated. Generated masks
+are downloaded into the Hugging Face cache.
 """
 
 import argparse
@@ -36,7 +35,6 @@ coordinate_columns = ("latitude", "longitude")
 columns_order = [
     "bbox",
     "segmentation",
-    "segmentation_generated",
     "split",
     "date",
     "encounter_id",
@@ -58,19 +56,16 @@ def load_metadata(root_data: str, name: str) -> pd.DataFrame:
     dataset_class = datasets_by_name[name]
     kwargs = dataset_kwargs.get(name, {})
     root = os.path.join(root_data, name)
-    if dataset_class.masks_url is None:
-        return dataset_class(root, **kwargs).metadata
-    dataset_class.download_masks()
+    if dataset_class.masks_url is not None:
+        dataset_class.download_masks()
     dataset = dataset_class(root, **kwargs)
-    return add_generated_masks(dataset)
+    return add_masks(dataset)
 
 
-def add_generated_masks(dataset: WildlifeDataset) -> pd.DataFrame:
+def add_masks(dataset: WildlifeDataset) -> pd.DataFrame:
     metadata = dataset.metadata.copy()
     has_mask = pd.Series([dataset.has_mask(i) for i in range(len(dataset))], index=metadata.index)
-    if "segmentation" in metadata:
-        has_mask = has_mask & metadata["segmentation"].isna()
-    metadata["segmentation_generated"] = has_mask.where(has_mask)
+    metadata["segmentation"] = has_mask.where(has_mask)
     return metadata
 
 
