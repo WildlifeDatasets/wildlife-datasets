@@ -14,7 +14,7 @@ from huggingface_hub.utils import LocalEntryNotFoundError
 from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
 
-from .utils import parse_bbox_mask
+from .utils import parse_bbox_mask, xywh_to_xyxy
 
 Segmentation = list | tuple | dict | str | Path | np.ndarray | float | None
 
@@ -227,8 +227,7 @@ def _bbox_to_xyxy(bbox: Sequence[float] | np.ndarray | str | None) -> np.ndarray
     bbox = _vector(bbox, 4)
     if bbox is None:
         return None
-    x, y, width, height = bbox
-    return np.array([x, y, x + width, y + height])
+    return np.array(xywh_to_xyxy(bbox))
 
 
 def _same_shape(box: np.ndarray, size: np.ndarray, tolerance: float = 0.01) -> bool:
