@@ -6,6 +6,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 from PIL import Image, ImageOps
 
+from .utils import xywh_to_xyxy, xyxy_to_xywh
+
 DEFAULT_FILL = (123, 116, 103)
 
 
@@ -43,11 +45,11 @@ class DatasetImage:
 
     def _crop(self, bbox: Sequence[float]) -> DatasetImage:
         width, height = self.image.size
-        x, y, w, h = bbox
-        x0 = max(int(round(x)), 0)
-        y0 = max(int(round(y)), 0)
-        x1 = min(int(round(x + w)), width)
-        y1 = min(int(round(y + h)), height)
+        x_start, y_start, x_end, y_end = xywh_to_xyxy(bbox)
+        x0 = max(int(round(x_start)), 0)
+        y0 = max(int(round(y_start)), 0)
+        x1 = min(int(round(x_end)), width)
+        y1 = min(int(round(y_end)), height)
         image = self.image.crop((x0, y0, x1, y1))
         mask = None
         if self.mask is not None:
@@ -58,14 +60,14 @@ class DatasetImage:
     def _shifted_bbox(self, x0: int, y0: int, width: int, height: int) -> list[float] | None:
         if self.bbox is None:
             return None
-        x, y, w, h = self.bbox
-        left = max(x - x0, 0)
-        top = max(y - y0, 0)
-        right = min(x + w - x0, width)
-        bottom = min(y + h - y0, height)
+        x_start, y_start, x_end, y_end = xywh_to_xyxy(self.bbox)
+        left = max(x_start - x0, 0)
+        top = max(y_start - y0, 0)
+        right = min(x_end - x0, width)
+        bottom = min(y_end - y0, height)
         if right <= left or bottom <= top:
             return None
-        return [left, top, right - left, bottom - top]
+        return xyxy_to_xywh([left, top, right, bottom])
 
     def _crop_to_content(self, content: np.ndarray) -> DatasetImage:
         rows = content.any(axis=tuple(range(1, content.ndim)))

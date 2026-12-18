@@ -207,12 +207,7 @@ class ATRW(WildlifeDataset):
         entries = []
         for key in identity.keys():
             for entry in identity[key]:
-                bbox = [
-                    entry["bbox"][0],
-                    entry["bbox"][1],
-                    entry["bbox"][2] - entry["bbox"][0],
-                    entry["bbox"][3] - entry["bbox"][1],
-                ]
+                bbox = utils.xyxy_to_xywh(entry["bbox"])
                 entries.append(
                     {"imgid": int(key), "bbox": bbox, "identity": entry["eid"], "frame": tuple(entry["fid"])}
                 )

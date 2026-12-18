@@ -174,18 +174,36 @@ def bbox_segmentation(bbox: list[float]) -> list[float]:
         Segmentation mask in the form [x1, y1, x2, y2, ...].
     """
 
-    return [
-        bbox[0],
-        bbox[1],
-        bbox[0] + bbox[2],
-        bbox[1],
-        bbox[0] + bbox[2],
-        bbox[1] + bbox[3],
-        bbox[0],
-        bbox[1] + bbox[3],
-        bbox[0],
-        bbox[1],
-    ]
+    x1, y1, x2, y2 = xywh_to_xyxy(bbox)
+    return [x1, y1, x2, y1, x2, y2, x1, y2, x1, y1]
+
+
+def xyxy_to_xywh(bbox: Sequence[float]) -> list[float]:
+    """Convert bounding box from [x1, y1, x2, y2] to [x, y, w, h].
+
+    Args:
+        bbox (Sequence[float]): Bounding box in the form [x1, y1, x2, y2].
+
+    Returns:
+        Bounding box in the form [x, y, w, h].
+    """
+
+    x1, y1, x2, y2 = bbox
+    return [x1, y1, x2 - x1, y2 - y1]
+
+
+def xywh_to_xyxy(bbox: Sequence[float]) -> list[float]:
+    """Convert bounding box from [x, y, w, h] to [x1, y1, x2, y2].
+
+    Args:
+        bbox (Sequence[float]): Bounding box in the form [x, y, w, h].
+
+    Returns:
+        Bounding box in the form [x1, y1, x2, y2].
+    """
+
+    x, y, w, h = bbox
+    return [x, y, x + w, y + h]
 
 
 def segmentation_bbox(segmentation: list[float]) -> list[float]:

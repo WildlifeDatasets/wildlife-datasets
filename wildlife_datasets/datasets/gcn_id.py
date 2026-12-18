@@ -4,7 +4,7 @@ import pandas as pd
 
 from .datasets import WildlifeDataset
 from .downloads import DownloadURL
-from .utils import find_images, parse_bbox_mask
+from .utils import find_images, parse_bbox_mask, xyxy_to_xywh
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
@@ -35,8 +35,8 @@ summary = {
 def convert_bbox(s: str | float) -> list[float] | None:
     if pd.isnull(s):
         return None
-    x1, y1, x2, y2 = parse_bbox_mask(s)
-    return [x1, y1, x2 - x1, y2 - y1]
+    bbox = parse_bbox_mask(s)
+    return xyxy_to_xywh(bbox)
 
 
 def convert_rle(s: str | float) -> dict | None:

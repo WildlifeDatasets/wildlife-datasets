@@ -107,7 +107,7 @@ class BristolGorillas2020(DownloadURL, WildlifeDataset):
                     if len(bbox) != 4:
                         raise ValueError(f"Expected 4 bbox values, got {len(bbox)} in {path_bbox}.")
                     bbox = utils.yolo_to_pascalvoc(*bbox, w, h)
-                    bbox = [bbox[0], bbox[1], bbox[2] - bbox[0], bbox[3] - bbox[1]]
+                    bbox = utils.xyxy_to_xywh(bbox)
                     identity_all.append(identity)
                     bbox_all.append(bbox)
                     path_all.append(df1["path"].iloc[i])
