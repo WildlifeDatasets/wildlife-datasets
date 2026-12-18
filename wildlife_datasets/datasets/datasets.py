@@ -173,13 +173,13 @@ class WildlifeDataset:
         img = self.get_image(idx)
         mask = None
         if self.masks:
-            mask = _load_mask(self, idx, image=img)
+            mask = _load_mask(self, idx, img.size)
         img = img.convert("RGB")
         label = self.df[self.col_label].iloc[idx]
-        bbox = self.get_bbox(idx)
+        bbox = self._get_bbox(idx)
         return DatasetImage(img, mask, label, bbox, idx)
 
-    def get_bbox(self, idx: int) -> list[float] | None:
+    def _get_bbox(self, idx: int) -> list[float] | None:
         if "bbox" not in self.df.columns:
             return None
         bbox = self.df["bbox"].iloc[idx]
@@ -268,9 +268,7 @@ class WildlifeDataset:
             The subset class.
         """
 
-        # The generated masks are read-only, so the subset shares them instead of copying them.
-        memo = {id(self._mask_reader): self._mask_reader}
-        dataset = deepcopy(self, memo)
+        dataset = deepcopy(self)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
         return dataset
 

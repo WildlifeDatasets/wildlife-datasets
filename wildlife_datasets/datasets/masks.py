@@ -308,7 +308,7 @@ def _decode_segmentation(segmentation, image_size, *, root=None):
     return mask.astype(bool)
 
 
-def _load_mask(dataset, idx, *, image=None):
+def _load_mask(dataset, idx, image_size):
     """Loads a segmentation mask for a given image.
 
     Native annotations are preferred over generated masks.
@@ -316,7 +316,7 @@ def _load_mask(dataset, idx, *, image=None):
     Args:
         dataset (WildlifeDataset): Dataset containing the image.
         idx (int): Position of the image in the dataset.
-        image (PIL.Image.Image, optional): Previously loaded image.
+        image_size (tuple): Image dimensions (width, height).
 
     Returns:
         np.ndarray or None: Boolean mask aligned with the image,
@@ -331,8 +331,6 @@ def _load_mask(dataset, idx, *, image=None):
         key = row["mask_id"]
         if pd.isna(key) or not dataset._mask_reader.is_present(key):
             return None
-    if image is None:
-        image = dataset.get_image(idx)
     if has_native:
-        return _decode_segmentation(native, image.size, root=dataset.root)
-    return dataset._mask_reader._source_mask(key, image.size, bbox=row.get("bbox"))
+        return _decode_segmentation(native, image_size, root=dataset.root)
+    return dataset._mask_reader._source_mask(key, image_size, bbox=row.get("bbox"))

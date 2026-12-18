@@ -159,12 +159,11 @@ class TestChoosingMasks(MasksTestCase):
         self.assertEqual([dataset.has_mask(i) for i in range(2)], [True, False])
         self.assertIsNone(dataset[1].mask)
 
-    def test_subset_keeps_and_shares_masks(self):
+    def test_subset_keeps_masks(self):
         records = [make_record("a", "img0.png", BOX_A), make_record("b", "img1.png", BOX_B)]
         dataset = self.build(self.make_df(), records)
         subset = dataset.get_subset([1])
         np.testing.assert_array_equal(subset[0].mask, box_mask(BOX_B))
-        self.assertIs(subset._mask_reader, dataset._mask_reader)
 
 
 class TestPlacingMasks(MasksTestCase):
