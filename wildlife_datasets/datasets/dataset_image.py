@@ -13,6 +13,9 @@ DEFAULT_FILL = (123, 116, 103)
 class DatasetImage:
     """An indexed image with its aligned foreground mask, label, bounding box and CFR views.
 
+    Views only crop or mask the image in its pixel space and keep `mask` and `bbox` aligned.
+    They are not model transforms; resizing, augmentation and tensor conversion belong to WildlifeTools.
+
     Methods such as `foreground` return a new item, so they can be chained.
     The color `fill` replaces the removed pixels. Images without a mask are returned unchanged.
 

@@ -38,7 +38,8 @@ class WildlifeDataset:
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
-      view (str | list[str] | None): View applied to the loaded `DatasetImage`.
+      view (str | list[str] | None): Built-in view applied to the loaded `DatasetImage` (cropping or masking only).
+          Views are not transforms: resizing, normalization, augmentation and tensor conversion belong to WildlifeTools.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
