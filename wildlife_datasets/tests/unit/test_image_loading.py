@@ -193,14 +193,16 @@ class TestSegmentationFormats(ImageLoadingTestCase):
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_null_segmentation_raises(self):
+    def test_null_segmentation_is_passthrough(self):
         df_mask = make_dataframe(self.root, segmentation=make_polygon())
         df_null = make_dataframe(self.root, segmentation=np.nan)
         df = pd.concat([df_mask, df_null], ignore_index=True)
         df["image_id"] = [0, 1]
         dataset = create_dataset(df, root=self.root, transform="foreground")
-        with self.assertRaisesRegex(ValueError, "has no mask"):
-            dataset[1]
+        img = dataset[1].image
+        self.assertEqual(img.size, IMG_SIZE)
+        self.assertEqual(img.getpixel((0, 0)), RED)
+        self.assertEqual(img.getpixel((3, 3)), BLUE)
 
     def test_unrecognized_segmentation_type_raises(self):
         dataset = self.build(segmentation=12345, transform="foreground")

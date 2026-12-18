@@ -16,7 +16,7 @@ class DatasetImage:
     """An indexed image with its aligned foreground mask, label, bounding box and CFR views.
 
     Methods such as `foreground` return a new item, so they can be chained.
-    The color `fill` replaces the removed pixels. A missing mask raises ValueError.
+    The color `fill` replaces the removed pixels. Images without a mask are returned unchanged.
 
     Attributes:
         image (Image.Image): RGB image.
@@ -34,7 +34,7 @@ class DatasetImage:
 
     def _view(self, foreground: np.ndarray | Sequence[int], background: np.ndarray | Sequence[int]) -> DatasetImage:
         if self.mask is None:
-            raise ValueError(f"Image {self.idx} has no mask. Use has_mask() to select images with masks.")
+            return self
         foreground = np.asarray(foreground, dtype=np.uint8)
         background = np.asarray(background, dtype=np.uint8)
         image = Image.fromarray(np.where(self.mask[..., None], foreground, background))
@@ -53,9 +53,10 @@ class DatasetImage:
             mask = self.mask[y0:y1, x0:x1]
         return replace(self, image=image, mask=mask, bbox=[0, 0, x1 - x0, y1 - y0])
 
+    def _has_animal(self) -> bool:
+        return self.mask is not None and bool(self.mask.any())
+
     def _crop_to_mask(self) -> DatasetImage:
-        if not self.mask.any():
-            raise ValueError(f"Image {self.idx} has an empty mask and cannot be cropped to it.")
         ys, xs = np.nonzero(self.mask)
         x = int(xs.min())
         y = int(ys.min())
@@ -65,7 +66,7 @@ class DatasetImage:
 
     def auto(self) -> DatasetImage:
         """Same as `foreground_crop` if the image has a mask and as `crop_bbox` otherwise."""
-        if self.mask is not None and self.mask.any():
+        if self._has_animal():
             return self.foreground_crop()
         return self.crop_bbox()
 
@@ -83,10 +84,14 @@ class DatasetImage:
 
     def foreground_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
         """Same as `foreground` but cropped to the mask."""
+        if not self._has_animal():
+            return self
         return self.foreground(fill)._crop_to_mask()
 
     def background_crop(self, fill: Sequence[int] = _CFR_FILL) -> DatasetImage:
         """Same as `background` but cropped to the mask."""
+        if not self._has_animal():
+            return self
         return self.background(fill)._crop_to_mask()
 
     def crop_bbox(self) -> DatasetImage:
@@ -108,8 +113,11 @@ class DatasetImage:
         """Return full, foreground, shortcut, and silhouette views as RGB images.
 
         All views share the source image's coordinates. Apply the same model
-        preprocessing to each view afterwards. A missing mask raises ValueError.
+        preprocessing to each view afterwards. A missing mask raises ValueError,
+        because the views would equal the full image and distort the CFR and SSI metrics.
         """
+        if self.mask is None:
+            raise ValueError(f"Image {self.idx} has no mask. Use has_mask() to select images with masks.")
         return {
             "full": self.image.copy(),
             "foreground": self.foreground().image,
