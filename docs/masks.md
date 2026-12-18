@@ -52,7 +52,7 @@ positions = [i for i in range(len(dataset)) if dataset.has_mask(i)]
 item = dataset[positions[0]]
 ```
 
-> **Note**: `dataset[i]` always returns an item. If `transform` is set, for example `transform="foreground_crop"`, it is applied to the image and the mask together, so they stay aligned.
+> **Note**: `dataset[i]` always returns an item. If `view` is set, for example `view="foreground_crop"`, it is applied to the image and the mask together, so they stay aligned.
 
 ## Generating Image Views
 
@@ -75,10 +75,10 @@ silhouette = item.silhouette().image
 
 The methods return a new item with the transformed image and mask, so they can be chained. Removed regions are replaced with a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`. A different color can be set by `fill`, for example `item.foreground(fill=(0, 0, 0))`. Images without a mask are returned unchanged.
 
-The same names can be passed as `transform`, so that the view is applied to every loaded item:
+The same names can be passed as `view`, so that the view is applied to every loaded item:
 
 ```python
-dataset = datasets.NyalaData(root, transform="foreground_crop")
+dataset = datasets.NyalaData(root, view="foreground_crop")
 ```
 
 For [CFR and SSI evaluation](cfr.md), all four views can be accessed together. The shortcut view is the same as `.background()`. Since the views would be the same as the full image, images without a mask raise an error here:
@@ -121,17 +121,17 @@ flipped_image = ImageOps.mirror(image)
 flipped_mask = np.fliplr(mask).copy()
 ```
 
-To apply such a transformation automatically when loading items, wrap a function in `ItemTransform` and pass it to the dataset. Unlike ordinary transforms, which receive only the image, it receives the whole item:
+To apply such a transformation automatically when loading items, wrap a function in `ItemView` and pass it to the dataset. Unlike plain functions, which receive only the image, it receives the whole item:
 
 ```python
 from dataclasses import replace
-from wildlife_datasets.datasets import ItemTransform
+from wildlife_datasets.datasets import ItemView
 
 def flip(item):
     mask = None if item.mask is None else np.fliplr(item.mask).copy()
     return replace(item, image=ImageOps.mirror(item.image), mask=mask, bbox=None)
 
-dataset = datasets.NyalaData(root, transform=[ItemTransform(flip), "foreground_crop"])
+dataset = datasets.NyalaData(root, view=[ItemView(flip), "foreground_crop"])
 ```
 
 When resizing masks, use nearest-neighbor interpolation to preserve their binary values.

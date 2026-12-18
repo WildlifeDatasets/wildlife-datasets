@@ -54,12 +54,12 @@ class Melops(DownloadURL, WildlifeDataset):
 
         Load head crops on the fly from the body images:
 
-        >>> heads = datasets.Melops(root, bbox="head", transform="bbox")
+        >>> heads = datasets.Melops(root, bbox="head", view="bbox")
         >>> img = heads[0]
 
         Load headless body crops on the fly:
 
-        >>> headless = datasets.Melops(root, bbox="headless", transform="bbox")
+        >>> headless = datasets.Melops(root, bbox="headless", view="bbox")
 
         Load head and white-card keypoints when the annotation file is present:
 

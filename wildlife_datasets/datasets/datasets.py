@@ -17,7 +17,7 @@ from matplotlib.figure import Figure
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
-from .dataset_image import MASK_TRANSFORMS, TRANSFORMS, DatasetImage, apply_transform
+from .dataset_image import MASK_VIEWS, VIEWS, DatasetImage, apply_view
 from .masks import MaskReader, _has_segmentation, _load_mask
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ class WildlifeDataset:
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
-      transform (str | Callable | list[str | Callable] | None): Transform applied to the loaded `DatasetImage`.
+      view (str | Callable | list[str | Callable] | None): View applied to the loaded `DatasetImage`.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -63,7 +63,7 @@ class WildlifeDataset:
         root: str | None = None,
         df: pd.DataFrame | None = None,
         update_wrong_labels: bool = True,
-        transform: str | Callable | list[str | Callable] | None = None,
+        view: str | Callable | list[str | Callable] | None = None,
         remove_unknown: bool = False,
         remove_columns: bool = False,
         check_files: bool = True,
@@ -81,10 +81,10 @@ class WildlifeDataset:
             root (Optional[str], optional): Root directory for the data.
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
             update_wrong_labels (bool, optional): Whether `fix_labels` should be called.
-            transform (str | Callable | list[str | Callable] | None, optional): Transform applied to the loaded `DatasetImage`.
-                A string selects a built-in transform from `TRANSFORMS`.
-                An `ItemTransform` receives the whole item. Any other callable is applied to the image only.
-                A list applies its elements in order, e.g. `["bbox", T.Resize(224)]`.
+            view (str | Callable | list[str | Callable] | None, optional): View applied to the loaded `DatasetImage`.
+                A string selects a built-in view from `VIEWS`.
+                An `ItemView` receives the whole item. Any other callable receives the image and must return a PIL image.
+                A list applies its elements in order, e.g. `["bbox", lambda img: img.rotate(90)]`.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
@@ -94,7 +94,8 @@ class WildlifeDataset:
         """
 
         removed_args = {
-            "img_load": 'Use transform instead, for example transform="bbox".',
+            "img_load": 'Use view instead, for example view="bbox".',
+            "transform": 'Use view instead, for example view="bbox". Torch transforms are not supported.',
             "load_label": "The label is always available as dataset[i].label.",
             "factorize_label": "Use pd.factorize(dataset.df[dataset.col_label]).",
         }
@@ -130,16 +131,16 @@ class WildlifeDataset:
         self.df = df.reset_index(drop=True)
         self._mask_reader = None
         self.masks = self._init_masks()
-        self.transform = transform
+        self.view = view
 
     @property
-    def transform(self) -> str | Callable | list[str | Callable] | None:
-        return self._transform
+    def view(self) -> str | Callable | list[str | Callable] | None:
+        return self._view
 
-    @transform.setter
-    def transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
-        self._check_transform(transform)
-        self._transform = transform
+    @view.setter
+    def view(self, view: str | Callable | list[str | Callable] | None) -> None:
+        self._check_view(view)
+        self._view = view
 
     @property
     def metadata(self) -> pd.DataFrame:
@@ -164,12 +165,12 @@ class WildlifeDataset:
         return len(self.df)
 
     def __getitem__(self, idx: int) -> DatasetImage:
-        """Load the item at positional index `idx` with `self.transform` applied."""
+        """Load the item at positional index `idx` with `self.view` applied."""
         item = self.load_item(idx)
-        return apply_transform(item, self.transform)
+        return apply_view(item, self.view)
 
     def load_item(self, idx: int) -> DatasetImage:
-        """Load the item at positional index `idx` without any transform."""
+        """Load the item at positional index `idx` without any view."""
         img = self.get_image(idx)
         mask = None
         if self.masks:
@@ -189,26 +190,26 @@ class WildlifeDataset:
             return None
         return list(bbox)
 
-    def _check_transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
-        if isinstance(transform, list):
-            for t in transform:
-                self._check_transform(t)
+    def _check_view(self, view: str | Callable | list[str | Callable] | None) -> None:
+        if isinstance(view, list):
+            for v in view:
+                self._check_view(v)
             return
-        if not isinstance(transform, str):
+        if not isinstance(view, str):
             return
-        if transform not in TRANSFORMS:
-            raise ValueError(f"Invalid transform: {transform}. Allowed transforms = {list(TRANSFORMS)}")
-        if transform == "bbox" and "bbox" not in self.df:
-            raise ValueError(f"{transform} selected but no bbox found.")
-        if transform in MASK_TRANSFORMS:
+        if view not in VIEWS:
+            raise ValueError(f"Invalid view: {view}. Allowed views = {list(VIEWS)}")
+        if view == "bbox" and "bbox" not in self.df:
+            raise ValueError(f"{view} selected but no bbox found.")
+        if view in MASK_VIEWS:
             if self._misses_generated_masks():
                 name = type(self).__name__
                 raise ValueError(
-                    f"{transform} selected but the generated masks are not downloaded. "
+                    f"{view} selected but the generated masks are not downloaded. "
                     f"Run {name}.download_masks() and create the dataset again."
                 )
             if not self.masks:
-                raise ValueError(f"{transform} selected but no masks found.")
+                raise ValueError(f"{view} selected but no masks found.")
 
     def _init_masks(self) -> bool:
         """Prepare original and downloaded generated masks and report whether any are available."""
@@ -297,7 +298,7 @@ class WildlifeDataset:
     def get_image(self, idx: int) -> Image.Image:
         """Load the full source image at iloc `idx`, respecting EXIF orientation.
 
-        Dataset transforms are not applied.
+        Dataset views are not applied.
 
         Args:
             idx (int): Index of the image.
@@ -442,8 +443,8 @@ class WildlifeDataset:
 
         raise NotImplementedError("Needs to be implemented by subclasses.")
 
-    def set_transform(self, transform: str | Callable | list[str | Callable] | None) -> None:
-        self.transform = transform
+    def set_view(self, view: str | Callable | list[str | Callable] | None) -> None:
+        self.view = view
 
     def create_catalogue(self):
         """Creates the dataframe.
@@ -840,7 +841,7 @@ class WildlifeDataset:
         header_cols: Sequence[str] | None = None,
         idx: Sequence[bool] | Sequence[int] | np.ndarray | None = None,
         background_color: tuple[int, int, int] = (0, 0, 0),
-        keep_transform: bool = True,
+        keep_view: bool = True,
         **kwargs,
     ) -> Figure | None:
         """Plots a grid of size (n_rows, n_cols) with images from the dataframe.
@@ -855,7 +856,7 @@ class WildlifeDataset:
             header_cols (Optional[Sequence[str]], optional): List of headers for each column.
             idx (Optional[Union[Sequence[bool], Sequence[int]]], optional): List of indices to plot. None plots random images. Index -1 plots an empty image.
             background_color (Tuple[int, int, int], optional): Background color of the grid.
-            keep_transform (bool, optional): Whether `self.transform` is applied.
+            keep_view (bool, optional): Whether `self.view` is applied.
         """
 
         if len(self.df) == 0:
@@ -879,8 +880,8 @@ class WildlifeDataset:
         for k in idx:
             if k is not None and k >= 0:
                 item = self.load_item(k)
-                if keep_transform:
-                    item = apply_transform(item, self.transform)
+                if keep_view:
+                    item = apply_view(item, self.view)
                 im = item.image
                 ims.append(im)
                 ratios.append(im.size[0] / im.size[1])
@@ -963,21 +964,21 @@ class WildlifeDataset:
         idx: int,
         show_names: bool = True,
         color: str | tuple[int, int, int] = "red",
-        keep_transform: bool = True,
+        keep_view: bool = True,
         radius: float | None = None,
         font_size: int | None = None,
         **kwargs,
     ) -> Figure:
         """Plots the image at position `idx` with its keypoints.
 
-        Keypoints are drawn onto the raw image before `self.transform` (e.g. bbox cropping)
+        Keypoints are drawn onto the raw image before `self.view` (e.g. bbox cropping)
         is applied, so they stay aligned with the loaded image.
 
         Args:
             idx (int): Position (not index) of the image in the dataframe.
             show_names (bool, optional): Whether keypoint names are written next to the points.
             color (Union[str, Tuple[int, int, int]], optional): Color of the points and names.
-            keep_transform (bool, optional): Whether `self.transform` is applied.
+            keep_view (bool, optional): Whether `self.view` is applied.
             radius (Optional[float], optional): Radius of the points. None scales it with the image size.
             font_size (Optional[int], optional): Font size of the names. None scales it with the image size.
             **kwargs: Additional arguments passed to `ImageDraw.ellipse`.
@@ -1014,9 +1015,9 @@ class WildlifeDataset:
                     if show_names:
                         draw.text((x + radius, y - radius), str(name), fill=color, font=font)
 
-        # Apply transforms
-        if keep_transform:
-            item = apply_transform(item, self.transform)
+        # Apply views
+        if keep_view:
+            item = apply_view(item, self.view)
         im = item.image
 
         fig = plt.figure()

@@ -51,10 +51,10 @@ print(dataset.df["identity"][0])
 
 ## Loading bounding boxes
 
-Multiple datasets, such as [SeaTurtleID2022](https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022), contain bounding boxes and segmentation masks. Then it may be advantageous to load the cropped images. This is done by providing a string to the `transform` keyword. 
+Multiple datasets, such as [SeaTurtleID2022](https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022), contain bounding boxes and segmentation masks. Then it may be advantageous to load the cropped images. This is done by providing a string to the `view` keyword. 
 
 ```python
-dataset = SeaTurtleID2022('data/SeaTurtleID2022', transform='bbox')
+dataset = SeaTurtleID2022('data/SeaTurtleID2022', view='bbox')
 dataset[0].image
 ```
 
@@ -63,7 +63,7 @@ The following grid figure shows the possible outcomes of the keyword.
 ![](images/loading_methods.png)
 
 
-## Applying transforms
+## Applying views
 
 The first image has 100x100 pixels.
 
@@ -76,22 +76,22 @@ dataset = MacaqueFaces(root0, df)
 print(dataset[0].image.size)
 ```
 
-When a transformation, such as resizing images or converting it to a torch tensor, is needed, use the `transform` keyword. This example resizes the original image from 100x100 to 200x200 pixels.
+When a change of the image, such as resizing or rotating, is needed, pass a function to the `view` keyword. The function receives a PIL image and must return a PIL image. This example resizes the original image from 100x100 to 200x200 pixels.
 
 ```python
-transform = lambda x: x.resize((200, 200))
-dataset = MacaqueFaces(root, transform=transform)
+resize = lambda x: x.resize((200, 200))
+dataset = MacaqueFaces(root, view=resize)
 dataset[0].image.size
 ```
 ```python exec="true" session="run" result="console" 
-transform = lambda x: x.resize((200, 200))
-dataset = MacaqueFaces(root0, df, transform=transform)
+resize = lambda x: x.resize((200, 200))
+dataset = MacaqueFaces(root0, df, view=resize)
 print(dataset[0].image.size)
 ```
 
-Multiple transforms can be combined in a list, which applies them in order. This example first crops the image to its bounding box and then resizes it.
+Multiple views can be combined in a list, which applies them in order. This example first crops the image to its bounding box and then resizes it.
 
 ```python
-dataset = SeaTurtleID2022('data/SeaTurtleID2022', transform=['bbox', transform])
+dataset = SeaTurtleID2022('data/SeaTurtleID2022', view=['bbox', resize])
 dataset[0].image.size
 ```

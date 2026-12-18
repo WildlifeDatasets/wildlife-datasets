@@ -126,7 +126,7 @@ class DatasetImage:
         }
 
 
-TRANSFORMS = {
+VIEWS = {
     "auto": DatasetImage.auto,
     "bbox": DatasetImage.crop_bbox,
     "crop_black": DatasetImage.crop_black,
@@ -138,11 +138,11 @@ TRANSFORMS = {
     "background_crop": DatasetImage.background_crop,
 }
 
-MASK_TRANSFORMS = ["foreground", "background", "silhouette", "foreground_crop", "background_crop"]
+MASK_VIEWS = ["foreground", "background", "silhouette", "foreground_crop", "background_crop"]
 
 
-class ItemTransform:
-    """Marks a function which transforms the whole `DatasetImage` and not only its image."""
+class ItemView:
+    """Marks a function which changes the whole `DatasetImage` and not only its image."""
 
     def __init__(self, function: Callable[[DatasetImage], DatasetImage]) -> None:
         self.function = function
@@ -151,19 +151,19 @@ class ItemTransform:
         return self.function(item)
 
 
-def apply_transform(
-    item: DatasetImage, transform: str | Callable | list[str | Callable] | None
-) -> DatasetImage:
-    if transform is None:
+def apply_view(item: DatasetImage, view: str | Callable | list[str | Callable] | None) -> DatasetImage:
+    if view is None:
         return item
-    if isinstance(transform, list):
-        for t in transform:
-            item = apply_transform(item, t)
+    if isinstance(view, list):
+        for v in view:
+            item = apply_view(item, v)
         return item
-    if isinstance(transform, str):
-        function = TRANSFORMS[transform]
+    if isinstance(view, str):
+        function = VIEWS[view]
         return function(item)
-    if isinstance(transform, ItemTransform):
-        return transform(item)
-    image = transform(item.image)
+    if isinstance(view, ItemView):
+        return view(item)
+    image = view(item.image)
+    if not isinstance(image, Image.Image):
+        raise TypeError(f"A view must return a PIL image, got {type(image).__name__}.")
     return replace(item, image=image)
