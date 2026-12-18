@@ -174,18 +174,8 @@ def bbox_segmentation(bbox: list[float]) -> list[float]:
         Segmentation mask in the form [x1, y1, x2, y2, ...].
     """
 
-    return [
-        bbox[0],
-        bbox[1],
-        bbox[0] + bbox[2],
-        bbox[1],
-        bbox[0] + bbox[2],
-        bbox[1] + bbox[3],
-        bbox[0],
-        bbox[1] + bbox[3],
-        bbox[0],
-        bbox[1],
-    ]
+    x1, y1, x2, y2 = xywh_to_xyxy(bbox)
+    return [x1, y1, x2, y1, x2, y2, x1, y2, x1, y1]
 
 
 def xyxy_to_xywh(bbox: Sequence[float]) -> list[float]:
