@@ -25,7 +25,10 @@ class FinID20(DownloadURL, WildlifeDataset):
         "n_images_identified": 500,
         "n_individuals": 20,
         "wild": True,
+        "pose": "double",
+        "from_video": False,
         "cropped": False,
+        "span": "12.3 years",
         "size": 1000,
         "description": (
             "FinID-20 is a dataset for identifying individual Bigg’s killer whales from dorsal-fin photographs. It includes 25 fin crops for each of 20 whales, along with the corresponding full-scene photographs and predefined training, validation, and test splits."
