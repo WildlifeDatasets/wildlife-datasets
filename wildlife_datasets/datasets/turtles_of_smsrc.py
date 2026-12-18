@@ -18,9 +18,9 @@ summary = {
     "real_animals": True,
     "original_dataset": True,
     "year": 2025,
-    "n_images": 1891,
-    "n_images_identified": 1891,
-    "n_individuals": 600,
+    "n_images": 1890,
+    "n_images_identified": 1890,
+    "n_individuals": 601,
     "wild": True,
     "clear_photos": True,
     "pose": "multiple",
@@ -60,7 +60,7 @@ class TurtlesOfSMSRC(DownloadINaturalist, Dataset_Metadata):
                 - image_id (str): Unique image identifier.
                 - identity (int): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Observation date and time from iNaturalist.
+                - date (datetime): Observation date and time from iNaturalist.
                 - species (str): Species guess from iNaturalist.
                 - encounter_id (int): iNaturalist observation identifier.
                 - latitude (float): Latitude of the observation.
@@ -82,6 +82,7 @@ class TurtlesOfSMSRC(DownloadINaturalist, Dataset_Metadata):
             {"observation_id": "encounter_id", "species_guess": "species", "file_name": "path", "observed_on": "date"},
             axis=1,
         )
+        metadata["date"] = pd.to_datetime(metadata["date"], format="%Y-%m-%d %H:%M:%S%z")
         if self.load_segmentation:
             file_name = os.path.join(self.get_root(), "segmentation.csv")
             metadata = utils_load_segmentation(metadata, file_name)

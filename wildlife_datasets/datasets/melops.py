@@ -54,12 +54,12 @@ class Melops(DownloadURL, WildlifeDataset):
 
         Load head crops on the fly from the body images:
 
-        >>> heads = datasets.Melops(root, bbox="head", img_load="bbox")
+        >>> heads = datasets.Melops(root, bbox="head", view="bbox")
         >>> img = heads[0]
 
         Load headless body crops on the fly:
 
-        >>> headless = datasets.Melops(root, bbox="headless", img_load="bbox")
+        >>> headless = datasets.Melops(root, bbox="headless", view="bbox")
 
         Load head and white-card keypoints when the annotation file is present:
 
@@ -81,6 +81,9 @@ class Melops(DownloadURL, WildlifeDataset):
     """
 
     summary = summary
+    # TODO: The published masks are for head crops, but the dataset contains body crops.
+    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
+    masks_url = None
     bbox_parts = ("body", "head", "headless")
     head_keypoint_names = (
         "snout",

@@ -40,7 +40,7 @@ for name, df_dataset in d.df.groupby("dataset"):
     file_names = os.path.join(root_output, f"names_{name}.npy")
 
     if not os.path.exists(file_features):
-        dataset = datasets.WildlifeDataset(df=df_dataset, root=d.root, transform=transform, load_label=True)
+        dataset = datasets.WildlifeDataset(df=df_dataset, root=d.root, transform=transform)
         features = extractor(dataset)
         if not isinstance(features, np.ndarray):
             features = np.array([f[0] for f in features])

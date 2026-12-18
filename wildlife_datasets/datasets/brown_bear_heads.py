@@ -36,6 +36,7 @@ summary = {
 
 class BrownBearHeads(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/BrownBearHeads"
     kaggle_url = "picekl/brown-bear-heads"
     kaggle_type = "datasets"
     head_keypoints_file = "head_keypoints.csv"

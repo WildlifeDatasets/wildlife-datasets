@@ -37,6 +37,7 @@ summary = {
 
 class HappyWhale(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/HappyWhale"
     kaggle_url = "happy-whale-and-dolphin"
     kaggle_type = "competitions"
 

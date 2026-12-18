@@ -37,6 +37,7 @@ summary = {
 class Giraffes(WildlifeDataset):
     download_mode = "auto"
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/Giraffes"
     host = "pbil.univ-lyon1.fr"
     remote_root = "/pub/datasets/miele2021"
 

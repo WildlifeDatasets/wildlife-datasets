@@ -35,6 +35,7 @@ summary = {
 
 class AAUZebraFish(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/AAUZebraFish"
     kaggle_url = "aalborguniversity/aau-zebrafish-reid"
     kaggle_type = "datasets"
 

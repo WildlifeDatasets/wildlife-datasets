@@ -63,11 +63,6 @@ class TestGetSubset(unittest.TestCase):
             dataset_new = dataset_old.get_subset(range(n_new))
             for dataset, n in zip([dataset_old, dataset_new], [n_old, n_new]):
                 self.assertEqual(n, len(dataset))
-                self.assertEqual(n, len(dataset.labels))
-                self.assertEqual(dataset.df["identity"].nunique(), len(dataset.labels_map))
-                ids1 = dataset.df["identity"].to_numpy()
-                ids2 = dataset.labels_map[dataset.labels]
-                self.assertEqual(tuple(ids1), tuple(ids2))
 
     def test_boolean_mask(self):
         dataset = create_dataset(make_base_df())
@@ -92,28 +87,22 @@ class TestGetSubset(unittest.TestCase):
         subset.df.loc[0, "identity"] = "changed"
         self.assertEqual(dataset.df.loc[0, "identity"], "a")
 
-    def test_labels_recomputed_for_subset(self):
-        dataset = create_dataset(make_base_df())
-        subset = dataset.get_subset([0, 1])
-        self.assertEqual(subset.df["identity"].nunique(), len(subset.labels_map))
-        self.assertEqual(len(subset.labels), 2)
-
 
 class TestTemporaryAttrs(unittest.TestCase):
     def test_sets_and_restores(self):
         dataset = create_dataset(make_base_df())
-        original = dataset.img_load
-        with dataset.temporary_attrs(img_load="bbox"):
-            self.assertEqual(dataset.img_load, "bbox")
-        self.assertEqual(dataset.img_load, original)
+        original = dataset.view
+        with dataset.temporary_attrs(view="auto"):
+            self.assertEqual(dataset.view, "auto")
+        self.assertEqual(dataset.view, original)
 
     def test_restores_on_exception(self):
         dataset = create_dataset(make_base_df())
-        original = dataset.img_load
+        original = dataset.view
         with self.assertRaises(RuntimeError):
-            with dataset.temporary_attrs(img_load="bbox"):
+            with dataset.temporary_attrs(view="auto"):
                 raise RuntimeError("boom")
-        self.assertEqual(dataset.img_load, original)
+        self.assertEqual(dataset.view, original)
 
 
 class TestSetAbsolutePaths(unittest.TestCase):
@@ -143,6 +132,13 @@ class TestConstructionWarningsErrors(unittest.TestCase):
     def test_missing_root_raises(self):
         with self.assertRaises(FileNotFoundError):
             WildlifeDataset(root="/this/path/does/not/exist/xyz", check_files=False)
+
+    def test_removed_arguments_raise(self) -> None:
+        for name in ("img_load", "load_label", "factorize_label"):
+            for df in (None, make_base_df()):
+                with self.subTest(name=name, df=df is not None):
+                    with self.assertRaisesRegex(TypeError, f"Argument {name} was removed"):
+                        WildlifeDataset(df=df, **{name: True})
 
     def test_outdated_dataset_warns(self):
         class _Outdated(WildlifeDataset):

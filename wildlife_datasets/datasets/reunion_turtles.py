@@ -35,6 +35,7 @@ summary = {
 
 class ReunionTurtles(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/ReunionTurtles"
     kaggle_url = "wildlifedatasets/reunionturtles"
     kaggle_type = "datasets"
 

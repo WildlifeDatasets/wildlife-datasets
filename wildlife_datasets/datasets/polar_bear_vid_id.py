@@ -34,6 +34,7 @@ summary = {
 
 class PolarBearVidID(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/PolarBearVidID"
     url = "https://zenodo.org/records/7564529/files/PolarBearVidID.zip?download=1"
     archive = "PolarBearVidID.zip"
 

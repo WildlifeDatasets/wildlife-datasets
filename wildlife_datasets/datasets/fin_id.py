@@ -25,7 +25,10 @@ class FinID20(DownloadURL, WildlifeDataset):
         "n_images_identified": 500,
         "n_individuals": 20,
         "wild": True,
+        "pose": "double",
+        "from_video": False,
         "cropped": False,
+        "span": "12.3 years",
         "size": 1000,
         "description": (
             "FinID-20 is a dataset for identifying individual Bigg’s killer whales from dorsal-fin photographs. It includes 25 fin crops for each of 20 whales, along with the corresponding full-scene photographs and predefined training, validation, and test splits."
@@ -39,7 +42,7 @@ class FinID20(DownloadURL, WildlifeDataset):
         Create the catalogue DataFrame for the FinID20 dataset.
 
         The dataset contains full-scene images with fin bounding boxes. Fin crops
-        can be loaded via `img_load=bbox`. Twenty images contain also eye keypoint.
+        can be loaded via `view="bbox"`. Twenty images contain also eye keypoint.
 
         Returns:
             pd.DataFrame: A dataframe containing one row per image.
@@ -48,7 +51,7 @@ class FinID20(DownloadURL, WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - bbox (list[float]): Fin bounding box. Automatic use via `img_load=bbox`.
+                - bbox (list[float]): Fin bounding box. Automatic use via `view="bbox"`.
                 - date (str): Anonymized (shifted) date of the image.
                 - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (eye) to its (x, y) coordinates.
                 - orientation (str): Side of the fin (left or right).

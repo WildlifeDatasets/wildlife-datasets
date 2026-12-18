@@ -7,7 +7,9 @@
       "000444965a5463b1",
       "000e4b1f6c1b701a"
     ],
-    "length": 6672
+    "generated_masks": 6672,
+    "length": 6672,
+    "original_masks": 0
   },
   "ATRWv2": {
     "first_image_ids": [
@@ -17,7 +19,9 @@
       "0031e80738c8832c",
       "0084ae4bc24c0795"
     ],
-    "length": 3651
+    "generated_masks": 3636,
+    "length": 3651,
+    "original_masks": 0
   },
   "AerialCattle2017": {
     "first_image_ids": [
@@ -27,7 +31,9 @@
       "00022bf38f98f888",
       "0002a2e9b0493ac8"
     ],
-    "length": 46340
+    "generated_masks": 30016,
+    "length": 46340,
+    "original_masks": 0
   },
   "AmvrakikosTurtles": {
     "first_image_ids": [
@@ -37,7 +43,9 @@
       "3",
       "4"
     ],
-    "length": 200
+    "generated_masks": 198,
+    "length": 200,
+    "original_masks": 0
   },
   "AnimalCLEF2025": {
     "first_image_ids": [
@@ -47,7 +55,9 @@
       "3",
       "4"
     ],
-    "length": 15209
+    "generated_masks": null,
+    "length": 15209,
+    "original_masks": 0
   },
   "AnimalCLEF2026": {
     "first_image_ids": [
@@ -57,7 +67,9 @@
       "3",
       "4"
     ],
-    "length": 15483
+    "generated_masks": null,
+    "length": 15483,
+    "original_masks": 0
   },
   "BalearicLizard": {
     "first_image_ids": [
@@ -67,7 +79,9 @@
       "3",
       "4"
     ],
-    "length": 4619
+    "generated_masks": null,
+    "length": 4619,
+    "original_masks": 0
   },
   "BalearicLizardSegmented": {
     "first_image_ids": [
@@ -77,7 +91,9 @@
       "3",
       "4"
     ],
-    "length": 4619
+    "generated_masks": null,
+    "length": 4619,
+    "original_masks": 0
   },
   "BelugaIDv2": {
     "first_image_ids": [
@@ -87,7 +103,9 @@
       "3",
       "4"
     ],
-    "length": 9304
+    "generated_masks": 4914,
+    "length": 9304,
+    "original_masks": 0
   },
   "BirdIndividualID": {
     "first_image_ids": [
@@ -97,7 +115,9 @@
       "0001b84cf55cb42a",
       "0001e15353597c63"
     ],
-    "length": 52434
+    "generated_masks": null,
+    "length": 52434,
+    "original_masks": 0
   },
   "BirdIndividualIDSegmented": {
     "first_image_ids": [
@@ -107,7 +127,9 @@
       "0001b84cf55cb42a",
       "0001e15353597c63"
     ],
-    "length": 52774
+    "generated_masks": null,
+    "length": 52774,
+    "original_masks": 0
   },
   "BristolGorillas2020": {
     "first_image_ids": [
@@ -117,7 +139,9 @@
       "004b53e287e62ab0",
       "005b1e69ff79f407"
     ],
-    "length": 5594
+    "generated_masks": null,
+    "length": 5594,
+    "original_masks": 0
   },
   "BrownBearHeads": {
     "first_image_ids": [
@@ -127,7 +151,9 @@
       "3",
       "4"
     ],
-    "length": 72939
+    "generated_masks": 72911,
+    "length": 72939,
+    "original_masks": 0
   },
   "CHIRP": {
     "first_image_ids": [
@@ -137,7 +163,9 @@
       "3",
       "4"
     ],
-    "length": 402750
+    "generated_masks": null,
+    "length": 402750,
+    "original_masks": 402704
   },
   "CTai": {
     "first_image_ids": [
@@ -147,7 +175,9 @@
       "3",
       "4"
     ],
-    "length": 5078
+    "generated_masks": 5039,
+    "length": 5078,
+    "original_masks": 0
   },
   "CZoo": {
     "first_image_ids": [
@@ -157,7 +187,9 @@
       "3",
       "4"
     ],
-    "length": 2109
+    "generated_masks": 2106,
+    "length": 2109,
+    "original_masks": 0
   },
   "CatIndividualImagesv2": {
     "first_image_ids": [
@@ -167,7 +199,9 @@
       "0001_003",
       "0001_004"
     ],
-    "length": 13478
+    "generated_masks": null,
+    "length": 13478,
+    "original_masks": 0
   },
   "CattleMuzzle": {
     "first_image_ids": [
@@ -177,7 +211,9 @@
       "0011",
       "0012"
     ],
-    "length": 2899
+    "generated_masks": 2891,
+    "length": 2899,
+    "original_masks": 0
   },
   "Chicks4FreeID": {
     "first_image_ids": [
@@ -187,7 +223,9 @@
       "3",
       "4"
     ],
-    "length": 1146
+    "generated_masks": null,
+    "length": 1146,
+    "original_masks": 0
   },
   "CoBRAReIdentificationYoungstock": {
     "first_image_ids": [
@@ -197,7 +235,9 @@
       "0017ac38abccabc1",
       "0017d0b68bc2057c"
     ],
-    "length": 11438
+    "generated_masks": null,
+    "length": 11438,
+    "original_masks": 0
   },
   "CowDataset": {
     "first_image_ids": [
@@ -207,7 +247,9 @@
       "006ac0437e0409e3",
       "011ce6078f80ca9b"
     ],
-    "length": 1485
+    "generated_masks": null,
+    "length": 1485,
+    "original_masks": 0
   },
   "Cows2021v2": {
     "first_image_ids": [
@@ -217,7 +259,9 @@
       "000a638c38d40de4",
       "000ef4fe8e5eb2d4"
     ],
-    "length": 8670
+    "generated_masks": 7912,
+    "length": 8670,
+    "original_masks": 0
   },
   "CzechLynxv2": {
     "first_image_ids": [
@@ -227,7 +271,9 @@
       "3",
       "4"
     ],
-    "length": 79760
+    "generated_masks": null,
+    "length": 79760,
+    "original_masks": 79760
   },
   "DogFaceNet": {
     "first_image_ids": [
@@ -237,7 +283,9 @@
       "00179e8070d14035",
       "001810f4c10ab71f"
     ],
-    "length": 8363
+    "generated_masks": 8341,
+    "length": 8363,
+    "original_masks": 0
   },
   "Drosophila": {
     "first_image_ids": [
@@ -247,7 +295,9 @@
       "00000f9e8b66b5db",
       "00001238a4ac6d33"
     ],
-    "length": 2591820
+    "generated_masks": null,
+    "length": 2591820,
+    "original_masks": 0
   },
   "ELPephants": {
     "first_image_ids": [
@@ -257,7 +307,9 @@
       "00675a37fe2ccb8f",
       "009d00a9013d77f7"
     ],
-    "length": 2078
+    "generated_masks": null,
+    "length": 2078,
+    "original_masks": 0
   },
   "FinID20": {
     "first_image_ids": [
@@ -267,7 +319,9 @@
       "05a9a14eed_fin0_IMG_0003",
       "05a9a14eed_fin0_IMG_0004"
     ],
-    "length": 500
+    "generated_masks": null,
+    "length": 500,
+    "original_masks": 0
   },
   "FriesianCattle2015v2": {
     "first_image_ids": [
@@ -277,7 +331,9 @@
       "058a6023a45f69d1",
       "06b9b3c0d1875fa6"
     ],
-    "length": 193
+    "generated_masks": null,
+    "length": 193,
+    "original_masks": 0
   },
   "FriesianCattle2017": {
     "first_image_ids": [
@@ -287,7 +343,9 @@
       "015315fd3f8e0195",
       "0284943241a395b9"
     ],
-    "length": 940
+    "generated_masks": 938,
+    "length": 940,
+    "original_masks": 0
   },
   "GCN_ID": {
     "first_image_ids": [
@@ -297,7 +355,9 @@
       "3",
       "4"
     ],
-    "length": 1232
+    "generated_masks": null,
+    "length": 1232,
+    "original_masks": 1219
   },
   "GiraffeZebraID": {
     "first_image_ids": [
@@ -307,7 +367,9 @@
       "3",
       "4"
     ],
-    "length": 6925
+    "generated_masks": 6413,
+    "length": 6925,
+    "original_masks": 512
   },
   "Giraffes": {
     "first_image_ids": [
@@ -317,7 +379,9 @@
       "014ca92c414554c8",
       "01528dcb1ae17c2b"
     ],
-    "length": 1393
+    "generated_masks": 1392,
+    "length": 1393,
+    "original_masks": 0
   },
   "GorillaWatchWild": {
     "first_image_ids": [
@@ -327,7 +391,9 @@
       "3",
       "4"
     ],
-    "length": 160818
+    "generated_masks": null,
+    "length": 160818,
+    "original_masks": 0
   },
   "GorillaZooBerlin": {
     "first_image_ids": [
@@ -337,7 +403,9 @@
       "3",
       "4"
     ],
-    "length": 188679
+    "generated_masks": null,
+    "length": 188679,
+    "original_masks": 0
   },
   "HappyWhale": {
     "first_image_ids": [
@@ -347,7 +415,9 @@
       "0006287ec424cb",
       "0007c33415ce37"
     ],
-    "length": 78989
+    "generated_masks": 50930,
+    "length": 78989,
+    "original_masks": 0
   },
   "HolsteinCattleRecognition": {
     "first_image_ids": [
@@ -357,7 +427,9 @@
       "1498",
       "1500"
     ],
-    "length": 1237
+    "generated_masks": null,
+    "length": 1237,
+    "original_masks": 0
   },
   "HulaPaintedFrogs": {
     "first_image_ids": [
@@ -367,7 +439,9 @@
       "3",
       "4"
     ],
-    "length": 3640
+    "generated_masks": null,
+    "length": 3640,
+    "original_masks": 0
   },
   "HumpbackWhaleID": {
     "first_image_ids": [
@@ -377,7 +451,9 @@
       "00029d126",
       "00050a15a"
     ],
-    "length": 33321
+    "generated_masks": 32099,
+    "length": 33321,
+    "original_masks": 0
   },
   "HyenaID2022": {
     "first_image_ids": [
@@ -387,7 +463,9 @@
       "3",
       "4"
     ],
-    "length": 3129
+    "generated_masks": 3027,
+    "length": 3129,
+    "original_masks": 0
   },
   "IPanda50": {
     "first_image_ids": [
@@ -397,7 +475,9 @@
       "0007464d66d9892e",
       "0010147ec2c8da72"
     ],
-    "length": 6874
+    "generated_masks": 6874,
+    "length": 6874,
+    "original_masks": 0
   },
   "LeopardID102": {
     "first_image_ids": [
@@ -407,7 +487,9 @@
       "LeopardID102/LpF0001/CTS2021_CAM02-7X-3105_2021-05-23_03-57-00_CDY_0029.JPG",
       "LeopardID102/LpF0001/CTS2021_CAM02-7X-3105_2021-05-27_21-21-00_CDY_0038.JPG"
     ],
-    "length": 865
+    "generated_masks": null,
+    "length": 865,
+    "original_masks": 0
   },
   "LeopardID2022": {
     "first_image_ids": [
@@ -417,7 +499,9 @@
       "3",
       "4"
     ],
-    "length": 6825
+    "generated_masks": null,
+    "length": 6825,
+    "original_masks": 0
   },
   "LionData": {
     "first_image_ids": [
@@ -427,7 +511,9 @@
       "015e3dd761fdc45e",
       "01719ac6abb0c2b0"
     ],
-    "length": 740
+    "generated_masks": 694,
+    "length": 740,
+    "original_masks": 0
   },
   "MPDD": {
     "first_image_ids": [
@@ -437,7 +523,9 @@
       "0_c3s3_8.jpg",
       "0_c4s1_9.jpg"
     ],
-    "length": 1657
+    "generated_masks": 1635,
+    "length": 1657,
+    "original_masks": 0
   },
   "MacaqueFaces": {
     "first_image_ids": [
@@ -447,7 +535,9 @@
       "3",
       "4"
     ],
-    "length": 6280
+    "generated_masks": 6280,
+    "length": 6280,
+    "original_masks": 0
   },
   "Melops": {
     "first_image_ids": [
@@ -457,7 +547,9 @@
       "1160510_2018",
       "1160513_2018"
     ],
-    "length": 24577
+    "generated_masks": null,
+    "length": 24577,
+    "original_masks": 0
   },
   "MultiCamCows2024": {
     "first_image_ids": [
@@ -467,7 +559,9 @@
       "001_2023Aug14_00004_1.jpg",
       "001_2023Aug14_00005_1.jpg"
     ],
-    "length": 101329
+    "generated_masks": null,
+    "length": 101329,
+    "original_masks": 0
   },
   "NDD20v2": {
     "first_image_ids": [
@@ -477,7 +571,9 @@
       "3",
       "4"
     ],
-    "length": 6102
+    "generated_masks": null,
+    "length": 6102,
+    "original_masks": 6102
   },
   "NOAARightWhale": {
     "first_image_ids": [
@@ -487,7 +583,9 @@
       "3",
       "4"
     ],
-    "length": 11469
+    "generated_masks": 11424,
+    "length": 11469,
+    "original_masks": 0
   },
   "NyalaData": {
     "first_image_ids": [
@@ -497,7 +595,9 @@
       "0093921f040a08f1",
       "00b507f86cb33078"
     ],
-    "length": 1942
+    "generated_masks": 1942,
+    "length": 1942,
+    "original_masks": 0
   },
   "OpenCows2020": {
     "first_image_ids": [
@@ -507,7 +607,9 @@
       "00517a4f8038ee4b",
       "00538b3d4b88aed0"
     ],
-    "length": 4736
+    "generated_masks": 3252,
+    "length": 4736,
+    "original_masks": 0
   },
   "PolarBearVidID": {
     "first_image_ids": [
@@ -517,7 +619,9 @@
       "000C01T000F003",
       "000C01T000F004"
     ],
-    "length": 138363
+    "generated_masks": 132271,
+    "length": 138363,
+    "original_masks": 0
   },
   "PrimFace": {
     "first_image_ids": [
@@ -527,7 +631,9 @@
       "c01_04",
       "c01_05"
     ],
-    "length": 1282
+    "generated_masks": null,
+    "length": 1282,
+    "original_masks": 0
   },
   "RedBeeReID": {
     "first_image_ids": [
@@ -537,7 +643,9 @@
       "3",
       "4"
     ],
-    "length": 9495
+    "generated_masks": null,
+    "length": 9495,
+    "original_masks": 0
   },
   "ReunionTurtles": {
     "first_image_ids": [
@@ -547,7 +655,9 @@
       "3",
       "4"
     ],
-    "length": 336
+    "generated_masks": 336,
+    "length": 336,
+    "original_masks": 0
   },
   "RotwildID_Faces": {
     "first_image_ids": [
@@ -557,7 +667,9 @@
       "0223498f1f0ee6d6f9cbf984dc93e7d0",
       "022b283a47e7e142ece007c1c8f7c625"
     ],
-    "length": 1012
+    "generated_masks": null,
+    "length": 1012,
+    "original_masks": 1012
   },
   "SMALST": {
     "first_image_ids": [
@@ -567,7 +679,9 @@
       "3",
       "4"
     ],
-    "length": 12850
+    "generated_masks": null,
+    "length": 12850,
+    "original_masks": 12850
   },
   "SeaStarReID2023": {
     "first_image_ids": [
@@ -577,7 +691,9 @@
       "004f9b4ebca29657",
       "0063b9794114d86c"
     ],
-    "length": 2187
+    "generated_masks": 2159,
+    "length": 2187,
+    "original_masks": 0
   },
   "SeaTurtleID2022": {
     "first_image_ids": [
@@ -587,7 +703,9 @@
       "4",
       "5"
     ],
-    "length": 8729
+    "generated_masks": null,
+    "length": 8729,
+    "original_masks": 8526
   },
   "SeaTurtleIDHeads": {
     "first_image_ids": [
@@ -597,7 +715,9 @@
       "3",
       "4"
     ],
-    "length": 7582
+    "generated_masks": null,
+    "length": 7582,
+    "original_masks": 0
   },
   "SealID": {
     "first_image_ids": [
@@ -607,7 +727,9 @@
       "abejsg",
       "abnqwb"
     ],
-    "length": 2080
+    "generated_masks": null,
+    "length": 2080,
+    "original_masks": 0
   },
   "SealIDSegmented": {
     "first_image_ids": [
@@ -617,7 +739,9 @@
       "abejsg",
       "abnqwb"
     ],
-    "length": 2080
+    "generated_masks": null,
+    "length": 2080,
+    "original_masks": 0
   },
   "SideViewCows2026": {
     "first_image_ids": [
@@ -627,7 +751,9 @@
       "0003e7a60f9b63c5",
       "0004c9cd7149ec00"
     ],
-    "length": 80260
+    "generated_masks": null,
+    "length": 80260,
+    "original_masks": 80260
   },
   "SouthernProvinceTurtles": {
     "first_image_ids": [
@@ -637,7 +763,9 @@
       "3",
       "4"
     ],
-    "length": 481
+    "generated_masks": null,
+    "length": 481,
+    "original_masks": 0
   },
   "SpottedHyenaID109": {
     "first_image_ids": [
@@ -647,7 +775,9 @@
       "SpottedHyenaID109/SH1057/L/CAM44_20230925_010321_Spotted_hyeana_129287006.jpg",
       "SpottedHyenaID109/SH1057/R/CAM44_20230914_055150_Spotted_hyeana_129285739.jpg"
     ],
-    "length": 704
+    "generated_masks": null,
+    "length": 704,
+    "original_masks": 0
   },
   "SpottedHyenaID415": {
     "first_image_ids": [
@@ -657,7 +787,9 @@
       "SpottedHyenaID415/SH0004/CAM03_20210506_033857_Spotted_hyeana_2595634.jpg",
       "SpottedHyenaID415/SH0004/CAM04_20210608_023522_Spotted_hyeana_2667511.jpg"
     ],
-    "length": 2247
+    "generated_masks": null,
+    "length": 2247,
+    "original_masks": 0
   },
   "StripeSpotter": {
     "first_image_ids": [
@@ -667,7 +799,9 @@
       "00ad39579920ae3e",
       "00f70eabfc4c9d23"
     ],
-    "length": 824
+    "generated_masks": 824,
+    "length": 824,
+    "original_masks": 0
   },
   "TurtlesOfSMSRC": {
     "first_image_ids": [
@@ -677,7 +811,9 @@
       "321595642_581630599",
       "321595643_581630639"
     ],
-    "length": 1891
+    "generated_masks": null,
+    "length": 1890,
+    "original_masks": 0
   },
   "WhaleSharkID": {
     "first_image_ids": [
@@ -687,7 +823,9 @@
       "3",
       "4"
     ],
-    "length": 7693
+    "generated_masks": 7654,
+    "length": 7693,
+    "original_masks": 0
   },
   "WildRaptorID": {
     "first_image_ids": [
@@ -697,7 +835,9 @@
       "ID001_202212050820_0029",
       "ID001_202212050820_0034"
     ],
-    "length": 14817
+    "generated_masks": null,
+    "length": 14817,
+    "original_masks": 0
   },
   "WildlifeReID10k": {
     "first_image_ids": [
@@ -707,7 +847,9 @@
       "3",
       "4"
     ],
-    "length": 140488
+    "generated_masks": null,
+    "length": 140488,
+    "original_masks": 0
   },
   "ZakynthosTurtles": {
     "first_image_ids": [
@@ -717,7 +859,9 @@
       "3",
       "4"
     ],
-    "length": 160
+    "generated_masks": 160,
+    "length": 160,
+    "original_masks": 0
   },
   "ZindiTurtleRecall": {
     "first_image_ids": [
@@ -727,6 +871,8 @@
       "ID_00CWHTC5",
       "ID_00JE9D7C"
     ],
-    "length": 13293
+    "generated_masks": 13250,
+    "length": 13293,
+    "original_masks": 0
   }
 }

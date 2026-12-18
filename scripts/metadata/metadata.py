@@ -4,6 +4,9 @@ Each cell of the output contains the fraction of images with a non-missing value
 Without arguments, all datasets are loaded and the file is created from scratch. Only columns
 filled in at least two datasets are kept. With `--dataset`, only the row of the given dataset is
 added or replaced in the existing file and no new columns are added.
+
+The column `segmentation` contains images with a mask, either original or generated. Generated masks
+are downloaded into the Hugging Face cache.
 """
 
 import argparse
@@ -12,7 +15,7 @@ import os
 import pandas as pd
 from tqdm import tqdm
 
-from wildlife_datasets.datasets import names_all
+from wildlife_datasets.datasets import WildlifeDataset, names_all
 
 ignore_datasets = [
     "BalearicLizardSegmented",
@@ -27,7 +30,7 @@ dataset_kwargs = {
     "CHIRP": {"load_keypoints": True, "load_segmentation": True},
     "Melops": {"load_keypoints": True, "bbox": "head"},
 }
-columns_drop = ["image_id", "identity", "path", "hf_index", "age_group", "original_identity"]
+columns_drop = ["image_id", "identity", "path", "hf_index", "age_group", "original_identity", "mask_id"]
 coordinate_columns = ("latitude", "longitude")
 columns_order = [
     "bbox",
@@ -52,8 +55,18 @@ columns_order = [
 def load_metadata(root_data: str, name: str) -> pd.DataFrame:
     dataset_class = datasets_by_name[name]
     kwargs = dataset_kwargs.get(name, {})
-    dataset = dataset_class(os.path.join(root_data, name), **kwargs)
-    return dataset.metadata
+    root = os.path.join(root_data, name)
+    if dataset_class.masks_url is not None:
+        dataset_class.download_masks()
+    dataset = dataset_class(root, **kwargs)
+    return add_masks(dataset)
+
+
+def add_masks(dataset: WildlifeDataset) -> pd.DataFrame:
+    metadata = dataset.metadata.copy()
+    has_mask = pd.Series([dataset.has_mask(i) for i in range(len(dataset))], index=metadata.index)
+    metadata["segmentation"] = has_mask.where(has_mask)
+    return metadata
 
 
 def coverage(metadata: pd.DataFrame, column: str) -> float:

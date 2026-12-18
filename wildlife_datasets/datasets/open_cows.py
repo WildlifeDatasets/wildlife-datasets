@@ -34,6 +34,7 @@ summary = {
 
 class OpenCows2020(DownloadURL, WildlifeDataset):
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/OpenCows2020"
     url = "https://data.bris.ac.uk/datasets/tar/10m32xl88x2b61zlkkgz3fml17.zip"
     archive = "10m32xl88x2b61zlkkgz3fml17.zip"
 

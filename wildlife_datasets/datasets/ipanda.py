@@ -38,6 +38,7 @@ summary = {
 class IPanda50(WildlifeDataset):
     download_mode = "auto"
     summary = summary
+    masks_url = "imageomics/cfr-wildlife-masks/data/IPanda50"
     downloads = [
         ("https://drive.google.com/uc?id=1nkh-g6a8JvWy-XsMaZqrN2AXoPlaXuFg", "iPanda50-images.zip"),
         ("https://drive.google.com/uc?id=1gVREtFWkNec4xwqOyKkpuIQIyWU_Y_Ob", "iPanda50-split.zip"),

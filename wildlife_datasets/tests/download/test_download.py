@@ -5,6 +5,8 @@ import pytest
 from huggingface_hub import HfApi
 
 from wildlife_datasets import datasets
+from wildlife_datasets.datasets.masks import MaskReader
+from wildlife_datasets.tests.real_data.test_real_datasets import expected_generated_masks
 
 AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto"]
 LOCAL_AUTO_DATASETS = [cls for cls in AUTO_DATASETS if not cls.saved_to_system_folder]
@@ -29,6 +31,17 @@ def test_download(cls: type[datasets.WildlifeDataset], download_root: str, resum
     assert os.path.exists(marker), f"{cls.__name__}: download marker missing in {root}"
     files = set(os.listdir(root)) - {cls.download_mark_name, cls.license_file_name}
     assert files, f"{cls.__name__}: no data downloaded to {root}"
+
+
+@pytest.mark.parametrize("cls", datasets.names_all, ids=lambda cls: cls.__name__)
+def test_download_masks(cls: type[datasets.WildlifeDataset]) -> None:
+    if expected_generated_masks(cls) is None:
+        with pytest.raises(ValueError, match="No generated masks are available"):
+            cls.download_masks()
+        return
+    cls.download_masks()
+    reader = MaskReader.from_hub(cls.masks_url, local_files_only=True)
+    assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
 
 @pytest.mark.parametrize("cls", LOCAL_AUTO_DATASETS, ids=lambda cls: cls.__name__)

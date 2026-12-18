@@ -4,7 +4,7 @@ import json
 import logging
 import os
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from contextlib import contextmanager
 from copy import deepcopy
 
@@ -12,12 +12,13 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
-import pycocotools.mask as mask_coco
 from matplotlib import font_manager
 from matplotlib.figure import Figure
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
+from .dataset_image import MASK_VIEWS, VIEWS, DatasetImage, apply_view
+from .masks import MaskReader, _decode_segmentation, _has_segmentation
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +38,8 @@ class WildlifeDataset:
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
       check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
       check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
-      transform (Callable): Applied transform when loading the image.
-      img_load (str): Applied transform when loading the image.
-      labels_string (List[str]): List of labels in strings.
-      load_label (bool): Whether dataset[k] should return only image or also identity.
-      factorize_label (bool): Whether labels are returned factorized (intergers) or original (possibly strings).
+      view (str | list[str] | None): Built-in view applied to the loaded `DatasetImage` (cropping or masking only).
+          Views are not transforms: resizing, normalization, augmentation and tensor conversion belong to WildlifeTools.
       col_path (str): Column name containing image paths.
       col_label (str): Column name containing individual animal names (labels).
     """
@@ -59,20 +57,18 @@ class WildlifeDataset:
         """
     download_mark_name = "already_downloaded"
     license_file_name = "LICENSE_link"
+    masks_url = None
 
     def __init__(
         self,
         root: str | None = None,
         df: pd.DataFrame | None = None,
         update_wrong_labels: bool = True,
-        transform: Callable | None = None,
-        img_load: str = "full",
+        view: str | list[str] | None = None,
         remove_unknown: bool = False,
         remove_columns: bool = False,
         check_files: bool = True,
         check_file_names: bool = True,
-        load_label: bool = False,
-        factorize_label: bool = False,
         col_path: str = "path",
         col_label: str = "identity",
         **kwargs,
@@ -86,18 +82,26 @@ class WildlifeDataset:
             root (Optional[str], optional): Root directory for the data.
             df (Optional[pd.DataFrame], optional): A full dataframe of the data.
             update_wrong_labels (bool, optional): Whether `fix_labels` should be called.
-            transform (Optional[Callable], optional): Applied transform when loading the image.
-            img_load (str, optional): Applied transform when loading the image.
+            view (str | list[str] | None, optional): View applied to the loaded `DatasetImage`.
+                A string selects a built-in view from `VIEWS`. A list applies its elements in order.
+                Custom functions are not supported, they belong to WildlifeTools.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
             check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
             check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
-            load_label (bool, optional): Whether dataset[k] should return only image or also identity.
-            factorize_label (bool, optional): Whether labels are returned factorized (intergers) or original (possibly strings).
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
         """
 
+        removed_args = {
+            "img_load": 'Use view instead, for example view="bbox".',
+            "transform": 'Use view instead, for example view="bbox". Torch transforms are not supported.',
+            "load_label": "The label is always available as dataset[i].label.",
+            "factorize_label": "Use pd.factorize(dataset.df[dataset.col_label]).",
+        }
+        for name, message in removed_args.items():
+            if name in kwargs:
+                raise TypeError(f"Argument {name} was removed. {message}")
         if not self.saved_to_system_folder and root is not None and not os.path.exists(root):
             raise FileNotFoundError(f"Dataset root does not exist: {root}")
         if self.outdated_dataset:
@@ -125,37 +129,25 @@ class WildlifeDataset:
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
-        self.transform = transform
-        self.img_load = img_load
-        if self.img_load == "auto":
-            if "segmentation" in self.df:
-                self.img_load = "bbox_mask"
-            elif "bbox" in self.df:
-                self.img_load = "bbox"
-            else:
-                self.img_load = "full"
-        self.load_label = load_label
-        self.factorize_label = factorize_label
-        self.compute_attributes()
+        self._mask_reader = None
+        self.masks = self._init_masks()
+        self.view = view
 
     @property
-    def labels_string(self):
-        return self.df[self.col_label].astype(str).to_numpy()
+    def view(self) -> str | list[str] | None:
+        return self._view
+
+    @view.setter
+    def view(self, view: str | list[str] | None) -> None:
+        self._check_view(view)
+        self._view = view
 
     @property
-    def num_classes(self):
-        return self.df[self.col_label].nunique()
-
-    @property
-    def identities(self):
-        return self.df[self.col_label].unique()
-
-    @property
-    def metadata(self):
+    def metadata(self) -> pd.DataFrame:
         return self.df
 
     @metadata.setter
-    def metadata(self, value):
+    def metadata(self, value: pd.DataFrame) -> None:
         self.df = value
 
     @contextmanager
@@ -172,31 +164,120 @@ class WildlifeDataset:
     def __len__(self):
         return len(self.df)
 
-    def __getitem__(self, idx: int) -> Image.Image | tuple[Image.Image, int | str]:
-        """Load an image with iloc `idx` with transforms `self.transform` and `self.img_load` applied.
+    def __getitem__(self, idx: int) -> DatasetImage:
+        """Load the item at positional index `idx` with `self.view` applied."""
+        item = self.load_item(idx)
+        return apply_view(item, self.view)
 
-        Args:
-            idx (int): Index of the image.
-
-        Returns:
-            Loaded image.
-        """
-
+    def load_item(self, idx: int) -> DatasetImage:
+        """Load the item at positional index `idx` without any view."""
         img = self.get_image(idx)
-        img = self.apply_segmentation(img, idx)
-        if self.transform:
-            img = self.transform(img)
-        if self.load_label and self.factorize_label:
-            return img, self.labels[idx]
-        elif self.load_label:
-            return img, self.df[self.col_label].iloc[idx]
-        else:
-            return img
+        mask = self._get_mask(idx, img.size)
+        img = img.convert("RGB")
+        label = self.df[self.col_label].iloc[idx]
+        bbox = self._get_bbox(idx)
+        return DatasetImage(img, mask, label, bbox, idx)
 
-    def compute_attributes(self) -> None:
-        if self.col_label not in self.df.columns:
-            raise ValueError(f"{self.col_label} must be in metadata columns")
-        self.labels, self.labels_map = pd.factorize(self.df[self.col_label].to_numpy())
+    def _get_mask(self, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
+        if not self.masks:
+            return None
+        row = self.df.iloc[idx]
+        original = row.get("segmentation")
+        if _has_segmentation(original):
+            return _decode_segmentation(original, image_size, root=self.root)
+        key = self._generated_mask_id(row)
+        if key is None:
+            return None
+        return self._mask_reader._source_mask(key, image_size, bbox=row.get("bbox"))
+
+    def _generated_mask_id(self, row: pd.Series) -> str | None:
+        if self._mask_reader is None:
+            return None
+        key = row["mask_id"]
+        if pd.isna(key) or not self._mask_reader.is_present(key):
+            return None
+        return key
+
+    def _get_bbox(self, idx: int) -> list[float] | None:
+        if "bbox" not in self.df.columns:
+            return None
+        bbox = self.df["bbox"].iloc[idx]
+        if isinstance(bbox, str):
+            bbox = json.loads(bbox)
+        if np.any(pd.isnull(bbox)):
+            return None
+        return list(bbox)
+
+    def _check_view(self, view: str | list[str] | None) -> None:
+        if view is None:
+            return
+        if isinstance(view, list):
+            for v in view:
+                self._check_view(v)
+            return
+        if not isinstance(view, str):
+            raise TypeError(
+                f"Views must be strings, got {type(view).__name__}. "
+                "Custom functions are not supported, apply them in WildlifeTools."
+            )
+        if view not in VIEWS:
+            raise ValueError(f"Invalid view: {view}. Allowed views = {list(VIEWS)}")
+        if view == "bbox" and "bbox" not in self.df:
+            raise ValueError(f"{view} selected but no bbox found.")
+        if view in MASK_VIEWS:
+            if self._misses_generated_masks():
+                name = type(self).__name__
+                raise ValueError(
+                    f"{view} selected but the generated masks are not downloaded. "
+                    f"Run {name}.download_masks() and create the dataset again."
+                )
+            if not self.masks:
+                raise ValueError(f"{view} selected but no masks found.")
+
+    def _init_masks(self) -> bool:
+        """Prepare original and downloaded generated masks and report whether any are available."""
+        original = self._has_original_masks()
+        has_masks = bool(original.any())
+        if not original.all():
+            has_generated = self._match_generated_masks(self.df[~original])
+            has_masks = has_masks or has_generated
+        return has_masks
+
+    def _misses_generated_masks(self) -> bool:
+        """Report whether some images need generated masks which are published but not downloaded."""
+        if self.masks_url is None or self._mask_reader is not None:
+            return False
+        return not self._has_original_masks().all()
+
+    def _has_original_masks(self) -> pd.Series:
+        if "segmentation" not in self.df:
+            return pd.Series(False, index=self.df.index)
+        return self.df["segmentation"].map(_has_segmentation)
+
+    def _match_generated_masks(self, rows: pd.DataFrame) -> bool:
+        """Match `rows` to the downloaded masks and report whether any row has a match."""
+        if self.masks_url is None:
+            return False
+        reader = MaskReader.from_hub(self.masks_url, local_files_only=True)
+        if reader is None:
+            return False
+        ids = reader.match(rows, path_col=self.col_path)
+        self.df["mask_id"] = pd.Series(ids, index=rows.index, dtype=object)
+        self._mask_reader = reader
+        return bool(self.df["mask_id"].notna().any())
+
+    def has_mask(self, idx: int) -> bool:
+        """Check original/generated mask availability without reading mask pixels.
+
+        Original annotation presence is checked, not file existence or mask
+        validity; indexing reports missing files or malformed data.
+        """
+        if not self.masks:
+            return False
+        row = self.df.iloc[idx]
+        if _has_segmentation(row.get("segmentation")):
+            return True
+        return self._generated_mask_id(row) is not None
 
     def get_subset(self, idx: list[int] | list[bool] | pd.Series | pd.Index) -> WildlifeDataset:
         """Returns a subset of the class.
@@ -210,7 +291,6 @@ class WildlifeDataset:
 
         dataset = deepcopy(self)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
-        dataset.compute_attributes()
         return dataset
 
     def get_absolute_path(self, path: str) -> str:
@@ -236,7 +316,9 @@ class WildlifeDataset:
             self.root = None
 
     def get_image(self, idx: int) -> Image.Image:
-        """Load an image with iloc `idx`.
+        """Load the full source image at iloc `idx`, respecting EXIF orientation.
+
+        Dataset views are not applied.
 
         Args:
             idx (int): Index of the image.
@@ -248,7 +330,7 @@ class WildlifeDataset:
         data = self.df.iloc[idx]
         img_path = self.get_absolute_path(data[self.col_path])
         img = self.load_image(img_path)
-        return img
+        return ImageOps.exif_transpose(img)
 
     def load_image(self, path: str) -> Image.Image:
         """Load an image with `path`.
@@ -261,129 +343,6 @@ class WildlifeDataset:
         """
 
         return utils.load_image(path)
-
-    def _prepare_segmentation(self, img, segmentation):
-        if isinstance(segmentation, (list, np.ndarray)):
-            w, h = img.size
-            rles = mask_coco.frPyObjects([segmentation], h, w)
-            return mask_coco.merge(rles)
-
-        if isinstance(segmentation, dict) and isinstance(segmentation.get("counts"), (list, np.ndarray)):
-            h, w = segmentation["size"]
-            return mask_coco.frPyObjects(segmentation, h, w)
-
-        if isinstance(segmentation, dict) and isinstance(segmentation.get("counts"), str):
-            return segmentation
-
-        if isinstance(segmentation, str):
-            root = self.get_root()
-            m = np.asfortranarray(utils.load_image(os.path.join(root, segmentation)))
-            if m.ndim == 3:
-                m = m[:, :, 0]
-            return mask_coco.encode(m)
-
-        if not np.any(pd.isnull(segmentation)):
-            raise ValueError("Segmentation type not recognized")
-
-        return segmentation
-
-    def _apply_mask(self, img: Image.Image, segmentation, invert: bool) -> Image.Image:
-        if np.any(pd.isnull(segmentation)):
-            return img
-        mask = mask_coco.decode(segmentation).astype(bool)
-        if invert:
-            mask = ~mask
-        return Image.fromarray(np.asarray(img) * mask[..., np.newaxis])
-
-    def _apply_mask_crop(self, img: Image.Image, segmentation, invert: bool = False) -> Image.Image:
-        if segmentation is None or np.any(pd.isnull(segmentation)):
-            return img
-
-        # Decode mask (H, W) → bool
-        mask = mask_coco.decode(segmentation).astype(bool)
-
-        # If mask is empty, return original
-        if not mask.any():
-            return img
-
-        # Compute bounding box from mask
-        rows = np.any(mask, axis=1)
-        cols = np.any(mask, axis=0)
-        y_min, y_max = np.where(rows)[0][[0, -1]]
-        x_min, x_max = np.where(cols)[0][[0, -1]]
-
-        if invert:
-            mask = ~mask
-
-        # Crop both image and mask
-        img_arr = np.asarray(img)
-        img_crop = img_arr[y_min : y_max + 1, x_min : x_max + 1]
-        mask_crop = mask[y_min : y_max + 1, x_min : x_max + 1]
-
-        # Apply mask only on cropped region
-        result = img_crop * mask_crop[..., None]
-
-        return Image.fromarray(result)
-
-    def apply_segmentation(self, img: Image.Image, idx: int) -> Image.Image:
-        """Applies segmentation or bounding box when loading an image.
-
-        Args:
-            img (Image): Loaded image.
-            idx (int): Index of the image.
-
-        Returns:
-            Loaded image.
-        """
-
-        data = self.df.iloc[idx]
-        segmentation = None
-
-        # Prepare for segmentations
-        if self.img_load in {"full_mask", "full_hide", "bbox_mask", "bbox_hide"}:
-            if "segmentation" not in data:
-                raise ValueError(f"{self.img_load} selected but no segmentation found.")
-            segmentation = self._prepare_segmentation(img, data["segmentation"])
-
-        # Load full image as it is.
-        if self.img_load == "full":
-            return img
-
-        # Mask background using segmentation mask.
-        if self.img_load == "full_mask":
-            return self._apply_mask(img, segmentation, False)
-
-        # Hide object using segmentation mask
-        if self.img_load == "full_hide":
-            return self._apply_mask(img, segmentation, True)
-
-        # Crop to bounding box
-        if self.img_load == "bbox":
-            if "bbox" not in data:
-                raise ValueError(f"{self.img_load} selected but no bbox found.")
-            raw = data["bbox"]
-            bbox = json.loads(raw) if isinstance(raw, str) else raw
-            if not np.any(pd.isnull(bbox)):
-                img = img.crop((bbox[0], bbox[1], bbox[0] + bbox[2], bbox[1] + bbox[3]))
-            return img
-
-        # Mask background using segmentation mask and crop to bounding box.
-        if self.img_load == "bbox_mask":
-            return self._apply_mask_crop(img, segmentation, False)
-
-        # Hide object using segmentation mask and crop to bounding box.
-        if self.img_load == "bbox_hide":
-            return self._apply_mask_crop(img, segmentation, True)
-
-        # Crop black background around images
-        if self.img_load == "crop_black":
-            return utils.crop_black(img)
-
-        # Crop white background around images
-        if self.img_load == "crop_white":
-            return utils.crop_white(img)
-
-        raise ValueError(f"Invalid img_load argument: {self.img_load}")
 
     @classmethod
     def get_data(cls, root: str, force: bool = False, **kwargs) -> None:
@@ -405,6 +364,17 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: EXTRACTING STARTED.")
             cls.extract(root, **kwargs)
             print(f"DATASET {dataset_name}: FINISHED.\n")
+
+    @classmethod
+    def download_masks(cls) -> None:
+        """Downloads the generated masks into the Hugging Face cache.
+
+        The masks were generated by SAM3 and were not all manually verified.
+        """
+
+        if cls.masks_url is None:
+            raise ValueError(f"No generated masks are available for {cls.__name__}.")
+        MaskReader.from_hub(cls.masks_url)
 
     @classmethod
     def download(cls, root: str, force: bool = False, **kwargs) -> None:
@@ -431,7 +401,7 @@ class WildlifeDataset:
                     cls._remove_downloads()
                 cls._download(**kwargs)
             open(mark_file_name, "a").close()
-            if hasattr(cls, "summary") and isinstance(cls.summary, dict) and cls.summary.get("licenses_url"):
+            if cls.summary.get("licenses_url"):
                 with open(os.path.join(root, cls.license_file_name), "w") as file:
                     file.write(cls.summary["licenses_url"])
 
@@ -493,8 +463,8 @@ class WildlifeDataset:
 
         raise NotImplementedError("Needs to be implemented by subclasses.")
 
-    def set_transform(self, transform):
-        self.transform = transform
+    def set_view(self, view: str | list[str] | None) -> None:
+        self.view = view
 
     def create_catalogue(self):
         """Creates the dataframe.
@@ -891,7 +861,7 @@ class WildlifeDataset:
         header_cols: Sequence[str] | None = None,
         idx: Sequence[bool] | Sequence[int] | np.ndarray | None = None,
         background_color: tuple[int, int, int] = (0, 0, 0),
-        keep_transform: bool = False,
+        keep_view: bool = True,
         **kwargs,
     ) -> Figure | None:
         """Plots a grid of size (n_rows, n_cols) with images from the dataframe.
@@ -906,7 +876,7 @@ class WildlifeDataset:
             header_cols (Optional[Sequence[str]], optional): List of headers for each column.
             idx (Optional[Union[Sequence[bool], Sequence[int]]], optional): List of indices to plot. None plots random images. Index -1 plots an empty image.
             background_color (Tuple[int, int, int], optional): Background color of the grid.
-            keep_transform (bool, optional): Whether `self.transform` is applied.
+            keep_view (bool, optional): Whether `self.view` is applied.
         """
 
         if len(self.df) == 0:
@@ -929,10 +899,10 @@ class WildlifeDataset:
         ims = []
         for k in idx:
             if k is not None and k >= 0:
-                im = self.get_image(k)
-                im = self.apply_segmentation(im, k)
-                if keep_transform and self.transform:
-                    im = self.transform(im)
+                item = self.load_item(k)
+                if keep_view:
+                    item = apply_view(item, self.view)
+                im = item.image
                 ims.append(im)
                 ratios.append(im.size[0] / im.size[1])
             else:
@@ -1014,21 +984,21 @@ class WildlifeDataset:
         idx: int,
         show_names: bool = True,
         color: str | tuple[int, int, int] = "red",
-        keep_transform: bool = False,
+        keep_view: bool = True,
         radius: float | None = None,
         font_size: int | None = None,
         **kwargs,
     ) -> Figure:
         """Plots the image at position `idx` with its keypoints.
 
-        Keypoints are drawn onto the raw image before `img_load` (e.g. bbox cropping)
+        Keypoints are drawn onto the raw image before `self.view` (e.g. bbox cropping)
         is applied, so they stay aligned with the loaded image.
 
         Args:
             idx (int): Position (not index) of the image in the dataframe.
             show_names (bool, optional): Whether keypoint names are written next to the points.
             color (Union[str, Tuple[int, int, int]], optional): Color of the points and names.
-            keep_transform (bool, optional): Whether `self.transform` is applied.
+            keep_view (bool, optional): Whether `self.view` is applied.
             radius (Optional[float], optional): Radius of the points. None scales it with the image size.
             font_size (Optional[int], optional): Font size of the names. None scales it with the image size.
             **kwargs: Additional arguments passed to `ImageDraw.ellipse`.
@@ -1037,7 +1007,8 @@ class WildlifeDataset:
             Figure: The plotted figure.
         """
 
-        im = self.get_image(idx)
+        item = self.load_item(idx)
+        im = item.image
 
         # Draw keypoints directly onto the raw image so that they stay aligned for bounding boxes
         if "keypoints" in self.metadata.columns:
@@ -1064,10 +1035,10 @@ class WildlifeDataset:
                     if show_names:
                         draw.text((x + radius, y - radius), str(name), fill=color, font=font)
 
-        # Apply img_load and transforms
-        im = self.apply_segmentation(im, idx)
-        if keep_transform and self.transform:
-            im = self.transform(im)
+        # Apply views
+        if keep_view:
+            item = apply_view(item, self.view)
+        im = item.image
 
         fig = plt.figure()
         plt.imshow(im)
