@@ -133,7 +133,7 @@ class TestConstructionWarningsErrors(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             WildlifeDataset(root="/this/path/does/not/exist/xyz", check_files=False)
 
-    def test_removed_arguments_raise(self):
+    def test_removed_arguments_raise(self) -> None:
         for name in ("img_load", "load_label", "factorize_label"):
             for df in (None, make_base_df()):
                 with self.subTest(name=name, df=df is not None):

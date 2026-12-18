@@ -83,16 +83,16 @@ def _snapshot_entry(dataset) -> dict:
     }
 
 
-def _original_mask_positions(dataset) -> list[int]:
+def _original_mask_positions(dataset: datasets.WildlifeDataset) -> list[int]:
     return [int(i) for i in dataset._has_original_masks().to_numpy().nonzero()[0]]
 
 
-def _generated_mask_positions(dataset) -> list[int]:
+def _generated_mask_positions(dataset: datasets.WildlifeDataset) -> list[int]:
     original = dataset._has_original_masks().to_numpy()
     return [i for i in range(len(dataset)) if not original[i] and dataset.has_mask(i)]
 
 
-def _check_loaded_images(cls, dataset) -> None:
+def _check_loaded_images(cls: type[datasets.WildlifeDataset], dataset: datasets.WildlifeDataset) -> None:
     step = max(1, len(dataset) // N_LOADED_IMAGES)
     for i in range(0, len(dataset), step)[:N_LOADED_IMAGES]:
         image = np.asarray(dataset[i].image)
@@ -100,7 +100,9 @@ def _check_loaded_images(cls, dataset) -> None:
         assert image.min() < image.max(), f"{cls.__name__}: image {i} has a single color"
 
 
-def _check_decoded_masks(cls, dataset, positions: list[int]) -> None:
+def _check_decoded_masks(
+    cls: type[datasets.WildlifeDataset], dataset: datasets.WildlifeDataset, positions: list[int]
+) -> None:
     step = max(1, len(positions) // N_DECODED_MASKS)
     for i in positions[::step][:N_DECODED_MASKS]:
         item = dataset.load_item(i)

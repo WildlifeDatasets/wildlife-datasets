@@ -142,11 +142,11 @@ class WildlifeDataset:
         self._transform = transform
 
     @property
-    def metadata(self):
+    def metadata(self) -> pd.DataFrame:
         return self.df
 
     @metadata.setter
-    def metadata(self, value):
+    def metadata(self, value: pd.DataFrame) -> None:
         self.df = value
 
     @contextmanager

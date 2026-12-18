@@ -94,7 +94,7 @@ class ImageLoadingTestCase(unittest.TestCase):
 
 
 class TestTransformModes(ImageLoadingTestCase):
-    def test_no_transform_returns_image_unchanged(self):
+    def test_no_transform_returns_image_unchanged(self) -> None:
         dataset = self.build(bbox=list(BOX), segmentation=make_polygon())
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
@@ -107,33 +107,33 @@ class TestTransformModes(ImageLoadingTestCase):
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_foreground_fills_background_keeps_object(self):
+    def test_foreground_fills_background_keeps_object(self) -> None:
         dataset = self.build(segmentation=make_polygon(), transform="foreground")
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), GREY)
         self.assertEqual(img.getpixel((3, 3)), BLUE)
 
-    def test_background_fills_object_keeps_background(self):
+    def test_background_fills_object_keeps_background(self) -> None:
         dataset = self.build(segmentation=make_polygon(), transform="background")
         img = dataset[0].image
         self.assertEqual(img.size, IMG_SIZE)
         self.assertEqual(img.getpixel((0, 0)), RED)
         self.assertEqual(img.getpixel((3, 3)), GREY)
 
-    def test_foreground_crop_crops_to_object_bbox_and_keeps_it(self):
+    def test_foreground_crop_crops_to_object_bbox_and_keeps_it(self) -> None:
         dataset = self.build(segmentation=make_polygon(), transform="foreground_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == BLUE))
 
-    def test_background_crop_of_object_filling_its_own_bbox_is_all_fill(self):
+    def test_background_crop_of_object_filling_its_own_bbox_is_all_fill(self) -> None:
         dataset = self.build(segmentation=make_polygon(), transform="background_crop")
         img = dataset[0].image
         self.assertEqual(img.size, (BOX[2], BOX[3]))
         self.assertTrue(np.all(np.asarray(img) == GREY))
 
-    def test_auto_picks_foreground_crop_when_segmentation_present(self):
+    def test_auto_picks_foreground_crop_when_segmentation_present(self) -> None:
         dataset = self.build(bbox=[0, 0, *IMG_SIZE], segmentation=make_polygon(), transform="auto")
         self.assertEqual(dataset[0].image.size, (BOX[2], BOX[3]))
 
@@ -141,11 +141,11 @@ class TestTransformModes(ImageLoadingTestCase):
         dataset = self.build(bbox=list(BOX), transform="auto")
         self.assertEqual(dataset[0].image.size, (BOX[2], BOX[3]))
 
-    def test_auto_returns_image_unchanged_when_neither_present(self):
+    def test_auto_returns_image_unchanged_when_neither_present(self) -> None:
         dataset = self.build(transform="auto")
         self.assertEqual(dataset[0].image.size, IMG_SIZE)
 
-    def test_invalid_transform_raises(self):
+    def test_invalid_transform_raises(self) -> None:
         with self.assertRaises(ValueError):
             self.build(transform="not_a_real_mode")
 
@@ -153,7 +153,7 @@ class TestTransformModes(ImageLoadingTestCase):
         with self.assertRaises(ValueError):
             self.build(transform="bbox")
 
-    def test_foreground_crop_mode_without_segmentation_column_raises(self):
+    def test_foreground_crop_mode_without_segmentation_column_raises(self) -> None:
         with self.assertRaises(ValueError):
             self.build(bbox=list(BOX), transform="foreground_crop")
 
@@ -263,7 +263,7 @@ class TestCropBlackWhite(unittest.TestCase):
 
 
 class TestPlotGrid(ImageLoadingTestCase):
-    def test_plots_transformed_images(self):
+    def test_plots_transformed_images(self) -> None:
         dataset = self.build(bbox=list(BOX), transform="bbox")
         fig = dataset.plot_grid(n_rows=1, n_cols=2, offset=10, img_min=20, idx=[0, 0])
         self.addCleanup(plt.close, fig)

@@ -6,12 +6,16 @@ import hashlib
 import math
 import tempfile
 from pathlib import Path
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
 from PIL import Image
 
 if TYPE_CHECKING:
+    import onnx
+    import onnxruntime
+
     from wildlife_datasets.datasets import DatasetImage
 
 _REVISION = "5bf1ef5d2861ec01a727183a3f95dc64f352120e"
@@ -19,14 +23,14 @@ _FILES = {"encoder": "vae_encoder.onnx", "denoiser": "unet.onnx", "decoder": "va
 _VAE_SCALE = np.float32(0.13025)
 
 
-def _ddim_schedule(steps):
+def _ddim_schedule(steps: int) -> tuple[np.ndarray, np.ndarray]:
     betas = np.linspace(np.sqrt(0.00085), np.sqrt(0.012), 1000) ** 2
     alphas = np.cumprod(1 - betas)
     timesteps = (np.arange(steps, dtype=np.int64) * (1000 // steps))[::-1]
     return alphas, timesteps
 
 
-def _ddim_step(sample, noise, alpha, previous_alpha):
+def _ddim_step(sample: np.ndarray, noise: np.ndarray, alpha: float, previous_alpha: float) -> np.ndarray:
     clean = (sample - np.sqrt(1 - alpha) * noise) / np.sqrt(alpha)
     return (np.sqrt(previous_alpha) * clean + np.sqrt(1 - previous_alpha) * noise).astype(np.float32)
 
@@ -66,7 +70,7 @@ class MoebiusBackgroundFill:
         seed: int | None = 0,
         mask_dilation: int = 8,
         num_threads: int = 4,
-        providers=None,
+        providers: Sequence[str | tuple[str, dict[str, str]]] | None = None,
         cache_dir: str | Path | None = None,
     ) -> None:
         if not isinstance(num_inference_steps, int) or not 2 <= num_inference_steps <= 1000:
@@ -87,7 +91,7 @@ class MoebiusBackgroundFill:
         self.cache_dir = cache_dir
         self._sessions = None
 
-    def _get_sessions(self):
+    def _get_sessions(self) -> dict[str, onnxruntime.InferenceSession]:
         if self._sessions is not None:
             return self._sessions
         try:
@@ -134,13 +138,15 @@ class MoebiusBackgroundFill:
         return self._sessions
 
     @staticmethod
-    def _run(session, inputs, shape):
+    def _run(
+        session: onnxruntime.InferenceSession, inputs: dict[str, np.ndarray], shape: tuple[int, ...]
+    ) -> np.ndarray:
         result = np.asarray(session.run(None, inputs)[0])
         if result.shape != shape or result.dtype != np.float32 or not np.isfinite(result).all():
             raise ValueError("Unexpected or nonfinite output from a Moebius ONNX graph.")
         return result
 
-    def _generate(self, image, mask, seed):
+    def _generate(self, image: np.ndarray, mask: np.ndarray, seed: int | None) -> np.ndarray:
         sessions = self._get_sessions()
         rng = np.random.default_rng(seed)
         pixels = image.astype(np.float32).transpose(2, 0, 1)[None] / np.float32(127.5) - 1
@@ -224,7 +230,7 @@ class MoebiusBackgroundFill:
 
 
 # Core ML graph optimization, cached after the first use.
-def _replace_einsums(model):
+def _replace_einsums(model: onnx.ModelProto) -> onnx.ModelProto:
     import onnx
     from onnx import helper, numpy_helper
 
@@ -259,17 +265,17 @@ def _replace_einsums(model):
             raise ValueError("Unsupported Moebius attention contraction.")
         prefix = original.name + "/matmul"
 
-        def node(op, inputs, suffix, **kwargs):
+        def node(op: str, inputs: list[str], suffix: str, **kwargs) -> str:
             name = prefix + "/" + suffix
             nodes.append(helper.make_node(op, inputs, [name], name=name, **kwargs))
             return name
 
-        def shape(value, suffix):
+        def shape(value: list[int], suffix: str) -> str:
             name = prefix + "/" + suffix
             model.graph.initializer.append(numpy_helper.from_array(np.array(value, dtype=np.int64), name=name))
             return name
 
-        def operand(value, labels, target, newshape, suffix):
+        def operand(value: str, labels: str, target: list[str], newshape: list[int], suffix: str) -> str:
             transposed = node("Transpose", [value], suffix + "-transpose", perm=[labels.index(x) for x in target])
             return node("Reshape", [transposed, shape(newshape, suffix + "-shape")], suffix + "-reshape")
 
@@ -305,7 +311,7 @@ def _replace_einsums(model):
     return model
 
 
-def _coreml_denoiser(path, cache, num_threads):
+def _coreml_denoiser(path: str | Path, cache: str | Path, num_threads: int) -> str:
     source = Path(path).resolve()
     stat = source.stat()
     key = hashlib.sha256(f"{source}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:16]

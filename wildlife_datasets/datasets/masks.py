@@ -4,8 +4,9 @@ import gzip
 import json
 import posixpath
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,11 @@ from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
 
 from .utils import parse_bbox_mask
+
+if TYPE_CHECKING:
+    from .datasets import WildlifeDataset
+
+Segmentation = list | tuple | dict | str | Path | np.ndarray | float | None
 
 
 class MaskReader(Mapping):
@@ -23,7 +29,7 @@ class MaskReader(Mapping):
     from Hugging Face using `from_hub`.
     """
 
-    def __init__(self, path):
+    def __init__(self, path: str | Path) -> None:
         path = Path(path)
         with gzip.open(path / "masks.json.gz", "rt", encoding="utf-8") as stream:
             payload = json.load(stream)
@@ -89,7 +95,7 @@ class MaskReader(Mapping):
             raise
         return cls(Path(file_name).parent)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: str) -> np.ndarray | None:
         record = self._records[str(key)]
         if not self.is_present(key):
             return None
@@ -98,16 +104,16 @@ class MaskReader(Mapping):
             raise ValueError(f"Expected one 2-D mask for annotation {key}.")
         return result.astype(bool)
 
-    def __contains__(self, key):
+    def __contains__(self, key: object) -> bool:
         return str(key) in self._records
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         return iter(self._records)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._records)
 
-    def is_present(self, key):
+    def is_present(self, key: str) -> bool:
         """Checks whether an annotation has an available segmentation mask.
 
         Args:
@@ -118,7 +124,7 @@ class MaskReader(Mapping):
         """
         return bool(self._records[str(key)]["present"])
 
-    def match(self, catalogue, *, path_col="path"):
+    def match(self, catalogue: pd.DataFrame, *, path_col: str = "path") -> list[str | None]:
         """Matches dataset records to segmentation mask annotations.
 
         Matching is based on image paths and, when necessary, bounding boxes or image IDs.
@@ -162,7 +168,9 @@ class MaskReader(Mapping):
             ids.append(candidates[0] if candidates else None)
         return ids
 
-    def _source_mask(self, key, image_size, bbox=None):
+    def _source_mask(
+        self, key: str, image_size: tuple[int, int], bbox: Sequence[float] | str | None = None
+    ) -> np.ndarray | None:
         """Restores a segmentation mask to the original image coordinates.
 
         Args:
@@ -207,11 +215,11 @@ class MaskReader(Mapping):
         return canvas
 
 
-def _path(value):
+def _path(value: str | Path) -> str:
     return posixpath.normpath(str(value).replace("\\", "/"))
 
 
-def _vector(value, length):
+def _vector(value: Sequence[float] | np.ndarray | str | None, length: int) -> np.ndarray | None:
     if value is None or value is pd.NA:
         return None
     if isinstance(value, str):
@@ -220,7 +228,7 @@ def _vector(value, length):
     return values if values.shape == (length,) and np.isfinite(values).all() else None
 
 
-def _bbox_to_xyxy(bbox):
+def _bbox_to_xyxy(bbox: Sequence[float] | np.ndarray | str | None) -> np.ndarray | None:
     bbox = _vector(bbox, 4)
     if bbox is None:
         return None
@@ -228,7 +236,7 @@ def _bbox_to_xyxy(bbox):
     return np.array([x, y, x + width, y + height])
 
 
-def _same_shape(box, size, tolerance=0.01):
+def _same_shape(box: np.ndarray, size: np.ndarray, tolerance: float = 0.01) -> bool:
     box_width = box[2] - box[0]
     box_height = box[3] - box[1]
     if box_width <= 0 or box_height <= 0:
@@ -237,7 +245,7 @@ def _same_shape(box, size, tolerance=0.01):
     return abs(expected_width - size[0]) <= max(1, tolerance * size[0])
 
 
-def _has_segmentation(value):
+def _has_segmentation(value: Segmentation) -> bool:
     """Checks whether a segmentation annotation is available.
 
     Args:
@@ -257,7 +265,9 @@ def _has_segmentation(value):
     return bool(pd.notna(value))
 
 
-def _decode_segmentation(segmentation, image_size, *, root=None):
+def _decode_segmentation(
+    segmentation: Segmentation, image_size: tuple[int, int], *, root: str | Path | None = None
+) -> np.ndarray | None:
     """Decodes a segmentation annotation into a Boolean mask.
 
     Supports polygons, COCO RLE, mask images, and NumPy arrays.
@@ -308,7 +318,7 @@ def _decode_segmentation(segmentation, image_size, *, root=None):
     return mask.astype(bool)
 
 
-def _load_mask(dataset, idx, image_size):
+def _load_mask(dataset: WildlifeDataset, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
     """Loads a segmentation mask for a given image.
 
     Native annotations are preferred over generated masks.
