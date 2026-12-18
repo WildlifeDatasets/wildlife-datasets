@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import utils
 from .dataset_image import MASK_VIEWS, VIEWS, DatasetImage, apply_view
-from .masks import MaskReader, _has_segmentation, _load_mask
+from .masks import MaskReader, _decode_segmentation, _has_segmentation
 
 logger = logging.getLogger(__name__)
 
@@ -171,13 +171,31 @@ class WildlifeDataset:
     def load_item(self, idx: int) -> DatasetImage:
         """Load the item at positional index `idx` without any view."""
         img = self.get_image(idx)
-        mask = None
-        if self.masks:
-            mask = _load_mask(self, idx, img.size)
+        mask = self._get_mask(idx, img.size)
         img = img.convert("RGB")
         label = self.df[self.col_label].iloc[idx]
         bbox = self._get_bbox(idx)
         return DatasetImage(img, mask, label, bbox, idx)
+
+    def _get_mask(self, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
+        if not self.masks:
+            return None
+        row = self.df.iloc[idx]
+        original = row.get("segmentation")
+        if _has_segmentation(original):
+            return _decode_segmentation(original, image_size, root=self.root)
+        key = self._generated_mask_id(row)
+        if key is None:
+            return None
+        return self._mask_reader._source_mask(key, image_size, bbox=row.get("bbox"))
+
+    def _generated_mask_id(self, row: pd.Series) -> str | None:
+        if self._mask_reader is None:
+            return None
+        key = row["mask_id"]
+        if pd.isna(key) or not self._mask_reader.is_present(key):
+            return None
+        return key
 
     def _get_bbox(self, idx: int) -> list[float] | None:
         if "bbox" not in self.df.columns:
@@ -248,9 +266,9 @@ class WildlifeDataset:
         return bool(self.df["mask_id"].notna().any())
 
     def has_mask(self, idx: int) -> bool:
-        """Check native/published annotation availability without reading mask pixels.
+        """Check original/generated mask availability without reading mask pixels.
 
-        Native annotation presence is checked, not file existence or mask
+        Original annotation presence is checked, not file existence or mask
         validity; indexing reports missing files or malformed data.
         """
         if not self.masks:
@@ -258,10 +276,7 @@ class WildlifeDataset:
         row = self.df.iloc[idx]
         if _has_segmentation(row.get("segmentation")):
             return True
-        if self._mask_reader is None:
-            return False
-        key = row["mask_id"]
-        return bool(pd.notna(key) and self._mask_reader.is_present(key))
+        return self._generated_mask_id(row) is not None
 
     def get_subset(self, idx: list[int] | list[bool] | pd.Series | pd.Index) -> WildlifeDataset:
         """Returns a subset of the class.

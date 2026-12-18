@@ -6,7 +6,6 @@ import posixpath
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -14,9 +13,6 @@ from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
 
 from .utils import parse_bbox_mask
-
-if TYPE_CHECKING:
-    from .datasets import WildlifeDataset
 
 Segmentation = list | tuple | dict | str | Path | np.ndarray | float | None
 
@@ -295,10 +291,10 @@ def _decode_segmentation(
     elif isinstance(segmentation, np.ndarray) and segmentation.ndim == 2:
         mask = segmentation
         if not np.isfinite(mask).all() or not np.isin(mask, [0, 1, 255]).all():
-            raise ValueError("Native array masks must be binary (0/1 or 0/255).")
+            raise ValueError("Original array masks must be binary (0/1 or 0/255).")
     elif isinstance(segmentation, dict):
         if tuple(segmentation.get("size", ())) != (height, width):
-            raise ValueError("Native mask size differs from the source image size.")
+            raise ValueError("Original mask size differs from the source image size.")
         rle = segmentation
         if isinstance(rle.get("counts"), (list, np.ndarray)):
             rle = mask_utils.frPyObjects(rle, height, width)
@@ -308,39 +304,11 @@ def _decode_segmentation(
         if np.isscalar(polygons[0]):
             polygons = [polygons]
         if any(len(polygon) < 6 or len(polygon) % 2 or not np.isfinite(polygon).all() for polygon in polygons):
-            raise ValueError("Native polygons need at least three finite (x, y) points.")
+            raise ValueError("Original polygons need at least three finite (x, y) points.")
         rles = mask_utils.frPyObjects([list(polygon) for polygon in polygons], height, width)
         mask = mask_utils.decode(mask_utils.merge(rles))
     else:
-        raise ValueError("Unrecognized native segmentation; use polygons, COCO RLE, a mask path, or a 2-D array.")
+        raise ValueError("Unrecognized original segmentation; use polygons, COCO RLE, a mask path, or a 2-D array.")
     if mask.shape != (height, width):
-        raise ValueError(f"Native mask shape {mask.shape} differs from source image shape {(height, width)}.")
+        raise ValueError(f"Original mask shape {mask.shape} differs from source image shape {(height, width)}.")
     return mask.astype(bool)
-
-
-def _load_mask(dataset: WildlifeDataset, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
-    """Loads a segmentation mask for a given image.
-
-    Native annotations are preferred over generated masks.
-
-    Args:
-        dataset (WildlifeDataset): Dataset containing the image.
-        idx (int): Position of the image in the dataset.
-        image_size (tuple): Image dimensions (width, height).
-
-    Returns:
-        np.ndarray or None: Boolean mask aligned with the image,
-            or None if no mask is available.
-    """
-    row = dataset.df.iloc[idx]
-    native = row.get("segmentation")
-    has_native = _has_segmentation(native)
-    if not has_native:
-        if dataset._mask_reader is None:
-            return None
-        key = row["mask_id"]
-        if pd.isna(key) or not dataset._mask_reader.is_present(key):
-            return None
-    if has_native:
-        return _decode_segmentation(native, image_size, root=dataset.root)
-    return dataset._mask_reader._source_mask(key, image_size, bbox=row.get("bbox"))
