@@ -8,19 +8,19 @@ Both sources are accessible through the same interface, making it easy to work w
 
 ## Loading Segmentation Masks
 
-Original masks are part of the dataset and are always loaded. Generated masks are downloaded by `get_masks()` and used only when the dataset is created with `masks=True`:
+Original masks are part of the dataset and are always loaded. Generated masks are downloaded by `download_masks()` and then used automatically:
 
 ```python
 from wildlife_datasets import datasets
 
 root = "data/NyalaData"
 datasets.NyalaData.get_data(root)
-datasets.NyalaData.get_masks()
+datasets.NyalaData.download_masks()
 
-dataset = datasets.NyalaData(root, masks=True)
+dataset = datasets.NyalaData(root)
 ```
 
-If the images are already downloaded, only `get_masks()` is needed. The generated masks are stored in the Hugging Face cache and not in `root`.
+If the images are already downloaded, only `download_masks()` is needed. The generated masks are stored in the Hugging Face cache and not in `root`. Calling `download_masks()` again downloads updated masks if there are any.
 If an image has an original mask, it is always preferred to the generated one.
 The [metadata table](metadata.md) shows which datasets have original and generated masks.
 
@@ -52,29 +52,36 @@ positions = [i for i in range(len(dataset)) if dataset.has_mask(i)]
 item = dataset[positions[0]]
 ```
 
-> **Note**: `dataset[i]` always returns an item. If `transform` is set, for example `transform="bbox_mask"`, it is applied to the image and the mask together, so they stay aligned.
+> **Note**: `dataset[i]` always returns an item. If `transform` is set, for example `transform="foreground_crop"`, it is applied to the image and the mask together, so they stay aligned.
 
 ## Generating Image Views
 
 Segmentation masks can be used to isolate the animal, remove it from the scene, or extract its silhouette. WildlifeDatasets provides these views directly through the dataset item:
 
 ```python
-foreground = item.foreground
-background = item.background
-silhouette = item.silhouette
+foreground = item.foreground().image
+background = item.background().image
+silhouette = item.silhouette().image
 ```
 
-| Property | Description |
+| Method | Description |
 |---|---|
-| `.foreground` | Animal foreground with the background removed. |
-| `.background` | Background with the animal removed. |
-| `.shortcut` | Same as `.background`. |
-| `.silhouette` | Black silhouette of the animal. |
+| `.foreground()` | Animal foreground with the background removed. |
+| `.background()` | Background with the animal removed. |
+| `.silhouette()` | Black silhouette of the animal. |
+| `.foreground_crop()` | Same as `.foreground()`, cropped to the mask. |
+| `.background_crop()` | Same as `.background()`, cropped to the mask. |
 | `.cfr_views` | Dictionary containing the full, foreground, shortcut, and silhouette views. |
 
-All views are returned as RGB PIL images. Removed regions are replaced with a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`.
+The methods return a new item with the transformed image and mask, so they can be chained. Removed regions are replaced with a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`. A different color can be set by `fill`, for example `item.foreground(fill=(0, 0, 0))`. Images without a mask are returned unchanged.
 
-For [CFR and SSI evaluation](cfr.md), all four views can be accessed together:
+The same names can be passed as `transform`, so that the view is applied to every loaded item:
+
+```python
+dataset = datasets.NyalaData(root, transform="foreground_crop")
+```
+
+For [CFR and SSI evaluation](cfr.md), all four views can be accessed together. The shortcut view is the same as `.background()`. Since the views would be the same as the full image, images without a mask raise an error here:
 
 ```python
 views = item.cfr_views
@@ -114,18 +121,17 @@ flipped_image = ImageOps.mirror(image)
 flipped_mask = np.fliplr(mask).copy()
 ```
 
-To apply such a transformation automatically when loading items, subclass `ItemTransform` and pass it to the dataset:
+To apply such a transformation automatically when loading items, wrap a function in `ItemTransform` and pass it to the dataset. Unlike ordinary transforms, which receive only the image, it receives the whole item:
 
 ```python
 from dataclasses import replace
-from wildlife_datasets.datasets.transforms import ItemTransform
+from wildlife_datasets.datasets import ItemTransform
 
-class Flip(ItemTransform):
-    def __call__(self, item):
-        mask = None if item.mask is None else np.fliplr(item.mask).copy()
-        return replace(item, image=ImageOps.mirror(item.image), mask=mask, bbox=None)
+def flip(item):
+    mask = None if item.mask is None else np.fliplr(item.mask).copy()
+    return replace(item, image=ImageOps.mirror(item.image), mask=mask, bbox=None)
 
-dataset = datasets.NyalaData(root, transform=[Flip(), "bbox_mask"])
+dataset = datasets.NyalaData(root, transform=[ItemTransform(flip), "foreground_crop"])
 ```
 
 When resizing masks, use nearest-neighbor interpolation to preserve their binary values.

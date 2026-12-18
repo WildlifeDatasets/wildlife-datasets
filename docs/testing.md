@@ -37,9 +37,10 @@ The test `real_data/test_real_datasets.py` loads every dataset from `datasets.na
 - the dataset loads without an error,
 - the dataset is not empty,
 - its number of rows, its first five `image_id`s and its number of original masks match the snapshot stored in `real_data/real_datasets_snapshot.json`,
+- several of its images can be loaded and are not empty or of a single color,
 - several of its original masks can be loaded and fit the images.
 
-For datasets with [generated masks](masks.md), a second test checks that several of the masks can be loaded and that their number is not lower than in the snapshot. It may be higher because new masks may be published at any time. The masks must be downloaded by `get_masks()` beforehand.
+For datasets with [generated masks](masks.md), a second test checks that several of the masks can be loaded and that their number is not lower than in the snapshot. It may be higher because new masks may be published at any time. The masks must be downloaded by `download_masks()` beforehand.
 
 Datasets with the `load_keypoints` or `load_segmentation` argument are loaded with these annotations enabled. A dataset whose data are missing fails the test.
 

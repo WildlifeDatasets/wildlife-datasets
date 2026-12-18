@@ -98,9 +98,12 @@ query, database = extractor(dataset_query), extractor(dataset_database)
 similarity_function = CosineSimilarity()
 similarity = similarity_function(query, database)
 
-classifier = KnnClassifier(k=1, database_labels=dataset_database.labels_string)
+labels_database = dataset_database.df["identity"].astype(str).to_numpy()
+labels_query = dataset_query.df["identity"].astype(str).to_numpy()
+
+classifier = KnnClassifier(k=1, database_labels=labels_database)
 predictions = classifier(similarity)
-accuracy = np.mean(dataset_query.labels_string == predictions)
+accuracy = np.mean(labels_query == predictions)
 ```
 
 or for [model finetuning](https://wildlifedatasets.github.io/wildlife-tools/training/):
@@ -112,7 +115,7 @@ from wildlife_tools.train import ArcFaceLoss, BasicTrainer
 
 embedding_size = len(query[0][0])
 objective = ArcFaceLoss(
-    num_classes=dataset.num_classes,
+    num_classes=dataset.df["identity"].nunique(),
     embedding_size=embedding_size,
     margin=0.5,
     scale=64
