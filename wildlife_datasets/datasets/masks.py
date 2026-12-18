@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from huggingface_hub import hf_hub_download
+from huggingface_hub.utils import LocalEntryNotFoundError
 from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
 
@@ -72,9 +74,6 @@ class MaskReader(Mapping):
             MaskReader or None: Reader containing the available masks,
                 or None if `local_files_only` is set and the masks are not cached.
         """
-
-        from huggingface_hub import hf_hub_download
-        from huggingface_hub.utils import LocalEntryNotFoundError
 
         owner, repo, folder = path.split("/", 2)
         try:

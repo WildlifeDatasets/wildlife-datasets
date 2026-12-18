@@ -41,7 +41,6 @@ dependencies = [
     "kaggle",
     "pyinaturalist",
     "requests",
-    "huggingface_hub",
 ]
 
 [project.optional-dependencies]
