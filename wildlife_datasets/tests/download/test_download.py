@@ -39,7 +39,7 @@ def test_download_additional_data(cls: type[datasets.WildlifeDataset]) -> None:
         assert cls.masks_url is None, f"{cls.__name__}: masks_url is set but the snapshot has no generated masks"
         return
     cls.download_additional_data()
-    reader = MaskReader.from_hub(cls.masks_url, local_files_only=True)
+    reader = MaskReader.from_cache(cls.masks_url)
     assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
 

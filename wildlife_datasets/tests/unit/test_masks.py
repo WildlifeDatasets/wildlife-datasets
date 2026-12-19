@@ -8,6 +8,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 import pycocotools.mask as mask_coco
+from huggingface_hub.utils import LocalEntryNotFoundError
 from PIL import Image
 
 from wildlife_datasets.datasets import WildlifeDataset
@@ -111,7 +112,7 @@ class MasksTestCase(unittest.TestCase):
 
     def build(self, df: pd.DataFrame, records: list[dict] | None, **kwargs) -> WildlifeDataset:
         reader = None if records is None else make_reader(self.root, records)
-        with mock.patch.object(MaskReader, "from_hub", return_value=reader):
+        with mock.patch.object(MaskReader, "from_cache", return_value=reader):
             return Animals(self.root, df=df, **kwargs)
 
 
@@ -124,11 +125,15 @@ class TestChoosingMasks(MasksTestCase):
         self.assertTrue(dataset[1].mask.all())
 
     def test_constructor_does_not_download(self) -> None:
-        with mock.patch.object(MaskReader, "from_hub", return_value=None) as from_hub:
+        with mock.patch(
+            "wildlife_datasets.datasets.core.masks.hf_hub_download",
+            side_effect=LocalEntryNotFoundError("not cached"),
+        ) as hf_hub_download:
             dataset = Animals(self.root, df=self.make_df())
         self.assertFalse(dataset.masks)
         self.assertIsNone(dataset[0].mask)
-        for call in from_hub.call_args_list:
+        self.assertTrue(hf_hub_download.call_args_list)
+        for call in hf_hub_download.call_args_list:
             self.assertTrue(call.kwargs["local_files_only"])
 
     def test_original_masks_are_used_by_default(self) -> None:

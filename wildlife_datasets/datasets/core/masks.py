@@ -23,8 +23,8 @@ class MaskReader(Mapping):
     """Loads segmentation masks and their metadata.
 
     Masks are indexed by annotation ID and decoded on demand.
-    The masks can be loaded from a local directory or downloaded
-    from Hugging Face using `from_hub`.
+    The masks can be loaded from a local directory or from
+    the Hugging Face cache using `from_cache`.
     """
 
     def __init__(self, path: str | Path) -> None:
@@ -62,17 +62,19 @@ class MaskReader(Mapping):
             raise ValueError("Mask and metadata acceptance flags differ.")
 
     @classmethod
-    def from_hub(cls, path: str, local_files_only: bool = False) -> MaskReader | None:
-        """Loads segmentation masks from Hugging Face.
+    def from_cache(cls, path: str) -> MaskReader | None:
+        """Loads segmentation masks from the Hugging Face cache.
+
+        Nothing is downloaded. The masks are downloaded into the cache by
+        `WildlifeDataset.download_additional_data`.
 
         Args:
             path (str): Hugging Face dataset repository followed by the folder with the masks,
                 for example `imageomics/cfr-wildlife-masks/data/NyalaData`.
-            local_files_only (bool, optional): Whether to use only cached files.
 
         Returns:
             MaskReader or None: Reader containing the available masks,
-                or None if `local_files_only` is set and the masks are not cached.
+                or None if the masks are not cached.
         """
 
         owner, repo, folder = path.split("/", 2)
@@ -82,12 +84,10 @@ class MaskReader(Mapping):
                     repo_id=f"{owner}/{repo}",
                     filename=f"{folder}/{name}",
                     repo_type="dataset",
-                    local_files_only=local_files_only,
+                    local_files_only=True,
                 )
         except LocalEntryNotFoundError:
-            if local_files_only:
-                return None
-            raise
+            return None
         return cls(Path(file_name).parent)
 
     def __getitem__(self, key: str) -> np.ndarray | None:

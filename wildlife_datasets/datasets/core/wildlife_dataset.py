@@ -259,7 +259,7 @@ class WildlifeDataset:
         """Match `rows` to the downloaded masks and report whether any row has a match."""
         if self.masks_url is None:
             return False
-        reader = MaskReader.from_hub(self.masks_url, local_files_only=True)
+        reader = MaskReader.from_cache(self.masks_url)
         if reader is None:
             return False
         ids = reader.match(rows, path_col=self.col_path)
