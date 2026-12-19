@@ -7,6 +7,7 @@ import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
+from .downloads import DownloadURL
 
 
 summary = {
@@ -37,7 +38,7 @@ summary = {
 }
 
 
-class BirdIndividualID(WildlifeDataset):
+class BirdIndividualID(DownloadURL, WildlifeDataset):
     download_mode = "manual"
     summary = summary
     prefix1 = "Original_pictures"
@@ -50,10 +51,6 @@ class BirdIndividualID(WildlifeDataset):
         exception_text = """Dataset must be downloaded manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#birdindividualid"""
         raise RuntimeError(exception_text)
-
-    @classmethod
-    def _extract(cls):
-        utils.extract_archive(cls.archive, delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
         """
