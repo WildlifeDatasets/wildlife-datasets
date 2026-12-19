@@ -79,7 +79,7 @@
       "3",
       "4"
     ],
-    "generated_masks": null,
+    "generated_masks": 4619,
     "length": 4619,
     "original_masks": 0
   },
@@ -103,7 +103,7 @@
       "0001b84cf55cb42a",
       "0001e15353597c63"
     ],
-    "generated_masks": null,
+    "generated_masks": 52132,
     "length": 52434,
     "original_masks": 0
   },
@@ -703,7 +703,7 @@
       "abejsg",
       "abnqwb"
     ],
-    "generated_masks": null,
+    "generated_masks": 2080,
     "length": 2080,
     "original_masks": 0
   },

@@ -47,4 +47,14 @@ nohup bash scripts/segmented_masks/run.sh > masks_run.log 2>&1 &
 
 ## Results
 
-TBD
+| Dataset | Images | With mask | Match score (median / min) |
+|---|---|---|---|
+| `SealID` | 2080 | 2080 (100%) | 1.000 / 1.000 |
+| `BirdIndividualID` | 52434 | 52132 (99.4%) | 0.999 / 0.701 |
+| `BalearicLizard` | 4619 | 4619 (100%) | 1.000 / 0.980 |
+
+- `SealID`: the segmented images have the same size as the originals, so placement is exact.
+- `BalearicLizard`: some segmented images are rotated by 90° compared to the originals; they are matched after rotation.
+- `BirdIndividualID`: 302 images have no mask.
+  - 300 `no_match` (252 sociable weavers, 48 zebra finches): the crop does not match the original image, typically because it was cut from a neighbouring frame of the same burst or from a resized copy.
+  - 2 `not_segmented`: the crop has no black background.

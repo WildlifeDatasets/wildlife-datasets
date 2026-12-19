@@ -25,6 +25,7 @@ If an image has an original mask, it is always preferred to the generated one.
 The [metadata table](metadata.md) shows which datasets have original and generated masks.
 
 > **Note**: The generated masks are predictions of [SAM3](https://github.com/facebookresearch/sam3) and were not all manually verified. Some of them may be imprecise or select a wrong animal.
+> The masks for BalearicLizard, BirdIndividualID and SealID were instead derived from the segmented images provided by the dataset authors.
 
 ## Accessing Segmentation Masks
 
