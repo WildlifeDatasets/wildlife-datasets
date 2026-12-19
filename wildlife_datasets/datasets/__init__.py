@@ -11,7 +11,6 @@ from .animal_clef import (
 )
 from .atrw import ATRW, ATRWv2
 from .balearic_lizard import BalearicLizard, BalearicLizardSegmented
-from .beluga_id import BelugaID, BelugaIDv2
 from .bird_individual_id import BirdIndividualID, BirdIndividualIDSegmented
 from .bristol_gorillas_2020 import BristolGorillas2020
 from .brown_bear_heads import BrownBearHeads
@@ -37,16 +36,13 @@ from .elpephants import ELPephants
 from .fin_id import FinID20
 from .friesian_cattle import FriesianCattle2015, FriesianCattle2015v2, FriesianCattle2017
 from .gcn_id import GCN_ID
-from .giraffe_zebra_id import GiraffeZebraID
 from .giraffes import Giraffes
 from .gorilla_watch import GorillaWatchWild, GorillaZooBerlin
 from .happy_whale import HappyWhale
 from .holstein_cattle_recognition import HolsteinCattleRecognition
 from .hula_painted_frogs import HulaPaintedFrogs
 from .humpback_whale_id import HumpbackWhaleID
-from .hyena_id import HyenaID2022
 from .ipanda import IPanda50
-from .leopard_id import LeopardID2022
 from .lion_data import LionData
 from .macaque_faces import MacaqueFaces
 from .melops import Melops
@@ -72,8 +68,8 @@ from .spotted import LeopardID102, SpottedHyenaID109, SpottedHyenaID415
 from .stripe_spotter import StripeSpotter
 from .turtles_of_smsrc import TurtlesOfSMSRC
 from .turtlewatch_egypt import TurtlewatchEgypt_Citizen, TurtlewatchEgypt_Master, TurtlewatchEgypt_New
-from .whaleshark_id import WhaleSharkID
 from .wild_raptor_id import WildRaptorID
+from .wildme import BelugaID, BelugaIDv2, GiraffeZebraID, HyenaID2022, LeopardID2022, WhaleSharkID
 from .wildlife_reid_10k import WildlifeReID10k
 from .zakynthos_turtles import ZakynthosTurtles
 from .zindi_turtle_recall import ZindiTurtleRecall
