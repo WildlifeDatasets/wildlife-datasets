@@ -5,35 +5,33 @@ import pandas as pd
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/southernprovinceturtles",
-    "url": "https://www.kaggle.com/datasets/wildlifedatasets/southernprovinceturtles",
-    "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
-    "cite": "adam2024exploiting",
-    "animals": {"green turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2024,
-    "n_images": 481,
-    "n_images_identified": 481,
-    "n_individuals": 51,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "short",
-    "size": 55,
-    "description": "SouthernProvinceTurtles is a collection of green sea turtles photos from two different sources in Southern Province, Sri Lanka. The first one comes from nesting turtles in the beaches Rekawa and Batigama, the seocnd one from multiple rescue centers in the southern coast of Sri Lanka. There is a significant shift between those two. The first source contains generally difficult photos taken with the red light in the night while the second source contains much simple photos.",
-    "processing": "Kaggle required",
-}
-
 
 class SouthernProvinceTurtles(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/southernprovinceturtles",
+        "url": "https://www.kaggle.com/datasets/wildlifedatasets/southernprovinceturtles",
+        "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
+        "cite": "adam2024exploiting",
+        "animals": {"green turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2024,
+        "n_images": 481,
+        "n_images_identified": 481,
+        "n_individuals": 51,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "short",
+        "size": 55,
+        "description": "SouthernProvinceTurtles is a collection of green sea turtles photos from two different sources in Southern Province, Sri Lanka. The first one comes from nesting turtles in the beaches Rekawa and Batigama, the seocnd one from multiple rescue centers in the southern coast of Sri Lanka. There is a significant shift between those two. The first source contains generally difficult photos taken with the red light in the night while the second source contains much simple photos.",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "wildlifedatasets/southernprovinceturtles"
     kaggle_type = "datasets"
 

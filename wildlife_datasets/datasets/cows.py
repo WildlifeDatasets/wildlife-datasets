@@ -7,36 +7,34 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Non-Commercial Government Licence for public sector information",
-    "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
-    "url": "https://data.bris.ac.uk/data/dataset/4vnrca7qw1642qlwxjadp87h7",
-    "publication_url": "https://arxiv.org/abs/2105.01938",
-    "cite": "gao2021towards",
-    "animals": {"cow"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2021,
-    "n_images": 8670,
-    "n_images_identified": 8670,
-    "n_individuals": 179,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "1 month",
-    "size": 18881,
-    "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
-    "modifications": "Labels fixed",
-}
-
 
 class Cows2021(DownloadURL, WildlifeDataset):
     outdated_dataset = True
-    summary = summary
+    summary = {
+        "licenses": "Non-Commercial Government Licence for public sector information",
+        "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+        "url": "https://data.bris.ac.uk/data/dataset/4vnrca7qw1642qlwxjadp87h7",
+        "publication_url": "https://arxiv.org/abs/2105.01938",
+        "cite": "gao2021towards",
+        "animals": {"cow"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2021,
+        "n_images": 8670,
+        "n_images_identified": 8670,
+        "n_individuals": 179,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "1 month",
+        "size": 18881,
+        "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
+        "modifications": "Labels fixed",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/Cows2021"
     url = "https://data.bris.ac.uk/datasets/tar/4vnrca7qw1642qlwxjadp87h7.zip"
     archive = "4vnrca7qw1642qlwxjadp87h7.zip"

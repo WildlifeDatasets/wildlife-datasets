@@ -40,14 +40,12 @@ The metadata can be added by adding a dictionary as a class attribute. Its descr
 import pandas as pd
 from wildlife_datasets.datasets import WildlifeDataset
 
-summary = {
-    'n_images': 4,
-    'n_images_identified': 4,
-    'n_individuals': 2,
-}
-
 class Test(WildlifeDataset):
-    summary = summary
+    summary = {
+        'n_images': 4,
+        'n_images_identified': 4,
+        'n_individuals': 2,
+    }
 
     def create_catalogue(self) -> pd.DataFrame:
         df = pd.DataFrame({

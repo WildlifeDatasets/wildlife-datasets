@@ -8,59 +8,33 @@ from .core.downloads import DownloadKaggle
 from .core.utils import parse_bbox_mask
 from .core.wildlife_dataset import WildlifeDataset
 
-summary_2022 = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022",
-    "url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022",
-    "publication_url": "https://openaccess.thecvf.com/content/WACV2024/html/Adam_SeaTurtleID2022_A_Long-Span_Dataset_for_Reliable_Sea_Turtle_Re-Identification_WACV_2024_paper.html",
-    "cite": "adam2024seaturtleid2022",
-    "animals": {"loggerhead turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2022,
-    "n_images": 8729,
-    "n_images_identified": 8729,
-    "n_individuals": 438,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "12 years",
-    "size": 2000,
-    "description": "SeaTurtleID is a novel large-scale dataset of Mediterranean loggerhead sea turtles. These turtles are well-suited to photo-identification due to their unique scale patterns, which can be used to identify individual turtles and remain stable throughout their lives. These patterns are found on the lateral and dorsal sides of the turtle's head and differ between the left and right sides of the same turtle.\n\nThe dataset contains photographs continuously captured over 12 years, from 2010 to 2021. With 7774 photographs and 400 individuals, the dataset represents the most extensive publicly available dataset for sea turtle identification in the wild. The images are uncropped, with various backgrounds and each have time stamp of capture. Approximately 90% of photographs have size 5472×3648 pixels, the average photograph size is 5289×3546 pixels, while the head occupies on average 639×551 pixels. The photographs were captured using three different cameras with various accessories and taken from various distances at depths ranging from 1 to 8 meters, with most taken at less than 5 meters deep.\n\nThe annotation of individual identities for the SeaTurtleID dataset was done manually by an experienced curator and validated by automatic reidentification methods. Head segmentation masks and corresponding bounding boxes were generated using a combination of manual and machine annotation.",
-    "processing": "Kaggle required",
-}
-
-summary_heads = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads",
-    "url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads",
-    "publication_url": "https://openaccess.thecvf.com/content/WACV2024/html/Adam_SeaTurtleID2022_A_Long-Span_Dataset_for_Reliable_Sea_Turtle_Re-Identification_WACV_2024_paper.html",
-    "cite": "adam2024seaturtleid2022",
-    "animals": {"loggerhead turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2022,
-    "n_images": 7582,
-    "n_images_identified": 7582,
-    "n_individuals": 400,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "9 years",
-    "size": 425,
-}
-
 
 class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
-    summary = summary_2022
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022",
+        "url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022",
+        "publication_url": "https://openaccess.thecvf.com/content/WACV2024/html/Adam_SeaTurtleID2022_A_Long-Span_Dataset_for_Reliable_Sea_Turtle_Re-Identification_WACV_2024_paper.html",
+        "cite": "adam2024seaturtleid2022",
+        "animals": {"loggerhead turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2022,
+        "n_images": 8729,
+        "n_images_identified": 8729,
+        "n_individuals": 438,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "12 years",
+        "size": 2000,
+        "description": "SeaTurtleID is a novel large-scale dataset of Mediterranean loggerhead sea turtles. These turtles are well-suited to photo-identification due to their unique scale patterns, which can be used to identify individual turtles and remain stable throughout their lives. These patterns are found on the lateral and dorsal sides of the turtle's head and differ between the left and right sides of the same turtle.\n\nThe dataset contains photographs continuously captured over 12 years, from 2010 to 2021. With 7774 photographs and 400 individuals, the dataset represents the most extensive publicly available dataset for sea turtle identification in the wild. The images are uncropped, with various backgrounds and each have time stamp of capture. Approximately 90% of photographs have size 5472×3648 pixels, the average photograph size is 5289×3546 pixels, while the head occupies on average 639×551 pixels. The photographs were captured using three different cameras with various accessories and taken from various distances at depths ranging from 1 to 8 meters, with most taken at less than 5 meters deep.\n\nThe annotation of individual identities for the SeaTurtleID dataset was done manually by an experienced curator and validated by automatic reidentification methods. Head segmentation masks and corresponding bounding boxes were generated using a combination of manual and machine annotation.",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "wildlifedatasets/seaturtleid2022"
     kaggle_type = "datasets"
 
@@ -135,7 +109,29 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
 
 
 class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
-    summary = summary_heads
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads",
+        "url": "https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads",
+        "publication_url": "https://openaccess.thecvf.com/content/WACV2024/html/Adam_SeaTurtleID2022_A_Long-Span_Dataset_for_Reliable_Sea_Turtle_Re-Identification_WACV_2024_paper.html",
+        "cite": "adam2024seaturtleid2022",
+        "animals": {"loggerhead turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2022,
+        "n_images": 7582,
+        "n_images_identified": 7582,
+        "n_individuals": 400,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "9 years",
+        "size": 425,
+    }
     kaggle_url = "wildlifedatasets/seaturtleidheads"
     kaggle_type = "datasets"
 

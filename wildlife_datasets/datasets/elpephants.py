@@ -6,36 +6,34 @@ import pandas as pd
 from .core import utils
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
-    "url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
-    "publication_url": "https://openaccess.thecvf.com/content_ICCVW_2019/html/CVWC/Korschens_ELPephants_A_Fine-Grained_Dataset_for_Elephant_Re-Identification_ICCVW_2019_paper.html",
-    "cite": "korschens2019elpephants",
-    "animals": {"elephant"},
-    "animals_simple": "elephants",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2019,
-    "n_images": 2078,
-    "n_images_identified": 2078,
-    "n_individuals": 274,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": False,
-    "span": "14 years",
-    "size": 625,
-    "description": "This elephant dataset was provided by researchers from the Elephant Listening Project (ELP) at the Cornell University Ithaca, who are conducting research on forest elephants visiting the Dzanga bai clearing in the Dzanga-Ndoki National Park in the Central African Republic. It was devised for re-identification of elephants that have been documented before. The images have been taken over a range of about 15 years.",
-    "processing": "Manual download",
-}
-
 
 class ELPephants(WildlifeDataset):
     download_mode = "manual"
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
+        "url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
+        "publication_url": "https://openaccess.thecvf.com/content_ICCVW_2019/html/CVWC/Korschens_ELPephants_A_Fine-Grained_Dataset_for_Elephant_Re-Identification_ICCVW_2019_paper.html",
+        "cite": "korschens2019elpephants",
+        "animals": {"elephant"},
+        "animals_simple": "elephants",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2019,
+        "n_images": 2078,
+        "n_images_identified": 2078,
+        "n_individuals": 274,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": False,
+        "span": "14 years",
+        "size": 625,
+        "description": "This elephant dataset was provided by researchers from the Elephant Listening Project (ELP) at the Cornell University Ithaca, who are conducting research on forest elephants visiting the Dzanga bai clearing in the Dzanga-Ndoki National Park in the Central African Republic. It was devised for re-identification of elephants that have been documented before. The images have been taken over a range of about 15 years.",
+        "processing": "Manual download",
+    }
     archive = "ELPephant (elephant ID system).zip"
 
     @classmethod

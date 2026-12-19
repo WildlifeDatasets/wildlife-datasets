@@ -5,35 +5,33 @@ import pandas as pd
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/zakynthosturtles",
-    "url": "https://www.kaggle.com/datasets/wildlifedatasets/zakynthosturtles",
-    "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
-    "cite": "adam2024exploiting",
-    "animals": {"loggerhead turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2024,
-    "n_images": 160,
-    "n_images_identified": 160,
-    "n_individuals": 40,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "2.5 years",
-    "size": 826,
-    "description": "See the description in [SeaTurtleID2022](#seaturtleid2022).",
-    "processing": "Kaggle required",
-}
-
 
 class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/zakynthosturtles",
+        "url": "https://www.kaggle.com/datasets/wildlifedatasets/zakynthosturtles",
+        "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
+        "cite": "adam2024exploiting",
+        "animals": {"loggerhead turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2024,
+        "n_images": 160,
+        "n_images_identified": 160,
+        "n_individuals": 40,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "2.5 years",
+        "size": 826,
+        "description": "See the description in [SeaTurtleID2022](#seaturtleid2022).",
+        "processing": "Kaggle required",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/ZakynthosTurtles"
     kaggle_url = "wildlifedatasets/zakynthosturtles"
     kaggle_type = "datasets"

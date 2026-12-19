@@ -6,35 +6,33 @@ import pandas as pd
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/reunionturtles",
-    "url": "https://www.kaggle.com/datasets/wildlifedatasets/reunionturtles",
-    "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
-    "cite": "adam2024exploiting",
-    "animals": {"green turtle", "hawksbill turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2024,
-    "n_images": 336,
-    "n_images_identified": 336,
-    "n_individuals": 84,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "4.2 years",
-    "size": 32,
-    "description": "This dataset consists of photographs taken between 2007 and 2024 on Reunion Island, a French territory in the Indian Ocean (21°0'S, 55°30'E), whose shallow waters are known to be a development and foraging ground for green and hawksbill turtles. Photographs were taken by recreational divers as part of a citizen science programme with no specific associated protocols (no specific viewing angle or distance). Citizens shared their photographs whenever they wished with scientists for further analysis. All photographs are turtle head profiles taken during the same encounter and are stored in the TORSOOI database.",
-    "processing": "Kaggle required",
-}
-
 
 class ReunionTurtles(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/datasets/wildlifedatasets/reunionturtles",
+        "url": "https://www.kaggle.com/datasets/wildlifedatasets/reunionturtles",
+        "publication_url": "https://www.biorxiv.org/content/10.1101/2024.09.13.612839",
+        "cite": "adam2024exploiting",
+        "animals": {"green turtle", "hawksbill turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2024,
+        "n_images": 336,
+        "n_images_identified": 336,
+        "n_individuals": 84,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "4.2 years",
+        "size": 32,
+        "description": "This dataset consists of photographs taken between 2007 and 2024 on Reunion Island, a French territory in the Indian Ocean (21°0'S, 55°30'E), whose shallow waters are known to be a development and foraging ground for green and hawksbill turtles. Photographs were taken by recreational divers as part of a citizen science programme with no specific associated protocols (no specific viewing angle or distance). Citizens shared their photographs whenever they wished with scientists for further analysis. All photographs are turtle head profiles taken during the same encounter and are stored in the TORSOOI database.",
+        "processing": "Kaggle required",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/ReunionTurtles"
     kaggle_url = "wildlifedatasets/reunionturtles"
     kaggle_type = "datasets"

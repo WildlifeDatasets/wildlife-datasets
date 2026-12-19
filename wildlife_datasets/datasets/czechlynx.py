@@ -6,34 +6,32 @@ from .core.downloads import DownloadKaggle
 from .core.utils import parse_bbox_mask
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
-    "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
-    "cite": "picek2026czechlynx",
-    "animals": {"lynx"},
-    "animals_simple": "lynxes",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 37440,
-    "n_images_identified": 37440,
-    "n_individuals": 219,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "15 years",
-    "size": 13000,
-}
-
 
 class CzechLynx(DownloadKaggle, WildlifeDataset):
     outdated_dataset = True
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
+        "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
+        "cite": "picek2026czechlynx",
+        "animals": {"lynx"},
+        "animals_simple": "lynxes",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 37440,
+        "n_images_identified": 37440,
+        "n_individuals": 219,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "15 years",
+        "size": 13000,
+    }
     kaggle_url = "picekl/czechlynx"
     kaggle_type = "datasets"
 
@@ -104,36 +102,33 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
         return self.finalize_catalogue(df)
 
 
-summary_v2 = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
-    "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
-    "cite": "picek2026czechlynx",
-    "animals": {"lynx"},
-    "animals_simple": "lynxes",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 39760,
-    "n_images_identified": 39760,
-    "n_individuals": 319,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "15 years",
-    "size": 11000,
-    "description": "The CzechLynx dataset includes real camera-trap photographs and synthetic samples of the Eurasian lynx (Lynx lynx), organized around three computer-vision tasks: individual identification, pose estimation, and instance segmentation. It spans more than 15 years and covers two regions in Central Europe (Southwest Bohemia and the Western Carpathians).\nCzechLynx includes 39,760 camera trap images annotated with segmentation masks, identity labels, and 20-point skeletons and covers 319 unique individuals across 15 years of systematic monitoring in two geographically distinct regions: Southwest Bohemia and the Western Carpathians. To increase the data variability, we create a complementary synthetic set with more than 100k photorealistic images generated via a Unity-based pipeline and diffusion-driven text-to-texture modeling, covering diverse environments, poses, and coat-pattern variations. To allow testing generalization across spatial and temporal domains, we define three tailored evaluation protocols/splits: (i) geo-aware, (ii) time-aware open-set, and (iii) time-aware closed-set.",
-    "processing": "Kaggle required",
-}
-
-
 class CzechLynxv2(CzechLynx):
     outdated_dataset = False
-    summary = summary_v2
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://www.kaggle.com/datasets/picekl/czechlynx/",
+        "publication_url": "https://www.nature.com/articles/s41597-026-06853-9",
+        "cite": "picek2026czechlynx",
+        "animals": {"lynx"},
+        "animals_simple": "lynxes",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 39760,
+        "n_images_identified": 39760,
+        "n_individuals": 319,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "15 years",
+        "size": 11000,
+        "description": "The CzechLynx dataset includes real camera-trap photographs and synthetic samples of the Eurasian lynx (Lynx lynx), organized around three computer-vision tasks: individual identification, pose estimation, and instance segmentation. It spans more than 15 years and covers two regions in Central Europe (Southwest Bohemia and the Western Carpathians).\nCzechLynx includes 39,760 camera trap images annotated with segmentation masks, identity labels, and 20-point skeletons and covers 319 unique individuals across 15 years of systematic monitoring in two geographically distinct regions: Southwest Bohemia and the Western Carpathians. To increase the data variability, we create a complementary synthetic set with more than 100k photorealistic images generated via a Unity-based pipeline and diffusion-driven text-to-texture modeling, covering diverse environments, poses, and coat-pattern variations. To allow testing generalization across spatial and temporal domains, we define three tailored evaluation protocols/splits: (i) geo-aware, (ii) time-aware open-set, and (iii) time-aware closed-set.",
+        "processing": "Kaggle required",
+    }
 
     def create_catalogue(self, split: str = "split-geo_aware") -> pd.DataFrame:
         """

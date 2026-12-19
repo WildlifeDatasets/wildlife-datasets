@@ -6,35 +6,33 @@ from .core.downloads import DownloadKaggle
 from .core.utils import keypoints_to_dict, parse_bbox_mask
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "url": "https://www.kaggle.com/datasets/jonaschu/rotwildid-faces",
-    "publication_url": "",
-    "cite": "",
-    "animals": {"red deer"},
-    "animals_simple": "deers",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "n_images": 1012,
-    "n_images_identified": 1012,
-    "n_individuals": 59,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": True,
-    "span": "unknown",
-    "size": 183,
-    "description": "A face re-identification dataset for red deer (Cervus elaphus) collected in the wild in northern Germany. The dataset is intended for training and evaluating individual-identification (re-ID) models in the metric-learning setting — given two face crops, decide whether they show the same individual.",
-    "processing": "Kaggle required",
-}
-
 
 class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "url": "https://www.kaggle.com/datasets/jonaschu/rotwildid-faces",
+        "publication_url": "",
+        "cite": "",
+        "animals": {"red deer"},
+        "animals_simple": "deers",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 1012,
+        "n_images_identified": 1012,
+        "n_individuals": 59,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": True,
+        "span": "unknown",
+        "size": 183,
+        "description": "A face re-identification dataset for red deer (Cervus elaphus) collected in the wild in northern Germany. The dataset is intended for training and evaluating individual-identification (re-ID) models in the metric-learning setting — given two face crops, decide whether they show the same individual.",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "jonaschu/rotwildid-faces"
     kaggle_type = "datasets"
     keypoint_names = ("right_eye", "left_eye", "nose")

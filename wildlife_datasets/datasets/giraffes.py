@@ -8,35 +8,33 @@ from tqdm import tqdm
 from .core import utils
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": None,
-    "licenses_url": None,
-    "url": "ftp://pbil.univ-lyon1.fr/pub/datasets/miele2021",
-    "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13577",
-    "cite": "miele2021revisiting",
-    "animals": {"giraffe"},
-    "animals_simple": "giraffes",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2021,
-    "n_images": 1393,
-    "n_images_identified": 1393,
-    "n_individuals": 178,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "unknown",
-    "size": 1719,
-    "description": "",
-}
-
 
 class Giraffes(WildlifeDataset):
     download_mode = "auto"
-    summary = summary
+    summary = {
+        "licenses": None,
+        "licenses_url": None,
+        "url": "ftp://pbil.univ-lyon1.fr/pub/datasets/miele2021",
+        "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13577",
+        "cite": "miele2021revisiting",
+        "animals": {"giraffe"},
+        "animals_simple": "giraffes",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2021,
+        "n_images": 1393,
+        "n_images_identified": 1393,
+        "n_individuals": 178,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "unknown",
+        "size": 1719,
+        "description": "",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/Giraffes"
     host = "pbil.univ-lyon1.fr"
     remote_root = "/pub/datasets/miele2021"

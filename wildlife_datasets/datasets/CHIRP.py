@@ -10,34 +10,32 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "custom license",
-    "licenses_url": "https://edmond.mpg.de/file.xhtml?fileId=345213&version=2.0&toolType=PREVIEW",
-    "url": "https://doi.org/10.17617/3.GVO4LG",
-    "publication_url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Chan_CHIRP_dataset_towards_long-term_individual-level_behavioral_monitoring_of_bird_populations_CVPR_2026_paper.pdf",
-    "cite": "chan2026chirp",
-    "animals": {"Siberian Jay"},
-    "animals_simple": "birds",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "n_images": 402750,
-    "n_images_identified": 402750,
-    "n_individuals": 182,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": True,
-    "cropped": True,
-    "span": "3 years",
-    "size": 19964,
-    "description": "The CHIRP video Re-ID dataset is part of a larger dataset covering a range of computer vision tasks, including object detection, keypoint estimation and action recognition of a wild population of Siberian Jays (*Perisoreus infaustus*) in Swedish Laplands. The video Re-ID dataset contains 16,109 samples across 183 unique individuals, on average 89 samples per individuals spanning multiple years. Each sample consists of 25 frames (1 second) for video re-id. All birds in the dataset are fitted with a unique combination of 3-4 colour rings on their legs, which can aid individual identification.",
-}
-
 
 class CHIRP(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "custom license",
+        "licenses_url": "https://edmond.mpg.de/file.xhtml?fileId=345213&version=2.0&toolType=PREVIEW",
+        "url": "https://doi.org/10.17617/3.GVO4LG",
+        "publication_url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Chan_CHIRP_dataset_towards_long-term_individual-level_behavioral_monitoring_of_bird_populations_CVPR_2026_paper.pdf",
+        "cite": "chan2026chirp",
+        "animals": {"Siberian Jay"},
+        "animals_simple": "birds",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 402750,
+        "n_images_identified": 402750,
+        "n_individuals": 182,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": True,
+        "cropped": True,
+        "span": "3 years",
+        "size": 19964,
+        "description": "The CHIRP video Re-ID dataset is part of a larger dataset covering a range of computer vision tasks, including object detection, keypoint estimation and action recognition of a wild population of Siberian Jays (*Perisoreus infaustus*) in Swedish Laplands. The video Re-ID dataset contains 16,109 samples across 183 unique individuals, on average 89 samples per individuals spanning multiple years. Each sample consists of 25 frames (1 second) for video re-id. All birds in the dataset are fitted with a unique combination of 3-4 colour rings on their legs, which can aid individual identification.",
+    }
     outdated_dataset = False
     url = "https://edmond.mpg.de/api/access/datafile/345079"
     archive = "ReID.zip"

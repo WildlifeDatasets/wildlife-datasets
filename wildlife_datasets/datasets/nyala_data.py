@@ -7,34 +7,32 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": None,
-    "licenses_url": None,
-    "url": "https://github.com/tvanzyl/wildlife_reidentification",
-    "publication_url": "https://ieeexplore.ieee.org/abstract/document/9311574",
-    "cite": "dlamini2020automated",
-    "animals": {"nyala"},
-    "animals_simple": "nyalas",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2020,
-    "n_images": 1942,
-    "n_images_identified": 1942,
-    "n_individuals": 237,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "unknown",
-    "size": 495,
-    "description": "See the description in [LionData](#liondata).",
-}
-
 
 class NyalaData(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": None,
+        "licenses_url": None,
+        "url": "https://github.com/tvanzyl/wildlife_reidentification",
+        "publication_url": "https://ieeexplore.ieee.org/abstract/document/9311574",
+        "cite": "dlamini2020automated",
+        "animals": {"nyala"},
+        "animals_simple": "nyalas",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2020,
+        "n_images": 1942,
+        "n_images_identified": 1942,
+        "n_individuals": 237,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "unknown",
+        "size": 495,
+        "description": "See the description in [LionData](#liondata).",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/NyalaData"
     url = "https://github.com/tvanzyl/wildlife_reidentification/archive/refs/heads/main.zip"
     archive = "main.zip"

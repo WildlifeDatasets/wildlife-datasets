@@ -9,37 +9,35 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": None,
-    "licenses_url": None,
-    "url": "https://github.com/AndreCFerreira/Bird_individualID",
-    "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13436",
-    "cite": "ferreira2020deep",
-    "animals": {"sociable weaver", "zebra finch", "great tit"},
-    "animals_simple": "birds",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2019,
-    "n_images": 52434,
-    "n_images_identified": 51934,
-    "n_individuals": 50,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": False,
-    "span": "15 days",
-    "size": 70656,
-    "description": "BirdIndividualID is a collection of three separate bird datasets: sociable weavers at Benfontein Nature Reserve in Kimberley, South Africa, wild great tits in Möggingen, Germany and captive zebra finches at the same place. The individuals of sociable weavers and great tits were fitted with PIT-tags as nestlings, or when trapped in mist-nets as adults. The collection of labelled pictures in the wild was automated by combining RFID technology, single-board computers (Raspberry Pi), Pi cameras and artificial feeders. The authors fitted RFID antenna to small perches placed in front of bird feeders filled with seeds. The RFID data logger was then directly connected to a Raspberry Pi with a camera. When the RFID data logger detected a bird, it sent the individual's PIT-tag code to the Raspberry Pi, which took a picture. The cages of captive zebra finches were divided into equally sized partitions with a net, allowing us to take pictures from individual birds without completely socially isolating them. Besides the full images, they provided segmentated images of all birds. This is the only dataset, where authors admitted that part of the labels are wrong. This stemmed from the automatic procedure of labelling, where multiple birds sometimes entered the artificial feeder and the camera took a picture of the wrong bird. They manually checked the sociable weaver images and 4.4% images were confirmed to be mislabelled.",
-    "processing": "Manual download",
-    "modifications": "Few images removed",
-}
-
 
 class BirdIndividualID(DownloadURL, WildlifeDataset):
     download_mode = "manual"
-    summary = summary
+    summary = {
+        "licenses": None,
+        "licenses_url": None,
+        "url": "https://github.com/AndreCFerreira/Bird_individualID",
+        "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13436",
+        "cite": "ferreira2020deep",
+        "animals": {"sociable weaver", "zebra finch", "great tit"},
+        "animals_simple": "birds",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2019,
+        "n_images": 52434,
+        "n_images_identified": 51934,
+        "n_individuals": 50,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": False,
+        "span": "15 days",
+        "size": 70656,
+        "description": "BirdIndividualID is a collection of three separate bird datasets: sociable weavers at Benfontein Nature Reserve in Kimberley, South Africa, wild great tits in Möggingen, Germany and captive zebra finches at the same place. The individuals of sociable weavers and great tits were fitted with PIT-tags as nestlings, or when trapped in mist-nets as adults. The collection of labelled pictures in the wild was automated by combining RFID technology, single-board computers (Raspberry Pi), Pi cameras and artificial feeders. The authors fitted RFID antenna to small perches placed in front of bird feeders filled with seeds. The RFID data logger was then directly connected to a Raspberry Pi with a camera. When the RFID data logger detected a bird, it sent the individual's PIT-tag code to the Raspberry Pi, which took a picture. The cages of captive zebra finches were divided into equally sized partitions with a net, allowing us to take pictures from individual birds without completely socially isolating them. Besides the full images, they provided segmentated images of all birds. This is the only dataset, where authors admitted that part of the labels are wrong. This stemmed from the automatic procedure of labelling, where multiple birds sometimes entered the artificial feeder and the camera took a picture of the wrong bird. They manually checked the sociable weaver images and 4.4% images were confirmed to be mislabelled.",
+        "processing": "Manual download",
+        "modifications": "Few images removed",
+    }
     masks_url = "BVRA/wildlife-datasets-annotations/masks/BirdIndividualID"
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"

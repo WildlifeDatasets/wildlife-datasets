@@ -8,37 +8,35 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "url": "https://doi.org/10.25405/data.ncl.c.4982342",
-    "publication_url": "https://arxiv.org/abs/2005.13359",
-    "cite": "trotter2020ndd20",
-    "animals": {"Northumberland dolphin"},
-    "animals_simple": "dolphins",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2020,
-    "n_images": 6102,
-    "n_images_identified": 2657,
-    "n_individuals": 82,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "7 years",
-    "size": 2441,
-    "description": "The Northumberland Dolphin Dataset 2020 (NDD20), is a challenging image dataset as in contains both above and under water photos of two dolphin species taken between 2011 and 2018. The datasets contains both images taken both above and below water. Below water collection efforts consisted of 36 opportunistic surveys of the Farne Deeps. Above water efforts consisted of 27 surveys along a stretch of the Northumberland coast. Above water photographs were taken using a camera from the deck of a small rigid inflatable boat on days of fair weather and good sea conditions. Below water images are screen grabs from high-definition video footage taken with cameras again under good sea conditions. Individuals in the above water images are identified using the structure of the dolphin's dorsal fin. Below water images are less common, but provide additional features for identification such as general colouring, unique body markings, scarring and patterns formed by injury or skin disease. The images contains multiple annotations including dolphin species and approximately 14% of above water images contain segmentation mask for the dolphin fin.",
-    "processing": "Manual download",
-}
-
 
 class NDD20(DownloadURL, WildlifeDataset):
     download_mode = "manual"
     outdated_dataset = True
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "url": "https://doi.org/10.25405/data.ncl.c.4982342",
+        "publication_url": "https://arxiv.org/abs/2005.13359",
+        "cite": "trotter2020ndd20",
+        "animals": {"Northumberland dolphin"},
+        "animals_simple": "dolphins",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2020,
+        "n_images": 6102,
+        "n_images_identified": 2657,
+        "n_individuals": 82,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "7 years",
+        "size": 2441,
+        "description": "The Northumberland Dolphin Dataset 2020 (NDD20), is a challenging image dataset as in contains both above and under water photos of two dolphin species taken between 2011 and 2018. The datasets contains both images taken both above and below water. Below water collection efforts consisted of 36 opportunistic surveys of the Farne Deeps. Above water efforts consisted of 27 surveys along a stretch of the Northumberland coast. Above water photographs were taken using a camera from the deck of a small rigid inflatable boat on days of fair weather and good sea conditions. Below water images are screen grabs from high-definition video footage taken with cameras again under good sea conditions. Individuals in the above water images are identified using the structure of the dolphin's dorsal fin. Below water images are less common, but provide additional features for identification such as general colouring, unique body markings, scarring and patterns formed by injury or skin disease. The images contains multiple annotations including dolphin species and approximately 14% of above water images contain segmentation mask for the dolphin fin.",
+        "processing": "Manual download",
+    }
     url = "https://data.ncl.ac.uk/ndownloader/files/22774175"
     archive = "NDD20.zip"
 

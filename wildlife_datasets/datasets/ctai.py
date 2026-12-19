@@ -7,35 +7,33 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://github.com/cvjena/chimpanzee_faces/blob/master/README.md",
-    "url": "https://github.com/cvjena/chimpanzee_faces",
-    "publication_url": "https://link.springer.com/chapter/10.1007/978-3-319-45886-1_5",
-    "cite": "freytag2016chimpanzee",
-    "animals": {"chimpanzee"},
-    "animals_simple": "chimpanzees",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2016,
-    "n_images": 5078,
-    "n_images_identified": 4662,
-    "n_individuals": 71,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": True,
-    "span": "unknown",
-    "size": 634,
-    "description": "CTai and CZoo datasets contain cropped chimpanzee faces. CZoo originates from a collaboration of the authors with animal researchers in Leipzig. Provided images are of high quality, are well exposed, and are taken without strong blurring artifacts. The images are complemented by biologically meaningful keypoints (centers of eyes, mouth, and earlobes) together with information about age and gender. CTai consists of recordings of chimpanzees living in the Taï National Park in Côte d'Ivoire. The image quality differs heavily and the annotation quality of additional information is not as high as for CZoo. CTai contains typos in six individuals (such as Woodstiock instead of the correct Woodstock), which we corrected. The unknown individuals were labelled as *Adult*, which we fixed as well.",
-    "modifications": "Labels fixed",
-}
-
 
 class CTai(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://github.com/cvjena/chimpanzee_faces/blob/master/README.md",
+        "url": "https://github.com/cvjena/chimpanzee_faces",
+        "publication_url": "https://link.springer.com/chapter/10.1007/978-3-319-45886-1_5",
+        "cite": "freytag2016chimpanzee",
+        "animals": {"chimpanzee"},
+        "animals_simple": "chimpanzees",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2016,
+        "n_images": 5078,
+        "n_images_identified": 4662,
+        "n_individuals": 71,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": True,
+        "span": "unknown",
+        "size": 634,
+        "description": "CTai and CZoo datasets contain cropped chimpanzee faces. CZoo originates from a collaboration of the authors with animal researchers in Leipzig. Provided images are of high quality, are well exposed, and are taken without strong blurring artifacts. The images are complemented by biologically meaningful keypoints (centers of eyes, mouth, and earlobes) together with information about age and gender. CTai consists of recordings of chimpanzees living in the Taï National Park in Côte d'Ivoire. The image quality differs heavily and the annotation quality of additional information is not as high as for CZoo. CTai contains typos in six individuals (such as Woodstiock instead of the correct Woodstock), which we corrected. The unknown individuals were labelled as *Adult*, which we fixed as well.",
+        "modifications": "Labels fixed",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/CTai"
     url = "https://github.com/cvjena/chimpanzee_faces/archive/refs/heads/master.zip"
     archive = "master.zip"

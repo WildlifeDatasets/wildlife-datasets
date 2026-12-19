@@ -8,36 +8,34 @@ import pandas as pd
 from .core import utils
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": None,
-    "licenses_url": None,
-    "url": "https://github.com/iPandaDateset/iPanda-50",
-    "publication_url": "https://ieeexplore.ieee.org/abstract/document/9347819",
-    "cite": "wang2021giant",
-    "animals": {"great panda"},
-    "animals_simple": "pandas",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2021,
-    "n_images": 6874,
-    "n_images_identified": 6874,
-    "n_individuals": 50,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "unknown",
-    "size": 929,
-    "description": "The authors collected giant panda streaming videos from the Panda Channel, which contains daily routine videos of pandas at different ages. The identity annotations are provided by professional zookeepers and breeders. The authors manually selected images with various illuminations, viewpoints, postures, and occlusions. In addition, they manually cropped out each individual panda with a tight bounding box and provided additional eye annotations.",
-    "modifications": "Few image renamed",
-}
-
 
 class IPanda50(WildlifeDataset):
     download_mode = "auto"
-    summary = summary
+    summary = {
+        "licenses": None,
+        "licenses_url": None,
+        "url": "https://github.com/iPandaDateset/iPanda-50",
+        "publication_url": "https://ieeexplore.ieee.org/abstract/document/9347819",
+        "cite": "wang2021giant",
+        "animals": {"great panda"},
+        "animals_simple": "pandas",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2021,
+        "n_images": 6874,
+        "n_images_identified": 6874,
+        "n_individuals": 50,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "unknown",
+        "size": 929,
+        "description": "The authors collected giant panda streaming videos from the Panda Channel, which contains daily routine videos of pandas at different ages. The identity annotations are provided by professional zookeepers and breeders. The authors manually selected images with various illuminations, viewpoints, postures, and occlusions. In addition, they manually cropped out each individual panda with a tight bounding box and provided additional eye annotations.",
+        "modifications": "Few image renamed",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/IPanda50"
     downloads = [
         ("https://drive.google.com/uc?id=1nkh-g6a8JvWy-XsMaZqrN2AXoPlaXuFg", "iPanda50-images.zip"),

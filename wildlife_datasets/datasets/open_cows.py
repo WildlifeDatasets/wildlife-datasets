@@ -6,34 +6,32 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Non-Commercial Government Licence for public sector information",
-    "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
-    "url": "https://data.bris.ac.uk/data/dataset/10m32xl88x2b61zlkkgz3fml17",
-    "publication_url": "https://www.sciencedirect.com/science/article/pii/S0168169921001514",
-    "cite": "andrew2021visual",
-    "animals": {"cow"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2020,
-    "n_images": 4736,
-    "n_images_identified": 4736,
-    "n_individuals": 46,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "short",
-    "size": 2272,
-    "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
-}
-
 
 class OpenCows2020(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Non-Commercial Government Licence for public sector information",
+        "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+        "url": "https://data.bris.ac.uk/data/dataset/10m32xl88x2b61zlkkgz3fml17",
+        "publication_url": "https://www.sciencedirect.com/science/article/pii/S0168169921001514",
+        "cite": "andrew2021visual",
+        "animals": {"cow"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2020,
+        "n_images": 4736,
+        "n_images_identified": 4736,
+        "n_individuals": 46,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "short",
+        "size": 2272,
+        "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/OpenCows2020"
     url = "https://data.bris.ac.uk/datasets/tar/10m32xl88x2b61zlkkgz3fml17.zip"
     archive = "10m32xl88x2b61zlkkgz3fml17.zip"

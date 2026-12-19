@@ -6,34 +6,32 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Community Data License Agreement – Permissive, Version 1.0",
-    "licenses_url": "https://cdla.dev/permissive-1-0/",
-    "url": "https://lila.science/sea-star-re-id-2023/",
-    "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.14278",
-    "cite": "wahltinez2024open",
-    "animals": {"sea star"},
-    "animals_simple": "sea stars",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2023,
-    "n_images": 2187,
-    "n_images_identified": 2187,
-    "n_individuals": 95,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "short",
-    "size": 1689,
-    "description": "This dataset contains 1204 images of 39 individual Asterias rubens sea stars and 983 images of 56 individual Anthenea australiae sea stars. For the ASRU data set, images were taken on five distinct days. For the ANAU data set, images were taken in three locations (sunlight, shaded, naturalistic exhibit) on the same day. The photos were taken in a water tank.",
-}
-
 
 class SeaStarReID2023(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Community Data License Agreement – Permissive, Version 1.0",
+        "licenses_url": "https://cdla.dev/permissive-1-0/",
+        "url": "https://lila.science/sea-star-re-id-2023/",
+        "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.14278",
+        "cite": "wahltinez2024open",
+        "animals": {"sea star"},
+        "animals_simple": "sea stars",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2023,
+        "n_images": 2187,
+        "n_images_identified": 2187,
+        "n_individuals": 95,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "short",
+        "size": 1689,
+        "description": "This dataset contains 1204 images of 39 individual Asterias rubens sea stars and 983 images of 56 individual Anthenea australiae sea stars. For the ASRU data set, images were taken on five distinct days. For the ANAU data set, images were taken in three locations (sunlight, shaded, naturalistic exhibit) on the same day. The photos were taken in a water tank.",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/SeaStarReID2023"
     url = "https://storage.googleapis.com/public-datasets-lila/sea-star-re-id/sea-star-re-id.zip"
     archive = "sea-star-re-id.zip"

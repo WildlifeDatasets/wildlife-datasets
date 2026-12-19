@@ -6,38 +6,6 @@ import pandas as pd
 from .core import utils
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "url": "https://lila.science/datasets/atrw",
-    "publication_url": "https://arxiv.org/abs/1906.05586",
-    "cite": "li2019atrw",
-    "animals": {"amur tiger"},
-    "animals_simple": "tigers",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2019,
-    "n_images": 5415,
-    "n_images_identified": 5415,
-    "n_individuals": 182,
-    "wild": False,
-    "clear_photos": False,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": False,
-    "span": "short",
-    "size": 1760,
-    "description": "The ATRW (Amur Tiger Re-identification in the Wild) dataset was collected with the help of WWF in ten zoos in China. The images were extracted from videos. Besides tiger re-identification, the dataset can also be used for tiger detection and pose estimation.",
-}
-
-summary_v2 = {
-    **summary,
-    "n_images": 3651,
-    "n_images_identified": 3651,
-    "modifications": "Duplicated test crops removed; their keypoints moved to the full images",
-}
-
 
 def _shift_keypoints(
     keypoints: dict[str, tuple[float, float]] | None, bbox: list[float]
@@ -50,7 +18,30 @@ def _shift_keypoints(
 class ATRW(WildlifeDataset):
     outdated_dataset = True
     download_mode = "auto"
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "url": "https://lila.science/datasets/atrw",
+        "publication_url": "https://arxiv.org/abs/1906.05586",
+        "cite": "li2019atrw",
+        "animals": {"amur tiger"},
+        "animals_simple": "tigers",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2019,
+        "n_images": 5415,
+        "n_images_identified": 5415,
+        "n_individuals": 182,
+        "wild": False,
+        "clear_photos": False,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": False,
+        "span": "short",
+        "size": 1760,
+        "description": "The ATRW (Amur Tiger Re-identification in the Wild) dataset was collected with the help of WWF in ten zoos in China. The images were extracted from videos. Besides tiger re-identification, the dataset can also be used for tiger detection and pose estimation.",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/ATRW"
     url = "https://github.com/cvwc2019/ATRWEvalScript/archive/refs/heads/main.zip"
     archive = "main.zip"
@@ -224,7 +215,12 @@ class ATRW(WildlifeDataset):
 
 class ATRWv2(ATRW):
     outdated_dataset = False
-    summary = summary_v2
+    summary = {
+        **ATRW.summary,
+        "n_images": 3651,
+        "n_images_identified": 3651,
+        "modifications": "Duplicated test crops removed; their keypoints moved to the full images",
+    }
 
     def create_catalogue(self) -> pd.DataFrame:
         """

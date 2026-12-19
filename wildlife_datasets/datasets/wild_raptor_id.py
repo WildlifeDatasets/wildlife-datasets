@@ -6,34 +6,32 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://zenodo.org/records/16731160",
-    "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954125003887",
-    "cite": "guo2025individual",
-    "animals": {"eagle"},
-    "animals_simple": "eagles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 14817,
-    "n_images_identified": 14817,
-    "n_individuals": 47,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": False,
-    "from_video": True,
-    "cropped": True,
-    "span": "1 month",
-    "size": 2600,
-    "description": "The dataset was gathered using the DS-2TD91LY-AFG model PTZ camera, which can detect subjects up to 6.7 km away, making it well-suited for monitoring white-tailed eagles across wide regions. The camera provides a resolution of 1920×1080 pixels and supports multiple encoding options such as H.264, H.265, Smart264, Smart265, and MJPEG, ensuring high-quality and efficient video recording. In December 2022, a total of 131 video clips were captured, featuring 47 distinct white-tailed eagles, forming a comprehensive dataset for testing and refining the identification model. The authors proposed multiple splits based on a video-level partitioning approach.",
-}
-
 
 class WildRaptorID(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://zenodo.org/records/16731160",
+        "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954125003887",
+        "cite": "guo2025individual",
+        "animals": {"eagle"},
+        "animals_simple": "eagles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 14817,
+        "n_images_identified": 14817,
+        "n_individuals": 47,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": False,
+        "from_video": True,
+        "cropped": True,
+        "span": "1 month",
+        "size": 2600,
+        "description": "The dataset was gathered using the DS-2TD91LY-AFG model PTZ camera, which can detect subjects up to 6.7 km away, making it well-suited for monitoring white-tailed eagles across wide regions. The camera provides a resolution of 1920×1080 pixels and supports multiple encoding options such as H.264, H.265, Smart264, Smart265, and MJPEG, ensuring high-quality and efficient video recording. In December 2022, a total of 131 video clips were captured, featuring 47 distinct white-tailed eagles, forming a comprehensive dataset for testing and refining the identification model. The authors proposed multiple splits based on a video-level partitioning approach.",
+    }
     url = "https://zenodo.org/records/16731160/files/wild_raptor_id.zip?download=1"
     archive = "wild_raptor_id.zip"
 

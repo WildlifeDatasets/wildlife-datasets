@@ -6,31 +6,6 @@ from .core.downloads import DownloadURL
 from .core.utils import find_images, parse_bbox_mask, xyxy_to_xywh
 from .core.wildlife_dataset import WildlifeDataset
 
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://zenodo.org/records/18000809",
-    "publication_url": "https://bmva-archive.org.uk/bmvc/2025/assets/workshops/MVCC/Paper_13/paper.pdf",
-    "cite": "rosa2025gcn",
-    "animals": {"great crested newt"},
-    "animals_simple": "newts",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 1232,
-    "n_images_identified": 1232,
-    "n_individuals": 197,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "1 month",
-    "size": 805,
-    "description": "GCN_ID contains images of great crested newts (Triturus cristatus), a protected amphibian species in Europe, whose individuals can be identified by the unique orange-yellow underbelly markings with black blotches. The newts were live-captured by funnel traps in eight ponds near Cambridge, UK, during surveys between May and June 2024. The captured newts were placed in a small transparent container, which was inverted to photograph the underbelly by a smartphone at different angles and lighting levels. The dataset contains 1,232 images of 206 individuals, together with bounding boxes and segmentation masks obtained by GroundingDINO and SAM-2. The original release also contains videos, which are not included.",
-}
-
 
 def convert_bbox(s: str | float) -> list[float] | None:
     if pd.isnull(s):
@@ -48,7 +23,30 @@ def convert_rle(s: str | float) -> dict | None:
 
 
 class GCN_ID(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://zenodo.org/records/18000809",
+        "publication_url": "https://bmva-archive.org.uk/bmvc/2025/assets/workshops/MVCC/Paper_13/paper.pdf",
+        "cite": "rosa2025gcn",
+        "animals": {"great crested newt"},
+        "animals_simple": "newts",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 1232,
+        "n_images_identified": 1232,
+        "n_individuals": 197,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "1 month",
+        "size": 805,
+        "description": "GCN_ID contains images of great crested newts (Triturus cristatus), a protected amphibian species in Europe, whose individuals can be identified by the unique orange-yellow underbelly markings with black blotches. The newts were live-captured by funnel traps in eight ponds near Cambridge, UK, during surveys between May and June 2024. The captured newts were placed in a small transparent container, which was inverted to photograph the underbelly by a smartphone at different angles and lighting levels. The dataset contains 1,232 images of 206 individuals, together with bounding boxes and segmentation masks obtained by GroundingDINO and SAM-2. The original release also contains videos, which are not included.",
+    }
     downloads = [
         ("https://zenodo.org/records/18000809/files/Raw_Data.zip?download=1", "Raw_Data.zip"),
         ("https://zenodo.org/records/18000809/files/metadata.csv?download=1", "metadata.csv"),
