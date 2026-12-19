@@ -1,13 +1,12 @@
-import logging
 import os
 import shutil
+import textwrap
 
 import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
 
-logger = logging.getLogger(__name__)
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
@@ -56,28 +55,9 @@ class SealID(WildlifeDataset):
         utils.extract_archive(os.path.join("SealID", "full images.zip"), delete=True)
         utils.extract_archive(os.path.join("SealID", "patches.zip"), delete=True)
 
-        # Create new folder for segmented images
-        folder_new = os.getcwd() + "Segmented"
-        if not os.path.exists(folder_new):
-            os.makedirs(folder_new)
-
-        # Move segmented images to new folder
-        folder_move = os.path.join("patches", "segmented")
-        shutil.move(folder_move, os.path.join(folder_new, folder_move))
-        folder_move = os.path.join("full images", "segmented_database")
-        shutil.move(folder_move, os.path.join(folder_new, folder_move))
-        folder_move = os.path.join("full images", "segmented_query")
-        shutil.move(folder_move, os.path.join(folder_new, folder_move))
-        file_copy = os.path.join("patches", "annotation.csv")
-        shutil.copy(file_copy, os.path.join(folder_new, file_copy))
-        file_copy = os.path.join("full images", "annotation.csv")
-        shutil.copy(file_copy, os.path.join(folder_new, file_copy))
-
     def create_catalogue(self) -> pd.DataFrame:
         """
         Create the catalogue DataFrame for the SealID dataset.
-
-        For SealIDSegmented, `path` points to the segmented images.
 
         Returns:
             pd.DataFrame: A dataframe containing one row per image.
@@ -108,21 +88,38 @@ class SealID(WildlifeDataset):
         return self.finalize_catalogue(df)
 
 
-class SealIDSegmented(SealID):
-    download_mode = "included"
-    prefix = "segmented_"
-    warning = """You are trying to download or extract a segmented dataset.
-        It is already included in its non-segmented version.
-        Skipping."""
+class SealIDSegmented:
+    message = textwrap.dedent(
+        """
+        SealIDSegmented was merged into SealID, which now provides the segmentation masks.
+        If you downloaded SealIDSegmented before, move its images back to SealID:
+
+            from wildlife_datasets import datasets
+            datasets.SealIDSegmented.move_to_base("data/SealIDSegmented", "data/SealID")
+
+        Then delete the remaining folder data/SealIDSegmented manually.
+        """
+    ).strip()
+    folders = [
+        os.path.join("full images", "segmented_database"),
+        os.path.join("full images", "segmented_query"),
+        os.path.join("patches", "segmented"),
+    ]
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise RuntimeError(self.message)
 
     @classmethod
-    def get_data(cls, *args, **kwargs):
-        logger.warning(cls.warning)
+    def get_data(cls, *args, **kwargs) -> None:
+        raise RuntimeError(cls.message)
 
     @classmethod
-    def _download(cls, *args, **kwargs):
-        logger.warning(cls.warning)
-
-    @classmethod
-    def _extract(cls, *args, **kwargs):
-        logger.warning(cls.warning)
+    def move_to_base(cls, root_segmented: str, root: str) -> None:
+        for folder in cls.folders:
+            target = os.path.join(root, folder)
+            if os.path.exists(target):
+                raise FileExistsError(f"{target} already exists. Nothing was moved.")
+        for folder in cls.folders:
+            source = os.path.join(root_segmented, folder)
+            target = os.path.join(root, folder)
+            shutil.move(source, target)

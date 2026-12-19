@@ -1,12 +1,11 @@
-import logging
 import os
+import textwrap
 
 import pandas as pd
 
 from .datasets import WildlifeDataset
 from .downloads import DownloadKaggle
 
-logger = logging.getLogger(__name__)
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
@@ -39,8 +38,6 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
     summary = summary
     kaggle_url = "roberalcaraz/baleariclizard"
     kaggle_type = "datasets"
-    root_prefix = "images"
-    convert_to_png = False
 
     def create_catalogue(self, metadata_filename: str = "curt_metadata.csv") -> pd.DataFrame:
         """Create the catalogue DataFrame expected by WildlifeDatasets and MegaDescriptor.
@@ -69,29 +66,22 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
         df = df.rename({"id": "identity"}, axis=1)
         df = df.drop(columns=["name"], errors="ignore")
         df["image_id"] = range(len(df))
-        df["path"] = self.root_prefix + os.path.sep + df["path"].str[12:]  # Strip data/images/
-        if self.convert_to_png:
-            df["path"] = df["path"].apply(lambda x: os.path.splitext(x)[0] + ".png")
+        df["path"] = "images" + os.path.sep + df["path"].str[12:]  # Strip data/images/
 
         return self.finalize_catalogue(df)
 
 
-class BalearicLizardSegmented(BalearicLizard):
-    download_mode = "included"
-    root_prefix = "images-segmented"
-    convert_to_png = True
-    warning = """You are trying to download or extract a segmented dataset.
-        It is already included in its non-segmented version.
-        Skipping."""
+class BalearicLizardSegmented:
+    message = textwrap.dedent(
+        """
+        BalearicLizardSegmented was merged into BalearicLizard, which now provides the segmentation masks.
+        No files need to be copied, use BalearicLizard with the same root.
+        """
+    ).strip()
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise RuntimeError(self.message)
 
     @classmethod
-    def get_data(cls, *args, **kwargs):
-        logger.warning(cls.warning)
-
-    @classmethod
-    def _download(cls):
-        logger.warning(cls.warning)
-
-    @classmethod
-    def _extract(cls):
-        logger.warning(cls.warning)
+    def get_data(cls, *args, **kwargs) -> None:
+        raise RuntimeError(cls.message)
