@@ -38,6 +38,7 @@ summary = {
 class SealID(WildlifeDataset):
     download_mode = "manual"
     summary = summary
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/SealID"
     prefix = "source_"
     archive = "22b5191e-f24b-4457-93d3-95797c900fc0_ui65zipk.zip"
 

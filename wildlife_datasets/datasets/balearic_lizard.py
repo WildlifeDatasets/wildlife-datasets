@@ -36,6 +36,7 @@ summary = {
 
 class BalearicLizard(DownloadKaggle, WildlifeDataset):
     summary = summary
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/BalearicLizard"
     kaggle_url = "roberalcaraz/baleariclizard"
     kaggle_type = "datasets"
 

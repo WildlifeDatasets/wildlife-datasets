@@ -41,6 +41,7 @@ summary = {
 class BirdIndividualID(DownloadURL, WildlifeDataset):
     download_mode = "manual"
     summary = summary
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/BirdIndividualID"
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
     url = "https://drive.google.com/uc?id=1YT4w8yF44D-y9kdzgF38z2uYbHfpiDOA"
