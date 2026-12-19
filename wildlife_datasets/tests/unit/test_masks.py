@@ -18,8 +18,11 @@ BOX_A = [1, 1, 4, 4]  # x, y, w, h
 BOX_B = [6, 2, 5, 5]
 
 
+MASKS_URL = "user/masks/data/Animals"
+
+
 class Animals(WildlifeDataset):
-    masks_url = "user/masks/data/Animals"
+    masks_url = None
 
 
 class AnimalsV2(Animals):
@@ -91,6 +94,9 @@ class MasksTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = self._tmp.name
+        patcher = mock.patch.object(Animals, "masks_url", MASKS_URL)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         for name in ("img0.png", "img1.png"):
             Image.new("RGB", IMG_SIZE, color=(255, 0, 0)).save(os.path.join(self.root, name))
 
@@ -212,10 +218,14 @@ class TestPlacingMasks(MasksTestCase):
 class TestGetMasks(unittest.TestCase):
     def test_masks_of_all_datasets_are_downloaded(self) -> None:
         for dataset_cls in [AnimalsV2, WildlifeDataset]:
-            with mock.patch("wildlife_datasets.datasets.core.wildlife_dataset.snapshot_download") as snapshot_download:
+            with (
+                mock.patch.object(Animals, "masks_url", MASKS_URL),
+                mock.patch("wildlife_datasets.datasets.core.wildlife_dataset.snapshot_download") as snapshot_download,
+            ):
                 dataset_cls.download_additional_data()
             repo_ids = [call.kwargs["repo_id"] for call in snapshot_download.call_args_list]
             self.assertIn("user/masks", repo_ids)
+            self.assertIn("imageomics/cfr-wildlife-masks", repo_ids)
 
 
 if __name__ == "__main__":
