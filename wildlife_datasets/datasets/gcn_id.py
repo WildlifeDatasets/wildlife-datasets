@@ -2,9 +2,9 @@ import os
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-from .utils import find_images, parse_bbox_mask, xyxy_to_xywh
+from .core.downloads import DownloadURL
+from .core.utils import find_images, parse_bbox_mask, xyxy_to_xywh
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",

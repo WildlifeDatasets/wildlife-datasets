@@ -4,9 +4,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-from .utils import parse_bbox_mask
+from .core.downloads import DownloadKaggle
+from .core.utils import parse_bbox_mask
+from .core.wildlife_dataset import WildlifeDataset
 
 summary_2022 = {
     "licenses": "Other",

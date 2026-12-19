@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 from datasets import load_dataset
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadHuggingFace
+from .core.downloads import DownloadHuggingFace
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",

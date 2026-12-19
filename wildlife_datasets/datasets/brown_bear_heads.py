@@ -3,8 +3,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",

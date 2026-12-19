@@ -3,9 +3,9 @@ import os
 import pandas as pd
 from PIL import Image
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
+from .core import utils
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",

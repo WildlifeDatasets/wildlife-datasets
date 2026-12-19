@@ -109,7 +109,7 @@ All exported datasets can be listed by
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_all
-print_array(['wildlife_datasets.datasets.datasets.' + dataset_name.__name__ for dataset_name in datasets.names_all]) # markdown-exec: hide
+print_array(['wildlife_datasets.datasets.' + dataset_name.__name__ for dataset_name in datasets.names_all]) # markdown-exec: hide
 ```
 
 !!! warning

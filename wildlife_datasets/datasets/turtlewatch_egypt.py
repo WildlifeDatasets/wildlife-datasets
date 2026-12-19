@@ -13,10 +13,10 @@ import requests
 from tqdm import tqdm
 
 from ..detection import load_segmentation as utils_load_segmentation
-from .datasets import WildlifeDataset, utils
-from .downloads import DownloadPrivate
-from .general import Dataset_Metadata
-from .utils import strip_suffixes
+from .core.downloads import DownloadPrivate
+from .core.general import Dataset_Metadata
+from .core.utils import strip_suffixes
+from .core.wildlife_dataset import WildlifeDataset, utils
 
 if TYPE_CHECKING:
     from docx.text.paragraph import Paragraph

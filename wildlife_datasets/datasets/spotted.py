@@ -6,8 +6,8 @@ import pandas as pd
 from huggingface_hub import hf_hub_download
 
 from ..splits import TimeProportionSplit
-from . import utils
-from .datasets import WildlifeDataset
+from .core import utils
+from .core.wildlife_dataset import WildlifeDataset
 
 summary_common = {
     "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",

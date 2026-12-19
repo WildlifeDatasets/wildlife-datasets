@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Other",

@@ -3,8 +3,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",

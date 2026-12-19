@@ -20,21 +20,23 @@ from .cattle_muzzle import CattleMuzzle
 from .chicks4free_id import Chicks4FreeID
 from .CHIRP import CHIRP
 from .cobra_re_identification_youngstock import CoBRAReIdentificationYoungstock
+from .core import utils
+from .core.dataset_image import DatasetImage
+from .core.downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
+from .core.general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
+from .core.utils import find_images, get_image, load_image
+from .core.wildlife_dataset import DatasetFactory, WildlifeDataset
 from .cow_dataset import CowDataset
 from .cows import Cows2021, Cows2021v2
 from .ctai import CTai
 from .czechlynx import CzechLynx, CzechLynxv2
 from .czoo import CZoo
-from .dataset_image import DatasetImage
-from .datasets import DatasetFactory, WildlifeDataset
 from .dog_face_net import DogFaceNet
-from .downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
 from .drosophila import Drosophila
 from .elpephants import ELPephants
 from .fin_id import FinID20
 from .friesian_cattle import FriesianCattle2015, FriesianCattle2015v2, FriesianCattle2017
 from .gcn_id import GCN_ID
-from .general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
 from .giraffe_zebra_id import GiraffeZebraID
 from .giraffes import Giraffes
 from .gorilla_watch import GorillaWatchWild, GorillaZooBerlin
@@ -70,7 +72,6 @@ from .spotted import LeopardID102, SpottedHyenaID109, SpottedHyenaID415
 from .stripe_spotter import StripeSpotter
 from .turtles_of_smsrc import TurtlesOfSMSRC
 from .turtlewatch_egypt import TurtlewatchEgypt_Citizen, TurtlewatchEgypt_Master, TurtlewatchEgypt_New
-from .utils import get_image, load_image
 from .whaleshark_id import WhaleSharkID
 from .wild_raptor_id import WildRaptorID
 from .wildlife_reid_10k import WildlifeReID10k

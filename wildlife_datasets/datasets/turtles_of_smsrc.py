@@ -4,8 +4,8 @@ import os
 import pandas as pd
 
 from ..detection import load_segmentation as utils_load_segmentation
-from .downloads import DownloadINaturalist
-from .general import Dataset_Metadata
+from .core.downloads import DownloadINaturalist
+from .core.general import Dataset_Metadata
 
 summary = {
     "licenses": "",

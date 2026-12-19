@@ -5,8 +5,8 @@ import re
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset, utils
-from .downloads import DownloadKaggle, DownloadURL
+from .core.downloads import DownloadKaggle, DownloadURL
+from .core.wildlife_dataset import WildlifeDataset, utils
 
 summary_2026 = {
     "licenses": "Other",

@@ -2,8 +2,8 @@ import os
 
 import pandas as pd
 
-from .datasets_wildme import WildlifeDatasetWildMe
-from .downloads import DownloadURL
+from .core.downloads import DownloadURL
+from .core.wildme import WildlifeDatasetWildMe
 
 summary = {
     "licenses": "Community Data License Agreement – Permissive",

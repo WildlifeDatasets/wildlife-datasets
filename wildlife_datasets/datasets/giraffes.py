@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from . import utils
-from .datasets import WildlifeDataset
+from .core import utils
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": None,

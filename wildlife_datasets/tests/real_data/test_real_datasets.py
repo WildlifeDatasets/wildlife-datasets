@@ -10,7 +10,7 @@ import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
 
 from wildlife_datasets import datasets
-from wildlife_datasets.datasets.masks import MaskReader
+from wildlife_datasets.datasets.core.masks import MaskReader
 from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
 
 N_LOADED_IMAGES = 5

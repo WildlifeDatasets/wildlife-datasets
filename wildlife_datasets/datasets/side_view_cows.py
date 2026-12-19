@@ -1,8 +1,8 @@
 import pandas as pd
 
-from .downloads import DownloadURL
-from .general import Dataset_Metadata
-from .utils import get_persistent_id
+from .core.downloads import DownloadURL
+from .core.general import Dataset_Metadata
+from .core.utils import get_persistent_id
 
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",

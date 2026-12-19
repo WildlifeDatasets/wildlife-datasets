@@ -7,9 +7,9 @@ from datasets import DownloadConfig, load_dataset
 from datasets import Image as HFImage
 from PIL import Image as PILImage
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadHuggingFace
+from .core import utils
+from .core.downloads import DownloadHuggingFace
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",

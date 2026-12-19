@@ -11,7 +11,7 @@ import pycocotools.mask as mask_coco
 from PIL import Image
 
 from wildlife_datasets.datasets import WildlifeDataset
-from wildlife_datasets.datasets.masks import MaskReader
+from wildlife_datasets.datasets.core.masks import MaskReader
 
 IMG_SIZE = (12, 8)  # (width, height)
 BOX_A = [1, 1, 4, 4]  # x, y, w, h

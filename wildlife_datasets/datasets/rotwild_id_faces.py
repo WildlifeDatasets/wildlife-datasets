@@ -2,9 +2,9 @@ import os
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-from .utils import keypoints_to_dict, parse_bbox_mask
+from .core.downloads import DownloadKaggle
+from .core.utils import keypoints_to_dict, parse_bbox_mask
+from .core.wildlife_dataset import WildlifeDataset
 
 summary = {
     "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",

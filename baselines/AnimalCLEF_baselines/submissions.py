@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from wildlife_datasets.datasets.utils import find_images
+from wildlife_datasets.datasets import find_images
 
 
 def extract_participant_info(folder: str, participants_replace: dict = {}) -> tuple[str, int]:
