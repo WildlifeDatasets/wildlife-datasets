@@ -20,7 +20,7 @@ datasets.NyalaData.download_additional_data()
 dataset = datasets.NyalaData(root)
 ```
 
-If the images are already downloaded, only `download_additional_data()` is needed. It downloads the additional data, currently the generated masks, of all datasets, not only of the dataset it is called on, so it is needed only once. The data are stored in the Hugging Face cache and not in `root`. Calling `download_additional_data()` again downloads updated files if there are any.
+If the images are already downloaded, only `download_additional_data()` is needed. It downloads the additional data, currently the generated masks, of all datasets, not only of the dataset it is called on, so one call is enough for all datasets. The data are stored in the Hugging Face cache and not in `root`. Calling `download_additional_data()` again downloads updated files if there are any.
 If an image has an original mask, it is always preferred to the generated one.
 The [metadata table](metadata.md) shows which datasets have original and generated masks.
 
