@@ -3,40 +3,38 @@ import os
 import pandas as pd
 from PIL import Image
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://www.kaggle.com/datasets/timost1234/cat-individuals",
-    "publication_url": None,
-    "cite": "catindividuals",
-    "animals": {"cat"},
-    "animals_simple": "cats",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2020,
-    "n_images": 13478,
-    "n_images_identified": 13478,
-    "n_individuals": 509,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "short",
-    "size": 11000,
-    "description": "The images were acquired using regular digital cameras or smartphones. The resolutions of the images ranged between 195 x 261 and 4608 x 3453 pixels. Most images of cats were acquired at public animal shelters (Taipei City Animal Protection Office, Taipei, Taiwan; and New Taipei City Government Animal Protection and Health Inspection Office, New Taipei, Taiwan) and private animal shelters in Taipei. The remaining images were collected from social media.",
-    "processing": "Kaggle required",
-}
+from .core import utils
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class CatIndividualImages(DownloadKaggle, WildlifeDataset):
     outdated_dataset = True
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://www.kaggle.com/datasets/timost1234/cat-individuals",
+        "publication_url": None,
+        "cite": "catindividuals",
+        "animals": {"cat"},
+        "animals_simple": "cats",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2020,
+        "n_images": 13478,
+        "n_images_identified": 13478,
+        "n_individuals": 509,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "short",
+        "size": 11000,
+        "description": "The images were acquired using regular digital cameras or smartphones. The resolutions of the images ranged between 195 x 261 and 4608 x 3453 pixels. Most images of cats were acquired at public animal shelters (Taipei City Animal Protection Office, Taipei, Taiwan; and New Taipei City Government Animal Protection and Health Inspection Office, New Taipei, Taiwan) and private animal shelters in Taipei. The remaining images were collected from social media.",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "timost1234/cat-individuals"
     kaggle_type = "datasets"
 

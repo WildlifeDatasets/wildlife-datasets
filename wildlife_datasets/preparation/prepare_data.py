@@ -8,7 +8,7 @@ from PIL import Image
 from tqdm import tqdm
 
 from .. import datasets, splits
-from ..datasets.dataset_image import DEFAULT_FILL, apply_view
+from ..datasets.core.dataset_image import DEFAULT_FILL, apply_view
 
 
 def resize_dataset(

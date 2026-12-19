@@ -3,38 +3,36 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://github.com/cvjena/chimpanzee_faces/blob/master/README.md",
-    "url": "https://github.com/cvjena/chimpanzee_faces",
-    "publication_url": "https://link.springer.com/chapter/10.1007/978-3-319-45886-1_5",
-    "cite": "freytag2016chimpanzee",
-    "animals": {"chimpanzee"},
-    "animals_simple": "chimpanzees",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2016,
-    "n_images": 2109,
-    "n_images_identified": 2109,
-    "n_individuals": 24,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": True,
-    "span": "unknown",
-    "size": 634,
-    "description": "See the description in [CTai](#ctai).",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class CZoo(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://github.com/cvjena/chimpanzee_faces/blob/master/README.md",
+        "url": "https://github.com/cvjena/chimpanzee_faces",
+        "publication_url": "https://link.springer.com/chapter/10.1007/978-3-319-45886-1_5",
+        "cite": "freytag2016chimpanzee",
+        "animals": {"chimpanzee"},
+        "animals_simple": "chimpanzees",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2016,
+        "n_images": 2109,
+        "n_images_identified": 2109,
+        "n_individuals": 24,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": True,
+        "span": "unknown",
+        "size": 634,
+        "description": "See the description in [CTai](#ctai).",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/CZoo"
     url = "https://github.com/cvjena/chimpanzee_faces/archive/refs/heads/master.zip"
     archive = "master.zip"

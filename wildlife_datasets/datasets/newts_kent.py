@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 
 from ..detection import load_segmentation as utils_load_segmentation
-from .datasets import WildlifeDataset, utils
-from .downloads import DownloadPrivate
+from .core.downloads import DownloadPrivate
+from .core.wildlife_dataset import WildlifeDataset, utils
 
 
 def restrict(data: pd.DataFrame, folders: pd.DataFrame, idx: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:

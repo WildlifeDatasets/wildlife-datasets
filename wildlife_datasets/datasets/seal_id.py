@@ -5,39 +5,37 @@ import textwrap
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://doi.org/10.23729/0f4a3296-3b10-40c8-9ad3-0cf00a5a4a53",
-    "publication_url": "https://www.mdpi.com/1424-8220/22/19/7602",
-    "cite": "nepovinnykh2022sealid",
-    "animals": {"ringed seal"},
-    "animals_simple": "seals",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2022,
-    "n_images": 2080,
-    "n_images_identified": 2080,
-    "n_individuals": 57,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "10 years",
-    "size": 1816,
-    "description": "SealID is a Saimaa ringed seals database from the Lake Saimaa in Finland. The data were collected annually during the Saimaa ringed seal molting season from 2010 to 2019 by both ordinary digital cameras during boat surveys and game camera traps. The GPS coordinates, the observation times, and the numbers of the seals were noted.  Seal images were matched by an expert using individually characteristic fur patterns. The dataset contains patches and syandard images. Patches show small patterned body parts which are sufficient for seal identification. Standard images are presented both as full images and their segmented version with seal only and black background.",
-    "processing": "Download with single use token",
-}
+from .core import utils
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class SealID(WildlifeDataset):
     download_mode = "manual"
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://doi.org/10.23729/0f4a3296-3b10-40c8-9ad3-0cf00a5a4a53",
+        "publication_url": "https://www.mdpi.com/1424-8220/22/19/7602",
+        "cite": "nepovinnykh2022sealid",
+        "animals": {"ringed seal"},
+        "animals_simple": "seals",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2022,
+        "n_images": 2080,
+        "n_images_identified": 2080,
+        "n_individuals": 57,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "10 years",
+        "size": 1816,
+        "description": "SealID is a Saimaa ringed seals database from the Lake Saimaa in Finland. The data were collected annually during the Saimaa ringed seal molting season from 2010 to 2019 by both ordinary digital cameras during boat surveys and game camera traps. The GPS coordinates, the observation times, and the numbers of the seals were noted.  Seal images were matched by an expert using individually characteristic fur patterns. The dataset contains patches and syandard images. Patches show small patterned body parts which are sufficient for seal identification. Standard images are presented both as full images and their segmented version with seal only and black background.",
+        "processing": "Download with single use token",
+    }
     masks_url = "BVRA/wildlife-datasets-annotations/masks/SealID"
     prefix = "source_"
     archive = "22b5191e-f24b-4457-93d3-95797c900fc0_ui65zipk.zip"

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 from datasets import load_dataset
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadHuggingFace
+from .core.downloads import DownloadHuggingFace
+from .core.wildlife_dataset import WildlifeDataset
 
 # Shared base summary for gorilla datasets
 _gorilla_summary_base = {
@@ -23,33 +23,19 @@ _gorilla_summary_base = {
     "year": 2026,
 }
 
-summary_wild = {
-    **_gorilla_summary_base,
-    "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-SPAC-Wild",
-    "n_images": 160818,
-    "n_images_identified": 160818,
-    "n_individuals": 135,
-    "wild": True,
-    "span": "4.5 years",
-    "size": 59440,
-    "description": "GorillaWatchWild (Gorilla-SPAC-Wild) contains 135 individually identified western lowland gorillas extracted from camera-trap video footage collected at Odzala-Kokoua National Park, Republic of Congo. Detections are provided as paired face and body crops obtained via a fine-tuned YOLOv8-Nano detector and tracker, ground-truthed by primate researchers with 15+ years of experience with this population. The dataset has an individual-disjoint train/validation/test split for open-set evaluation, plus a single_encounter split of gorillas observed only once.",
-}
-
-summary_zoo = {
-    **_gorilla_summary_base,
-    "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-Zoo-Berlin",
-    "n_images": 188679,
-    "n_images_identified": 188679,
-    "n_individuals": 5,
-    "wild": False,
-    "span": "2 months",
-    "size": 12530,
-    "description": "GorillaZooBerlin (Gorilla-Zoo-Berlin) is a cross-domain evaluation companion to GorillaWatchWild, part of the same GorillaWatch project. It contains camera-trap footage of the 5 western lowland gorillas of a single social group at Zoo Berlin, used to evaluate how well models trained on in-the-wild footage generalize to a controlled zoo environment with artificial structures, glass and different camera angles.",
-}
-
 
 class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
-    summary = summary_wild
+    summary = {
+        **_gorilla_summary_base,
+        "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-SPAC-Wild",
+        "n_images": 160818,
+        "n_images_identified": 160818,
+        "n_individuals": 135,
+        "wild": True,
+        "span": "4.5 years",
+        "size": 59440,
+        "description": "GorillaWatchWild (Gorilla-SPAC-Wild) contains 135 individually identified western lowland gorillas extracted from camera-trap video footage collected at Odzala-Kokoua National Park, Republic of Congo. Detections are provided as paired face and body crops obtained via a fine-tuned YOLOv8-Nano detector and tracker, ground-truthed by primate researchers with 15+ years of experience with this population. The dataset has an individual-disjoint train/validation/test split for open-set evaluation, plus a single_encounter split of gorillas observed only once.",
+    }
     hf_url = "gorilla-watch/Gorilla-SPAC-Wild"
 
     @classmethod
@@ -102,7 +88,17 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
 
 
 class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
-    summary = summary_zoo
+    summary = {
+        **_gorilla_summary_base,
+        "url": "https://huggingface.co/datasets/gorilla-watch/Gorilla-Zoo-Berlin",
+        "n_images": 188679,
+        "n_images_identified": 188679,
+        "n_individuals": 5,
+        "wild": False,
+        "span": "2 months",
+        "size": 12530,
+        "description": "GorillaZooBerlin (Gorilla-Zoo-Berlin) is a cross-domain evaluation companion to GorillaWatchWild, part of the same GorillaWatch project. It contains camera-trap footage of the 5 western lowland gorillas of a single social group at Zoo Berlin, used to evaluate how well models trained on in-the-wild footage generalize to a controlled zoo environment with artificial structures, glass and different camera angles.",
+    }
     hf_url = "gorilla-watch/Gorilla-Zoo-Berlin"
 
     @classmethod

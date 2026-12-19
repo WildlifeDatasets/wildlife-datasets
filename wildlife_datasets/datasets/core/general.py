@@ -2,8 +2,8 @@ import os
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
 from .utils import find_images, get_persistent_id
+from .wildlife_dataset import WildlifeDataset
 
 
 class Dataset_Folder(WildlifeDataset):

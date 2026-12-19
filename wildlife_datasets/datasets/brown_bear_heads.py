@@ -3,39 +3,37 @@ import os
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "url": "https://www.kaggle.com/datasets/picekl/brown-bear-heads",
-    "publication_url": "https://doi.org/10.1016/j.cub.2025.12.022",
-    "cite": "rosenberg2026individual",
-    "animals": {"brown bear"},
-    "animals_simple": "bears",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "n_images": 72939,
-    "n_images_identified": 72939,
-    "n_individuals": 109,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": True,
-    "span": "5.1 years",
-    "size": 6740,
-    "description": "BrownBearHeads is a longitudinal brown bear re-identification dataset collected at McNeil River State Game Sanctuary in Alaska, USA, between 2017 and 2022. It contains 72,940 head images of 109 known wild brown bears photographed across multiple years, viewpoints, and seasonal appearance changes such as fur shedding and substantial weight gain.\nThis provided version is re-distributed through the Kaggle reupload with a unified `metadata.csv` and standardized split columns. For details see `scripts/BrownBearHeads`.",
-    "processing": "Kaggle required",
-    "modifications": "Kaggle reupload with unified metadata and standardized splits. See `scripts/BrownBearHeads/`",
-}
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class BrownBearHeads(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "url": "https://www.kaggle.com/datasets/picekl/brown-bear-heads",
+        "publication_url": "https://doi.org/10.1016/j.cub.2025.12.022",
+        "cite": "rosenberg2026individual",
+        "animals": {"brown bear"},
+        "animals_simple": "bears",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 72939,
+        "n_images_identified": 72939,
+        "n_individuals": 109,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": True,
+        "span": "5.1 years",
+        "size": 6740,
+        "description": "BrownBearHeads is a longitudinal brown bear re-identification dataset collected at McNeil River State Game Sanctuary in Alaska, USA, between 2017 and 2022. It contains 72,940 head images of 109 known wild brown bears photographed across multiple years, viewpoints, and seasonal appearance changes such as fur shedding and substantial weight gain.\nThis provided version is re-distributed through the Kaggle reupload with a unified `metadata.csv` and standardized split columns. For details see `scripts/BrownBearHeads`.",
+        "processing": "Kaggle required",
+        "modifications": "Kaggle reupload with unified metadata and standardized splits. See `scripts/BrownBearHeads/`",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/BrownBearHeads"
     kaggle_url = "picekl/brown-bear-heads"
     kaggle_type = "datasets"

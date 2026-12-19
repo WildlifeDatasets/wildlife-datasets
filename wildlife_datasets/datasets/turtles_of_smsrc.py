@@ -4,37 +4,35 @@ import os
 import pandas as pd
 
 from ..detection import load_segmentation as utils_load_segmentation
-from .downloads import DownloadINaturalist
-from .general import Dataset_Metadata
-
-summary = {
-    "licenses": "",
-    "licenses_url": "",
-    "url": "https://www.inaturalist.org/projects/turtles-of-smsrc",
-    "publication_url": None,
-    "cite": "",
-    "animals": {"Green Sea Turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 1890,
-    "n_images_identified": 1890,
-    "n_individuals": 601,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "1 year",
-    "size": None,
-    "description": "The Sharjah Marine Science Research Centre (SMSRC) has created a participatory research project aimed at documenting the occurrence, distribution, and habitat use of marine turtles along the Khor Fakkan coast. Through systematic photographic records, the project seeks to create a visual and georeferenced database of individual turtles observed by researchers, students, divers, and citizen scientists. Each turtle photograph will be tagged with location (GPS), date, and habitat type, allowing for the analysis of spatial patterns, site fidelity, and potential threats such as entanglement or pollution. Over time, the dataset will serve as a baseline for long-term monitoring and for developing awareness materials and conservation strategies for Sharjah’s marine biodiversity.",
-}
+from .core.downloads import DownloadINaturalist
+from .core.general import Dataset_Metadata
 
 
 class TurtlesOfSMSRC(DownloadINaturalist, Dataset_Metadata):
-    summary = summary
+    summary = {
+        "licenses": "",
+        "licenses_url": "",
+        "url": "https://www.inaturalist.org/projects/turtles-of-smsrc",
+        "publication_url": None,
+        "cite": "",
+        "animals": {"Green Sea Turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 1890,
+        "n_images_identified": 1890,
+        "n_individuals": 601,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "1 year",
+        "size": None,
+        "description": "The Sharjah Marine Science Research Centre (SMSRC) has created a participatory research project aimed at documenting the occurrence, distribution, and habitat use of marine turtles along the Khor Fakkan coast. Through systematic photographic records, the project seeks to create a visual and georeferenced database of individual turtles observed by researchers, students, divers, and citizen scientists. Each turtle photograph will be tagged with location (GPS), date, and habitat type, allowing for the analysis of spatial patterns, site fidelity, and potential threats such as entanglement or pollution. Over time, the dataset will serve as a baseline for long-term monitoring and for developing awareness materials and conservation strategies for Sharjah’s marine biodiversity.",
+    }
     project_id = "turtles-of-smsrc"
     metadata_fields = (
         "species_guess",

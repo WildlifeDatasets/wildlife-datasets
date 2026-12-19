@@ -3,40 +3,38 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/competitions/happy-whale-and-dolphin/rules/#7.-competition-data.",
-    "url": "https://www.kaggle.com/competitions/happy-whale-and-dolphin",
-    "publication_url": "https://link.springer.com/article/10.1007/s42991-021-00180-9",
-    "cite": "cheeseman2021advanced",
-    "animals": {"dolphin", "whale"},
-    "animals_simple": "dolphins+whales",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2022,
-    "n_images": 78989,
-    "n_images_identified": 51033,
-    "n_individuals": 15587,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "very long",
-    "size": 61912,
-    "description": "HappyWhale, HumpbackWhale and NOAARightWhale are datasets of various whale species. They are a product of multi-year collaboration of multiple research institutions and citizen scientists. All these datasets were released as Kaggle competitions to make it easy and rewarding for the public to participate in science by building innovative tools to engage anyone interested in marine mammals. The whales were photographed during aerial surveys. HumpbackWhale is the most uniform dataset with a clear view on the whale tail above water. NOAARightWhale contains images of submerging whales. HappyWhale is the most diverse dataset with images of dorsal fins. Some image contain only the dorsal fin, while others contain a significant part of the whale body.",
-    "processing": "Kaggle required + terms",
-    "modifications": "Species fixed",
-}
+from .core import utils
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class HappyWhale(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/competitions/happy-whale-and-dolphin/rules/#7.-competition-data.",
+        "url": "https://www.kaggle.com/competitions/happy-whale-and-dolphin",
+        "publication_url": "https://link.springer.com/article/10.1007/s42991-021-00180-9",
+        "cite": "cheeseman2021advanced",
+        "animals": {"dolphin", "whale"},
+        "animals_simple": "dolphins+whales",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2022,
+        "n_images": 78989,
+        "n_images_identified": 51033,
+        "n_individuals": 15587,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "very long",
+        "size": 61912,
+        "description": "HappyWhale, HumpbackWhale and NOAARightWhale are datasets of various whale species. They are a product of multi-year collaboration of multiple research institutions and citizen scientists. All these datasets were released as Kaggle competitions to make it easy and rewarding for the public to participate in science by building innovative tools to engage anyone interested in marine mammals. The whales were photographed during aerial surveys. HumpbackWhale is the most uniform dataset with a clear view on the whale tail above water. NOAARightWhale contains images of submerging whales. HappyWhale is the most diverse dataset with images of dorsal fins. Some image contain only the dorsal fin, while others contain a significant part of the whale body.",
+        "processing": "Kaggle required + terms",
+        "modifications": "Species fixed",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/HappyWhale"
     kaggle_url = "happy-whale-and-dolphin"
     kaggle_type = "competitions"

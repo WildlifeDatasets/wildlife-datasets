@@ -3,39 +3,37 @@ import subprocess
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-
-summary = {
-    "licenses": "Attribution-ShareAlike 3.0 Unported",
-    "licenses_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "url": "https://code.google.com/archive/p/stripespotter/downloads",
-    "publication_url": "https://dl.acm.org/doi/abs/10.1145/1991996.1992002",
-    "cite": "lahiri2011biometric",
-    "animals": {"zebra"},
-    "animals_simple": "zebras",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2011,
-    "n_images": 824,
-    "n_images_identified": 820,
-    "n_individuals": 45,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "7 days",
-    "size": 229,
-    "description": "StripeSpotter is the first published dataset. For seven consecutive days, the authors made a semi-random circuit through the 90,000 acre nature conservancy Ol'Pejeta Conservancy in Laikipia, which contains several hundred wild Plains zebras, and fewer than 20 endangered Grevy's zebras. Two people were stationed on top of the vehicle to take pictures with cheap digital cameras while the driver circled around individual groups of zebras, so as to capture both flanks of the animal. We collected as many pictures as possible of each flank of an animal in different positions in its natural walking gait. A professionally trained field assistant identified the images based on a database of prior sightings stretching back almost ten years. All but a few zebras were reliably identified.",
-    "processing": "Only linux: extracting",
-}
+from .core import utils
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class StripeSpotter(WildlifeDataset):
     download_mode = "auto"
-    summary = summary
+    summary = {
+        "licenses": "Attribution-ShareAlike 3.0 Unported",
+        "licenses_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://code.google.com/archive/p/stripespotter/downloads",
+        "publication_url": "https://dl.acm.org/doi/abs/10.1145/1991996.1992002",
+        "cite": "lahiri2011biometric",
+        "animals": {"zebra"},
+        "animals_simple": "zebras",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2011,
+        "n_images": 824,
+        "n_images_identified": 820,
+        "n_individuals": 45,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "7 days",
+        "size": 229,
+        "description": "StripeSpotter is the first published dataset. For seven consecutive days, the authors made a semi-random circuit through the 90,000 acre nature conservancy Ol'Pejeta Conservancy in Laikipia, which contains several hundred wild Plains zebras, and fewer than 20 endangered Grevy's zebras. Two people were stationed on top of the vehicle to take pictures with cheap digital cameras while the driver circled around individual groups of zebras, so as to capture both flanks of the animal. We collected as many pictures as possible of each flank of an animal in different positions in its natural walking gait. A professionally trained field assistant identified the images based on a database of prior sightings stretching back almost ten years. All but a few zebras were reliably identified.",
+        "processing": "Only linux: extracting",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/StripeSpotter"
 
     @classmethod

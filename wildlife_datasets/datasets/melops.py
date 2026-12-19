@@ -5,35 +5,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://zenodo.org/records/17404087",
-    "publication_url": "https://doi.org/10.1038/s41597-026-07045-1",
-    "cite": "sordalen2026melops",
-    "animals": {"corkwing wrasse"},
-    "animals_simple": "fish",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "n_images": 24577,
-    "n_images_identified": 24577,
-    "n_individuals": 9861,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "7 years",
-    "size": 27700,
-    "description": "Melops dataset features wild corkwing wrasse (Symphodus melops) photographed during a seven-year capture-mark-recapture study in Norway from 2018 to 2024. The dataset includes 24,578 images of 9,861 PIT-tagged individuals, providing reliable ground-truth identities for individual re-identification. It contains cropped head and body images from both left and right sides, capturing the species’ distinctive and asymmetric facial color patterns.",
-    "modifications": "Body crops and anotations only. One datapoint with missing body image is removed.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class Melops(DownloadURL, WildlifeDataset):
@@ -80,7 +54,31 @@ class Melops(DownloadURL, WildlifeDataset):
             body-crop coordinate system.
     """
 
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://zenodo.org/records/17404087",
+        "publication_url": "https://doi.org/10.1038/s41597-026-07045-1",
+        "cite": "sordalen2026melops",
+        "animals": {"corkwing wrasse"},
+        "animals_simple": "fish",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 24577,
+        "n_images_identified": 24577,
+        "n_individuals": 9861,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "7 years",
+        "size": 27700,
+        "description": "Melops dataset features wild corkwing wrasse (Symphodus melops) photographed during a seven-year capture-mark-recapture study in Norway from 2018 to 2024. The dataset includes 24,578 images of 9,861 PIT-tagged individuals, providing reliable ground-truth identities for individual re-identification. It contains cropped head and body images from both left and right sides, capturing the species’ distinctive and asymmetric facial color patterns.",
+        "modifications": "Body crops and anotations only. One datapoint with missing body image is removed.",
+    }
     # TODO: The published masks are for head crops, but the dataset contains body crops.
     # They could be placed into the head bounding box when Melops is loaded with bbox="head".
     masks_url = None

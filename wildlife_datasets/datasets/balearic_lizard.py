@@ -3,38 +3,36 @@ import textwrap
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://www.kaggle.com/datasets/roberalcaraz/baleariclizard",
-    "publication_url": "https://www.nature.com/articles/s41597-026-07411-z",
-    "cite": "alcaraz2026rematch",
-    "animals": {"balearic lizard"},
-    "animals_simple": "lizards",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "n_images": 4619,
-    "n_images_identified": 4619,
-    "n_individuals": 1009,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "15 years",
-    "size": 36450,
-    "description": "BalearicLizard is a curated, long-term photographic dataset of the Balearic wall lizard (Podarcis lilfordi) created to support non-invasive individual re-identification, long-term ecological monitoring (capture–recapture), and computer-vision benchmarking on small-bodied reptiles. It contains 4,619 high-resolution ventral/pectoral photographs from 1,009 individually identified lizards, collected over 15 years during a systematic monitoring program (October 2010 to October2024) on Illot d’en Curt (a small islet off the southern coast of Mallorca, Balearic Islands, Spain). Each capture provides both the original oriented field photograph and a segmented crop focusing on the pectoral/anterior ventral scale pattern, which is the biometric region used for identification.",
-    "processing": "Kaggle required",
-}
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class BalearicLizard(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://www.kaggle.com/datasets/roberalcaraz/baleariclizard",
+        "publication_url": "https://www.nature.com/articles/s41597-026-07411-z",
+        "cite": "alcaraz2026rematch",
+        "animals": {"balearic lizard"},
+        "animals_simple": "lizards",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 4619,
+        "n_images_identified": 4619,
+        "n_individuals": 1009,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "15 years",
+        "size": 36450,
+        "description": "BalearicLizard is a curated, long-term photographic dataset of the Balearic wall lizard (Podarcis lilfordi) created to support non-invasive individual re-identification, long-term ecological monitoring (capture–recapture), and computer-vision benchmarking on small-bodied reptiles. It contains 4,619 high-resolution ventral/pectoral photographs from 1,009 individually identified lizards, collected over 15 years during a systematic monitoring program (October 2010 to October2024) on Illot d’en Curt (a small islet off the southern coast of Mallorca, Balearic Islands, Spain). Each capture provides both the original oriented field photograph and a segmented crop focusing on the pectoral/anterior ventral scale pattern, which is the biometric region used for identification.",
+        "processing": "Kaggle required",
+    }
     masks_url = "BVRA/wildlife-datasets-annotations/masks/BalearicLizard"
     kaggle_url = "roberalcaraz/baleariclizard"
     kaggle_type = "datasets"

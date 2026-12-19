@@ -2,38 +2,36 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Creative Commons Attribution 4.0 International",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
-    "url": "https://zenodo.org/records/7564529",
-    "publication_url": "https://www.mdpi.com/2076-2615/13/5/801",
-    "cite": "zuerl2023polarbearvidid",
-    "animals": {"polar bear"},
-    "animals_simple": "polar bears",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2023,
-    "n_images": 138363,
-    "n_images_identified": 138363,
-    "n_individuals": 13,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": True,
-    "cropped": True,
-    "span": "short",
-    "size": 1501,
-    "description": "PolarBearVidID is a dataset of 13 individual polar bears from 6 German zoos. The photos are extracted from 1431 video sequences at 12.5 fps totalling around 138 thousand images. Since the cameras were stationary, the background was cropped to prevent background overfitting.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class PolarBearVidID(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Creative Commons Attribution 4.0 International",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "url": "https://zenodo.org/records/7564529",
+        "publication_url": "https://www.mdpi.com/2076-2615/13/5/801",
+        "cite": "zuerl2023polarbearvidid",
+        "animals": {"polar bear"},
+        "animals_simple": "polar bears",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2023,
+        "n_images": 138363,
+        "n_images_identified": 138363,
+        "n_individuals": 13,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": True,
+        "cropped": True,
+        "span": "short",
+        "size": 1501,
+        "description": "PolarBearVidID is a dataset of 13 individual polar bears from 6 German zoos. The photos are extracted from 1431 video sequences at 12.5 fps totalling around 138 thousand images. Since the cameras were stationary, the background was cropped to prevent background overfitting.",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/PolarBearVidID"
     url = "https://zenodo.org/records/7564529/files/PolarBearVidID.zip?download=1"
     archive = "PolarBearVidID.zip"

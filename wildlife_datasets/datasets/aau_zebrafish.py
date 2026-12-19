@@ -2,39 +2,37 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://www.kaggle.com/datasets/aalborguniversity/aau-zebrafish-reid",
-    "publication_url": "https://openaccess.thecvf.com/content_WACVW_2020/html/w2/Haurum_Re-Identification_of_Zebrafish_using_Metric_Learning_WACVW_2020_paper.html",
-    "cite": "bruslund2020re",
-    "animals": {"zebrafish"},
-    "animals_simple": "fish",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2020,
-    "n_images": 6672,
-    "n_images_identified": 6672,
-    "n_individuals": 6,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": False,
-    "from_video": True,
-    "cropped": False,
-    "span": "1 day",
-    "size": 12093,
-    "description": "Three zebrafish were placed in a small clear glass tank and a video was captured. The authors used a careful setup to ensure that the fish are approximately the same distance from the camera and that the lightning conditions are good. Frames were extracted and the three fish were manually tracked by providing bounding boxes. This was repeated two times with two different sets of fish, resulting of images of six fish in total.",
-    "processing": "Kaggle required",
-}
+from .core import utils
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class AAUZebraFish(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://www.kaggle.com/datasets/aalborguniversity/aau-zebrafish-reid",
+        "publication_url": "https://openaccess.thecvf.com/content_WACVW_2020/html/w2/Haurum_Re-Identification_of_Zebrafish_using_Metric_Learning_WACVW_2020_paper.html",
+        "cite": "bruslund2020re",
+        "animals": {"zebrafish"},
+        "animals_simple": "fish",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2020,
+        "n_images": 6672,
+        "n_images_identified": 6672,
+        "n_individuals": 6,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": False,
+        "from_video": True,
+        "cropped": False,
+        "span": "1 day",
+        "size": 12093,
+        "description": "Three zebrafish were placed in a small clear glass tank and a video was captured. The authors used a careful setup to ensure that the fish are approximately the same distance from the camera and that the lightning conditions are good. Frames were extracted and the three fish were manually tracked by providing bounding boxes. This was repeated two times with two different sets of fish, resulting of images of six fish in total.",
+        "processing": "Kaggle required",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/AAUZebraFish"
     kaggle_url = "aalborguniversity/aau-zebrafish-reid"
     kaggle_type = "datasets"

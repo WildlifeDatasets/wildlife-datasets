@@ -7,38 +7,36 @@ from datasets import DownloadConfig, load_dataset
 from datasets import Image as HFImage
 from PIL import Image as PILImage
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadHuggingFace
-
-summary = {
-    "licenses": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "url": "https://huggingface.co/datasets/megretlab/red_bee_reID",
-    "publication_url": "https://openaccess.thecvf.com/content/WACV2026/papers/Meyers_One-Shot_Fine-Grained_Re-Identification_of_Paint_Marked_Honey_Bees_using_Vision_WACV_2026_paper.pdf",
-    "cite": "meyers2026one",
-    "animals": {"honey bees"},
-    "animals_simple": "bees",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "n_images": 9495,
-    "n_images_identified": 9487,
-    "n_individuals": 65,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": True,
-    "cropped": True,
-    "span": "3 days",
-    "size": 9495,
-    "description": "RedBeeReID is a fine-grained honey bee re-identification dataset collected from 9 videos over 3 days at bee feeders. It contains 9495 cropped images of 45 red paint-marked honey bee identities across 358 tracks. The Hugging Face release provides both unrotated unmasked crops and pose-normalized, background-masked crops, with bounding boxes and 5-point pose labels.",
-}
+from .core import utils
+from .core.downloads import DownloadHuggingFace
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class RedBeeReID(DownloadHuggingFace, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "url": "https://huggingface.co/datasets/megretlab/red_bee_reID",
+        "publication_url": "https://openaccess.thecvf.com/content/WACV2026/papers/Meyers_One-Shot_Fine-Grained_Re-Identification_of_Paint_Marked_Honey_Bees_using_Vision_WACV_2026_paper.pdf",
+        "cite": "meyers2026one",
+        "animals": {"honey bees"},
+        "animals_simple": "bees",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 9495,
+        "n_images_identified": 9487,
+        "n_individuals": 65,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": True,
+        "cropped": True,
+        "span": "3 days",
+        "size": 9495,
+        "description": "RedBeeReID is a fine-grained honey bee re-identification dataset collected from 9 videos over 3 days at bee feeders. It contains 9495 cropped images of 45 red paint-marked honey bee identities across 358 tracks. The Hugging Face release provides both unrotated unmasked crops and pose-normalized, background-masked crops, with bounding boxes and 5-point pose labels.",
+    }
     hf_url = "megretlab/red_bee_reID"
     image_columns = ("rotated_masked", "unrotated_unmasked")
     keypoint_names = ("head", "neck", "thorax", "waist", "tail")

@@ -2,38 +2,36 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://figshare.com/articles/dataset/data_set_zip/16879780",
-    "publication_url": None,
-    "cite": "cowdataset",
-    "animals": {"cow"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2021,
-    "n_images": 1485,
-    "n_images_identified": 1485,
-    "n_individuals": 13,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "short",
-    "size": 4150,
-    "description": "The dataset does not contain any description.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class CowDataset(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://figshare.com/articles/dataset/data_set_zip/16879780",
+        "publication_url": None,
+        "cite": "cowdataset",
+        "animals": {"cow"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2021,
+        "n_images": 1485,
+        "n_images_identified": 1485,
+        "n_individuals": 13,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "short",
+        "size": 4150,
+        "description": "The dataset does not contain any description.",
+    }
     url = "https://ndownloader.figshare.com/files/31210192"
     archive = "cow-dataset.zip"
 

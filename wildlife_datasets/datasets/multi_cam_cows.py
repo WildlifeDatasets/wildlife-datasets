@@ -2,38 +2,36 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Non-Commercial Government Licence for public sector information",
-    "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
-    "url": "https://data.bris.ac.uk/data/dataset/2inu67jru7a6821kkgehxg3cv2",
-    "publication_url": "https://arxiv.org/abs/2410.12695",
-    "cite": "yu2024multicamcows2024",
-    "animals": {"Friesian cattle"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2024,
-    "n_images": 101329,
-    "n_images_identified": 101329,
-    "n_individuals": 90,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "7 days",
-    "size": 36500,
-    "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class MultiCamCows2024(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Non-Commercial Government Licence for public sector information",
+        "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+        "url": "https://data.bris.ac.uk/data/dataset/2inu67jru7a6821kkgehxg3cv2",
+        "publication_url": "https://arxiv.org/abs/2410.12695",
+        "cite": "yu2024multicamcows2024",
+        "animals": {"Friesian cattle"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2024,
+        "n_images": 101329,
+        "n_images_identified": 101329,
+        "n_individuals": 90,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "7 days",
+        "size": 36500,
+        "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
+    }
     url = "https://data.bris.ac.uk/datasets/tar/2inu67jru7a6821kkgehxg3cv2.zip"
     archive = "2inu67jru7a6821kkgehxg3cv2.zip"
 

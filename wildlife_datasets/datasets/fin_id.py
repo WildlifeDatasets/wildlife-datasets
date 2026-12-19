@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class FinID20(DownloadURL, WildlifeDataset):

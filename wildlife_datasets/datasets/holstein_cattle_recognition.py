@@ -2,38 +2,36 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "CC0 1.0 Universal",
-    "licenses_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "url": "https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/O1ZBSA",
-    "publication_url": "https://link.springer.com/chapter/10.1007/978-3-030-29891-3_10",
-    "cite": "bhole2019computer",
-    "animals": {"cow"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2021,
-    "n_images": 1237,
-    "n_images_identified": 1237,
-    "n_individuals": 136,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "short",
-    "size": 500,
-    "description": "The data set consists of 1237 pairs of thermal and RGB (640 x 320 pixels and 320 x 240 pixels) images with 136 classes (i.e. 136 different cows) with a mean of 9 images per class/cow. Each folder name is the collar id of the cattle and contains its respective thermal and RGB images. The data set was collected at the Dairy Campus in Leeuwarden, The Netherlands.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class HolsteinCattleRecognition(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "CC0 1.0 Universal",
+        "licenses_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "url": "https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/O1ZBSA",
+        "publication_url": "https://link.springer.com/chapter/10.1007/978-3-030-29891-3_10",
+        "cite": "bhole2019computer",
+        "animals": {"cow"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2021,
+        "n_images": 1237,
+        "n_images_identified": 1237,
+        "n_individuals": 136,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "short",
+        "size": 500,
+        "description": "The data set consists of 1237 pairs of thermal and RGB (640 x 320 pixels and 320 x 240 pixels) images with 136 classes (i.e. 136 different cows) with a mean of 9 images per class/cow. Each folder name is the collar id of the cattle and contains its respective thermal and RGB images. The data set was collected at the Dairy Campus in Leeuwarden, The Netherlands.",
+    }
     url = "https://dataverse.nl/api/access/dataset/:persistentId/?persistentId=doi:10.34894/O1ZBSA"
     archive = "dataset.zip"
 

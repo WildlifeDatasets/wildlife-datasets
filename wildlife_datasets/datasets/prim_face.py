@@ -4,38 +4,36 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://visiome.neuroinf.jp/primface/",
-    "url": "https://visiome.neuroinf.jp/primface/",
-    "publication_url": None,
-    "cite": "primface",
-    "animals": {"rhesus monkey", "japanese monkey", "chimpanzee"},
-    "animals_simple": "monkeys",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2012,
-    "n_images": 1282,
-    "n_images_identified": 1282,
-    "n_individuals": 68,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": True,
-    "span": "short",
-    "size": 3700,
-    "description": "The database covers various species of non-human primates: rhesus and Japanese monkeys, chimpanzees, and common marmosets. For individual animals, there are multiple pictures with various views, illuminations, and facial expressions.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class PrimFace(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://visiome.neuroinf.jp/primface/",
+        "url": "https://visiome.neuroinf.jp/primface/",
+        "publication_url": None,
+        "cite": "primface",
+        "animals": {"rhesus monkey", "japanese monkey", "chimpanzee"},
+        "animals_simple": "monkeys",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2012,
+        "n_images": 1282,
+        "n_images_identified": 1282,
+        "n_individuals": 68,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": True,
+        "span": "short",
+        "size": 3700,
+        "description": "The database covers various species of non-human primates: rhesus and Japanese monkeys, chimpanzees, and common marmosets. For individual animals, there are multiple pictures with various views, illuminations, and facial expressions.",
+    }
     downloads = [
         ("https://visiome.neuroinf.jp/database/file/1508/j01.zip", "j01.zip"),
         ("https://visiome.neuroinf.jp/database/file/1518/j02.zip", "j02.zip"),

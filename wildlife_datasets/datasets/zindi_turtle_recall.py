@@ -3,37 +3,35 @@ import os
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "url": "https://zindi.africa/competitions/turtle-recall-conservation-challenge",
-    "publication_url": None,
-    "cite": "zinditurtles",
-    "animals": {"sea turtle"},
-    "animals_simple": "sea turtles",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2022,
-    "n_images": 13293,
-    "n_images_identified": 12803,
-    "n_individuals": 2265,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "double",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "unknown",
-    "size": 6482,
-    "description": "ZindiTurtleRecall was collected through the Watamu Turtle Watch and Local Ocean Conservation. Many of the turtles in this project are turtles who have been caught as bycatch by fishermen and bought to Local Ocean Conservation for rehabilitation. Each rescued turtle is assessed, then measured, weighed and tagged. If it is in good health, the turtle is transported to the Watamu Marine National Park where it is released back into the ocean. Severely injured turtles are admitted to a rehabilitation unit. The dataset contain close-up images of turtle eays and post-ocular scutes from three different viewpoints.",
-}
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class ZindiTurtleRecall(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "url": "https://zindi.africa/competitions/turtle-recall-conservation-challenge",
+        "publication_url": None,
+        "cite": "zinditurtles",
+        "animals": {"sea turtle"},
+        "animals_simple": "sea turtles",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2022,
+        "n_images": 13293,
+        "n_images_identified": 12803,
+        "n_individuals": 2265,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "double",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "unknown",
+        "size": 6482,
+        "description": "ZindiTurtleRecall was collected through the Watamu Turtle Watch and Local Ocean Conservation. Many of the turtles in this project are turtles who have been caught as bycatch by fishermen and bought to Local Ocean Conservation for rehabilitation. Each rescued turtle is assessed, then measured, weighed and tagged. If it is in good health, the turtle is transported to the Watamu Marine National Park where it is released back into the ocean. Severely injured turtles are admitted to a rehabilitation unit. The dataset contain close-up images of turtle eays and post-ocular scutes from three different viewpoints.",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/ZindiTurtleRecall"
     downloads = [
         ("https://storage.googleapis.com/dm-turtle-recall/train.csv", "train.csv"),

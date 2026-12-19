@@ -3,65 +3,38 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary_2015 = {
-    "licenses": "Non-Commercial Government Licence for public sector information",
-    "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
-    "url": "https://data.bris.ac.uk/data/dataset/wurzq71kfm561ljahbwjhx9n3",
-    "publication_url": "https://ieeexplore.ieee.org/abstract/document/7532404",
-    "cite": "andrew2016automatic",
-    "animals": {"Friesian cattle"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2016,
-    "n_images": 193,
-    "n_images_identified": 193,
-    "n_individuals": 25,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "1 day",
-    "size": 76,
-    "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
-    "modifications": "Labels fixed",
-}
-
-summary_2017 = {
-    "licenses": "Non-Commercial Government Licence for public sector information",
-    "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
-    "url": "https://data.bris.ac.uk/data/dataset/2yizcfbkuv4352pzc32n54371r",
-    "publication_url": "https://openaccess.thecvf.com/content_ICCV_2017_workshops/w41/html/Andrew_Visual_Localisation_and_ICCV_2017_paper.html",
-    "cite": "andrew2017visual",
-    "animals": {"Friesian cattle"},
-    "animals_simple": "cows",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2017,
-    "n_images": 940,
-    "n_images_identified": 940,
-    "n_individuals": 89,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "1 day",
-    "size": 343,
-    "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class FriesianCattle2015(DownloadURL, WildlifeDataset):
     outdated_dataset = True
-    summary = summary_2015
+    summary = {
+        "licenses": "Non-Commercial Government Licence for public sector information",
+        "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+        "url": "https://data.bris.ac.uk/data/dataset/wurzq71kfm561ljahbwjhx9n3",
+        "publication_url": "https://ieeexplore.ieee.org/abstract/document/7532404",
+        "cite": "andrew2016automatic",
+        "animals": {"Friesian cattle"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2016,
+        "n_images": 193,
+        "n_images_identified": 193,
+        "n_individuals": 25,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "1 day",
+        "size": 76,
+        "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
+        "modifications": "Labels fixed",
+    }
     url = "https://data.bris.ac.uk/datasets/wurzq71kfm561ljahbwjhx9n3/wurzq71kfm561ljahbwjhx9n3.zip"
     archive = "wurzq71kfm561ljahbwjhx9n3.zip"
 
@@ -116,7 +89,30 @@ class FriesianCattle2015v2(FriesianCattle2015):
 
 
 class FriesianCattle2017(DownloadURL, WildlifeDataset):
-    summary = summary_2017
+    summary = {
+        "licenses": "Non-Commercial Government Licence for public sector information",
+        "licenses_url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+        "url": "https://data.bris.ac.uk/data/dataset/2yizcfbkuv4352pzc32n54371r",
+        "publication_url": "https://openaccess.thecvf.com/content_ICCV_2017_workshops/w41/html/Andrew_Visual_Localisation_and_ICCV_2017_paper.html",
+        "cite": "andrew2017visual",
+        "animals": {"Friesian cattle"},
+        "animals_simple": "cows",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2017,
+        "n_images": 940,
+        "n_images_identified": 940,
+        "n_individuals": 89,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "1 day",
+        "size": 343,
+        "description": "See the description in [AerialCattle2017](#aerialcattle2017).",
+    }
     masks_url = "imageomics/cfr-wildlife-masks/data/FriesianCattle2017"
     url = "https://data.bris.ac.uk/datasets/2yizcfbkuv4352pzc32n54371r/2yizcfbkuv4352pzc32n54371r.zip"
     archive = "2yizcfbkuv4352pzc32n54371r.zip"

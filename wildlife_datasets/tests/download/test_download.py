@@ -5,7 +5,7 @@ import pytest
 from huggingface_hub import HfApi
 
 from wildlife_datasets import datasets
-from wildlife_datasets.datasets.masks import MaskReader
+from wildlife_datasets.datasets.core.masks import MaskReader
 from wildlife_datasets.tests.real_data.test_real_datasets import expected_generated_masks
 
 AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto"]
