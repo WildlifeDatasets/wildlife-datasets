@@ -1,3 +1,4 @@
+import glob
 import os
 import shutil
 import textwrap
@@ -41,6 +42,7 @@ class SealID(WildlifeDataset):
     masks_url = "BVRA/wildlife-datasets-annotations/masks/SealID"
     prefix = "source_"
     archive = "22b5191e-f24b-4457-93d3-95797c900fc0_ui65zipk.zip"
+    archive_pattern = "22b5191e-f24b-4457-93d3-95797c900fc0*.zip"
 
     @classmethod
     def _download(cls, url=None):
@@ -52,7 +54,12 @@ class SealID(WildlifeDataset):
 
     @classmethod
     def _extract(cls, **kwargs):
-        utils.extract_archive(cls.archive, delete=True)
+        archives = glob.glob(cls.archive_pattern)
+        if len(archives) != 1:
+            raise RuntimeError(
+                f"Expected one archive {cls.archive_pattern} in the dataset folder, found {len(archives)}.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/preprocessing/#sealid"
+            )
+        utils.extract_archive(archives[0], delete=True)
         utils.extract_archive(os.path.join("SealID", "full images.zip"), delete=True)
         utils.extract_archive(os.path.join("SealID", "patches.zip"), delete=True)
 
