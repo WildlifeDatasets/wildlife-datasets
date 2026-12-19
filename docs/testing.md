@@ -40,7 +40,7 @@ The test `real_data/test_real_datasets.py` loads every dataset from `datasets.na
 - several of its images can be loaded and are not empty or of a single color,
 - several of its original masks can be loaded and fit the images.
 
-For datasets with [generated masks](masks.md), a second test checks that several of the masks can be loaded and that their number is not lower than in the snapshot. It may be higher because new masks may be published at any time. The masks must be downloaded by `download_masks()` beforehand.
+For datasets with [generated masks](masks.md), a second test checks that several of the masks can be loaded and that their number is not lower than in the snapshot. It may be higher because new masks may be published at any time. The masks must be downloaded by `download_additional_data()` beforehand.
 
 Datasets with the `load_keypoints` or `load_segmentation` argument are loaded with these annotations enabled. A dataset whose data are missing fails the test.
 
@@ -101,10 +101,10 @@ Hugging Face datasets are downloaded by `load_dataset` into the Hugging Face cac
 
 ### Generated masks
 
-`test_download_masks` downloads the generated masks into the Hugging Face cache for all datasets, which have them according to the snapshot. For the other datasets, it checks that no masks are published. When it fails because new masks were published, update the snapshot.
+`test_download_additional_data` downloads the additional data of all datasets into the Hugging Face cache and checks that they can be loaded for all datasets, which have them according to the snapshot. For the other datasets, it checks that they have no `masks_url`. When it fails because new masks were published, update the snapshot.
 
 ```bash
-pytest -m download -k test_download_masks
+pytest -m download -k test_download_additional_data
 ```
 
 ## Continuous integration

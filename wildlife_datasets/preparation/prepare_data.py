@@ -187,7 +187,7 @@ def prepare_bird_individual_id(
     root, new_root, k=20, transform=None, add_split=False, splitter=None, segmented=True, **kwargs
 ):
     if segmented:
-        datasets.BirdIndividualID.download_masks()
+        datasets.BirdIndividualID.download_additional_data()
         view = "foreground_crop"
     else:
         view = None
@@ -516,7 +516,7 @@ def prepare_reunion_turtles(root, new_root, k=1, transform=None, add_split=False
 
 def prepare_seal_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, segmented=True, **kwargs):
     if segmented:
-        datasets.SealID.download_masks()
+        datasets.SealID.download_additional_data()
         view = "foreground_crop"
     else:
         view = None

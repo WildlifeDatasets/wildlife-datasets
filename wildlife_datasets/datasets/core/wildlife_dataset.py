@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
+from huggingface_hub import snapshot_download
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -229,7 +230,7 @@ class WildlifeDataset:
                 name = type(self).__name__
                 raise ValueError(
                     f"{view} selected but the generated masks are not downloaded. "
-                    f"Run {name}.download_masks() and create the dataset again."
+                    f"Run {name}.download_additional_data() and create the dataset again."
                 )
             if not self.masks:
                 raise ValueError(f"{view} selected but no masks found.")
@@ -366,15 +367,28 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: FINISHED.\n")
 
     @classmethod
-    def download_masks(cls) -> None:
-        """Downloads the generated masks into the Hugging Face cache.
+    def download_additional_data(cls) -> None:
+        """Downloads the additional data of all datasets into the Hugging Face cache.
 
-        The masks were generated automatically and were not all manually verified.
+        The additional data are currently the generated masks. They were generated automatically
+        and were not all manually verified.
+
+        The whole repositories with the data of all datasets are always downloaded. Otherwise,
+        a new revision of a repository would hide the data downloaded before it. Calling it again
+        downloads only the changed files.
         """
 
-        if cls.masks_url is None:
-            raise ValueError(f"No generated masks are available for {cls.__name__}.")
-        MaskReader.from_hub(cls.masks_url)
+        repo_ids = set()
+        stack = [WildlifeDataset]
+        while stack:
+            dataset_cls = stack.pop()
+            if dataset_cls.masks_url is not None:
+                owner, repo, _ = dataset_cls.masks_url.split("/", 2)
+                repo_ids.add(f"{owner}/{repo}")
+            stack.extend(dataset_cls.__subclasses__())
+
+        for repo_id in sorted(repo_ids):
+            snapshot_download(repo_id=repo_id, repo_type="dataset")
 
     @classmethod
     def download(cls, root: str, force: bool = False, **kwargs) -> None:

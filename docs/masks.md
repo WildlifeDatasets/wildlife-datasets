@@ -8,19 +8,19 @@ Both sources are accessible through the same interface, making it easy to work w
 
 ## Loading Segmentation Masks
 
-Original masks are part of the dataset and are always loaded. Generated masks are downloaded by `download_masks()` and then used automatically:
+Original masks are part of the dataset and are always loaded. Generated masks are downloaded by `download_additional_data()` and then used automatically:
 
 ```python
 from wildlife_datasets import datasets
 
 root = "data/NyalaData"
 datasets.NyalaData.get_data(root)
-datasets.NyalaData.download_masks()
+datasets.NyalaData.download_additional_data()
 
 dataset = datasets.NyalaData(root)
 ```
 
-If the images are already downloaded, only `download_masks()` is needed. The generated masks are stored in the Hugging Face cache and not in `root`. Calling `download_masks()` again downloads updated masks if there are any.
+If the images are already downloaded, only `download_additional_data()` is needed. It downloads the additional data, currently the generated masks, of all datasets, not only of the dataset it is called on, so it is needed only once. The data are stored in the Hugging Face cache and not in `root`. Calling `download_additional_data()` again downloads updated files if there are any.
 If an image has an original mask, it is always preferred to the generated one.
 The [metadata table](metadata.md) shows which datasets have original and generated masks.
 

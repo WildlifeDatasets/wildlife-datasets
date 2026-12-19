@@ -210,18 +210,12 @@ class TestPlacingMasks(MasksTestCase):
 
 
 class TestGetMasks(unittest.TestCase):
-    def test_parent_masks_are_downloaded(self) -> None:
-        with mock.patch.object(MaskReader, "from_hub") as from_hub:
-            AnimalsV2.download_masks()
-        from_hub.assert_called_once_with("user/masks/data/Animals")
-
-    def test_unpublished_masks_raise(self) -> None:
-        with (
-            mock.patch.object(MaskReader, "from_hub") as from_hub,
-            self.assertRaisesRegex(ValueError, "No generated masks are available for WildlifeDataset"),
-        ):
-            WildlifeDataset.download_masks()
-        from_hub.assert_not_called()
+    def test_masks_of_all_datasets_are_downloaded(self) -> None:
+        for dataset_cls in [AnimalsV2, WildlifeDataset]:
+            with mock.patch("wildlife_datasets.datasets.core.wildlife_dataset.snapshot_download") as snapshot_download:
+                dataset_cls.download_additional_data()
+            repo_ids = [call.kwargs["repo_id"] for call in snapshot_download.call_args_list]
+            self.assertIn("user/masks", repo_ids)
 
 
 if __name__ == "__main__":
