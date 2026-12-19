@@ -18,9 +18,6 @@ from tqdm import tqdm
 from wildlife_datasets.datasets import WildlifeDataset, names_all
 
 ignore_datasets = [
-    "BalearicLizardSegmented",
-    "BirdIndividualIDSegmented",
-    "SealIDSegmented",
     "AnimalCLEF2025",
     "AnimalCLEF2026",
     "WildlifeReID10k",

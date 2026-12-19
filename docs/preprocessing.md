@@ -57,7 +57,7 @@ The dataset is stored on [Google drive](https://drive.google.com/uc?id=1YT4w8yF4
 datasets.BirdIndividualID.extract('data/BirdIndividualID')
 ```
 
-to extract it. Do not extract it manually because there is some postprocessing involved.
+to extract it.
 
 ### BristolGorillas2020
 

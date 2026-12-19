@@ -83,18 +83,6 @@
     "length": 4619,
     "original_masks": 0
   },
-  "BalearicLizardSegmented": {
-    "first_image_ids": [
-      "0",
-      "1",
-      "2",
-      "3",
-      "4"
-    ],
-    "generated_masks": null,
-    "length": 4619,
-    "original_masks": 0
-  },
   "BelugaIDv2": {
     "first_image_ids": [
       "0",
@@ -117,18 +105,6 @@
     ],
     "generated_masks": null,
     "length": 52434,
-    "original_masks": 0
-  },
-  "BirdIndividualIDSegmented": {
-    "first_image_ids": [
-      "00001e87901dbf71",
-      "0000a372903a53f8",
-      "000156aa80be3202",
-      "0001b84cf55cb42a",
-      "0001e15353597c63"
-    ],
-    "generated_masks": null,
-    "length": 52774,
     "original_masks": 0
   },
   "BristolGorillas2020": {
@@ -720,18 +696,6 @@
     "original_masks": 0
   },
   "SealID": {
-    "first_image_ids": [
-      "aadqxb",
-      "aayvnn",
-      "abecjl",
-      "abejsg",
-      "abnqwb"
-    ],
-    "generated_masks": null,
-    "length": 2080,
-    "original_masks": 0
-  },
-  "SealIDSegmented": {
     "first_image_ids": [
       "aadqxb",
       "aayvnn",

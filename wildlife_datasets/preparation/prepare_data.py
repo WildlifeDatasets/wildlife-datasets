@@ -186,9 +186,8 @@ def prepare_beluga_id(root, new_root, k=1, transform=None, add_split=False, spli
 def prepare_bird_individual_id(
     root, new_root, k=20, transform=None, add_split=False, splitter=None, segmented=True, **kwargs
 ):
-    if segmented:
-        root = root + "Segmented"
-    dataset = datasets.BirdIndividualIDSegmented(root, view="crop_black", remove_unknown=True)
+    view = "foreground_crop" if segmented else None
+    dataset = datasets.BirdIndividualID(root, view=view, remove_unknown=True)
     dataset = dataset.get_subset(~dataset.df["date"].isnull())
     df = convert_dataset(dataset, new_root, k=k, transform=transform, **kwargs)
     if add_split:
@@ -509,9 +508,8 @@ def prepare_reunion_turtles(root, new_root, k=1, transform=None, add_split=False
 
 
 def prepare_seal_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, segmented=True, **kwargs):
-    if segmented:
-        root = root + "Segmented"
-    dataset = datasets.SealIDSegmented(root, view="crop_black", remove_unknown=True)
+    view = "foreground_crop" if segmented else None
+    dataset = datasets.SealID(root, view=view, remove_unknown=True)
     df = convert_dataset(dataset, new_root, k=k, transform=transform, **kwargs)
     if add_split:
         if splitter is None:
