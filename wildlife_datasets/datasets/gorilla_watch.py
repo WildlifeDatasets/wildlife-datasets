@@ -5,7 +5,6 @@ from datasets import load_dataset
 from .core.downloads import DownloadHuggingFace
 from .core.wildlife_dataset import WildlifeDataset
 
-
 # Shared base summary for gorilla datasets
 _gorilla_summary_base = {
     "animals": {"gorilla"},
