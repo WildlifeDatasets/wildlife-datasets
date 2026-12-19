@@ -387,8 +387,18 @@ class WildlifeDataset:
                 repo_ids.add(f"{owner}/{repo}")
             stack.extend(dataset_cls.__subclasses__())
 
+        errors = {}
         for repo_id in sorted(repo_ids):
-            snapshot_download(repo_id=repo_id, repo_type="dataset")
+            try:
+                snapshot_download(repo_id=repo_id, repo_type="dataset")
+            except Exception as error:
+                errors[repo_id] = error
+        if errors:
+            messages = [f"{repo_id}: {type(error).__name__}: {error}" for repo_id, error in errors.items()]
+            raise RuntimeError(
+                "Downloading the additional data failed for some repositories. "
+                "The other repositories were downloaded.\n" + "\n".join(messages)
+            ) from next(iter(errors.values()))
 
     @classmethod
     def download(cls, root: str, force: bool = False, **kwargs) -> None:
