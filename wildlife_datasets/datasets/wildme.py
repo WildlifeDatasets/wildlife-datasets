@@ -8,7 +8,6 @@ from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
-
 summary_common = {
     "licenses": "Community Data License Agreement – Permissive",
     "licenses_url": "https://cdla.dev/permissive-1-0/",

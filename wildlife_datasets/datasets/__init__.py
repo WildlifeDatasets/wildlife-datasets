@@ -23,7 +23,7 @@ from .core import utils
 from .core.dataset_image import DatasetImage
 from .core.downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
 from .core.general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
-from .core.utils import find_images, get_image, load_image
+from .core.utils import create_id, download_url, extract_archive, find_images, get_image, load_image
 from .core.wildlife_dataset import DatasetFactory, WildlifeDataset
 from .cow_dataset import CowDataset
 from .cows import Cows2021, Cows2021v2
@@ -69,8 +69,8 @@ from .stripe_spotter import StripeSpotter
 from .turtles_of_smsrc import TurtlesOfSMSRC
 from .turtlewatch_egypt import TurtlewatchEgypt_Citizen, TurtlewatchEgypt_Master, TurtlewatchEgypt_New
 from .wild_raptor_id import WildRaptorID
-from .wildme import BelugaID, BelugaIDv2, GiraffeZebraID, HyenaID2022, LeopardID2022, WhaleSharkID
 from .wildlife_reid_10k import WildlifeReID10k
+from .wildme import BelugaID, BelugaIDv2, GiraffeZebraID, HyenaID2022, LeopardID2022, WhaleSharkID
 from .zakynthos_turtles import ZakynthosTurtles
 from .zindi_turtle_recall import ZindiTurtleRecall
 
