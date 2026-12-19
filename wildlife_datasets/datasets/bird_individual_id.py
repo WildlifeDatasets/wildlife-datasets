@@ -9,7 +9,6 @@ from . import utils
 from .datasets import WildlifeDataset
 from .downloads import DownloadURL
 
-
 summary = {
     "licenses": None,
     "licenses_url": None,

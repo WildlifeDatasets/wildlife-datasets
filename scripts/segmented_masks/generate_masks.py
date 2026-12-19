@@ -83,7 +83,9 @@ def best_match(image: np.ndarray, template: np.ndarray, weight: np.ndarray) -> t
     return location, score
 
 
-def locate(original: np.ndarray, crop: np.ndarray, mask: np.ndarray, min_size: int = 100, margin: int = 12) -> tuple[int, int, float]:
+def locate(
+    original: np.ndarray, crop: np.ndarray, mask: np.ndarray, min_size: int = 100, margin: int = 12
+) -> tuple[int, int, float]:
     if original.shape[:2] == crop.shape[:2]:
         return 0, 0, 1.0
     image = gray(original)

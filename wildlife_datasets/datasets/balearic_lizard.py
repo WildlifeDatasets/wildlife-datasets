@@ -6,7 +6,6 @@ import pandas as pd
 from .datasets import WildlifeDataset
 from .downloads import DownloadKaggle
 
-
 summary = {
     "licenses": "Attribution 4.0 International (CC BY 4.0)",
     "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
