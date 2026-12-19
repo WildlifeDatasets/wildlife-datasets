@@ -1,14 +1,13 @@
-import logging
 import os
 import shutil
+import textwrap
 
 import numpy as np
 import pandas as pd
 
 from . import utils
 from .datasets import WildlifeDataset
-
-logger = logging.getLogger(__name__)
+from .downloads import DownloadURL
 
 summary = {
     "licenses": None,
@@ -38,9 +37,10 @@ summary = {
 }
 
 
-class BirdIndividualID(WildlifeDataset):
+class BirdIndividualID(DownloadURL, WildlifeDataset):
     download_mode = "manual"
     summary = summary
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/BirdIndividualID"
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
     url = "https://drive.google.com/uc?id=1YT4w8yF44D-y9kdzgF38z2uYbHfpiDOA"
@@ -51,19 +51,6 @@ class BirdIndividualID(WildlifeDataset):
         exception_text = """Dataset must be downloaded manually.
             Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#birdindividualid"""
         raise RuntimeError(exception_text)
-
-    @classmethod
-    def _extract(cls):
-        utils.extract_archive(cls.archive, delete=True)
-
-        # Create new folder for segmented images
-        folder_new = os.getcwd() + "Segmented"
-        if not os.path.exists(folder_new):
-            os.makedirs(folder_new)
-
-        # Move segmented images to new folder
-        folder_move = "Cropped_pictures"
-        shutil.move(folder_move, os.path.join(folder_new, folder_move))
 
     def create_catalogue(self) -> pd.DataFrame:
         """
@@ -168,22 +155,34 @@ class BirdIndividualID(WildlifeDataset):
         return date
 
 
-class BirdIndividualIDSegmented(BirdIndividualID):
-    download_mode = "included"
-    prefix1 = "Cropped_pictures"
-    prefix2 = "IndividuaID"
-    warning = """You are trying to download or extract a segmented dataset.
-        It is already included in its non-segmented version.
-        Skipping."""
+class BirdIndividualIDSegmented:
+    message = textwrap.dedent(
+        """
+        BirdIndividualIDSegmented was merged into BirdIndividualID, which now provides the segmentation masks.
+        If you downloaded BirdIndividualIDSegmented before, move its images back to BirdIndividualID:
+
+            from wildlife_datasets import datasets
+            datasets.BirdIndividualIDSegmented.move_to_base("data/BirdIndividualIDSegmented", "data/BirdIndividualID")
+
+        Then delete the remaining folder data/BirdIndividualIDSegmented manually.
+        """
+    ).strip()
+    folders = ["Cropped_pictures"]
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise RuntimeError(self.message)
 
     @classmethod
-    def get_data(cls, root, force=False, **kwargs):
-        logger.warning(cls.warning)
+    def get_data(cls, *args, **kwargs) -> None:
+        raise RuntimeError(cls.message)
 
     @classmethod
-    def _download(cls):
-        logger.warning(cls.warning)
-
-    @classmethod
-    def _extract(cls):
-        logger.warning(cls.warning)
+    def move_to_base(cls, root_segmented: str, root: str) -> None:
+        for folder in cls.folders:
+            target = os.path.join(root, folder)
+            if os.path.exists(target):
+                raise FileExistsError(f"{target} already exists. Nothing was moved.")
+        for folder in cls.folders:
+            source = os.path.join(root_segmented, folder)
+            target = os.path.join(root, folder)
+            shutil.move(source, target)

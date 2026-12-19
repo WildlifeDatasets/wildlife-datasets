@@ -2,7 +2,7 @@ import unittest
 
 from wildlife_datasets import datasets
 
-DOWNLOAD_MODES = {None, "auto", "manual", "included", "private"}
+DOWNLOAD_MODES = {None, "auto", "manual", "private"}
 
 SPECIES_GROUPS = {
     "names_birds": ["birds"],

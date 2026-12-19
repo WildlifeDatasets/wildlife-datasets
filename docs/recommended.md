@@ -103,9 +103,9 @@ datasets.names_whales_dolphins
 print_list_red(datasets.names_whales_dolphins) # markdown-exec: hide
 ```
 
-## Segmentated datasets
+## Segmented datasets
 
-For researchers interested in the role of segmentation, multiple datasets have segmented and non-segmented version. These include BirdIndividualID, SealID, SeaTurtleID and SMALST.
+For researchers interested in the role of segmentation, many datasets provide [segmentation masks](masks.md), which allow to compare segmented and non-segmented images. The masks for BalearicLizard, BirdIndividualID and SealID were derived from segmented images published by their authors, while SeaTurtleID2022 and SMALST contain original masks.
 
 ## Problematic datasets
 

@@ -13,10 +13,6 @@ from wildlife_datasets import datasets
 from wildlife_datasets.datasets.masks import MaskReader
 from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
 
-DATA_FOLDER = {
-    "BalearicLizardSegmented": "BalearicLizard",
-}
-
 N_LOADED_IMAGES = 5
 N_DECODED_MASKS = 5
 
@@ -66,10 +62,7 @@ def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_
             on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")
         return cls(**extra_kwargs)
 
-    root_extension = cls.display_name()
-    if root_extension in DATA_FOLDER:
-        root_extension = DATA_FOLDER[root_extension]
-    root = os.path.join(data_root, root_extension)
+    root = os.path.join(data_root, cls.display_name())
     if not os.path.isdir(root):
         on_missing(f"data not present locally: {root}")
     return cls(root, **extra_kwargs)

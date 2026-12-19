@@ -25,7 +25,7 @@ class TestMetadataListing(unittest.TestCase):
         expected = set()
         for cls in datasets.names_all:
             name = cls.display_name()
-            if cls.download_mode != "included" and cls.summary.get("original_dataset") is not False:
+            if cls.summary.get("original_dataset") is not False:
                 expected.add(name)
         self.assertEqual(len(metadata["dataset"]), metadata["dataset"].nunique())
         self.assertEqual(set(metadata["dataset"]), expected)

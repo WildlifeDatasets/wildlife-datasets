@@ -3,9 +3,6 @@ import os
 from wildlife_datasets.datasets import names_all
 
 merge_datasets = {
-    "BalearicLizard": "BalearicLizardSegmented",
-    "BirdIndividualID": "BirdIndividualIDSegmented",
-    "SealID": "SealIDSegmented",
     "SeaTurtleID2022": "SeaTurtleIDHeads",
 }
 pdf_icon = "https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/pdf_icon.png"

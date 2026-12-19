@@ -187,9 +187,15 @@ def prepare_bird_individual_id(
     root, new_root, k=20, transform=None, add_split=False, splitter=None, segmented=True, **kwargs
 ):
     if segmented:
-        root = root + "Segmented"
-    dataset = datasets.BirdIndividualIDSegmented(root, view="crop_black", remove_unknown=True)
+        datasets.BirdIndividualID.download_masks()
+        view = "foreground_crop"
+    else:
+        view = None
+    dataset = datasets.BirdIndividualID(root, view=view, remove_unknown=True)
     dataset = dataset.get_subset(~dataset.df["date"].isnull())
+    if segmented:
+        has_mask = [dataset.has_mask(i) for i in range(len(dataset))]
+        dataset = dataset.get_subset(has_mask)
     df = convert_dataset(dataset, new_root, k=k, transform=transform, **kwargs)
     if add_split:
         if splitter is None:
@@ -510,8 +516,14 @@ def prepare_reunion_turtles(root, new_root, k=1, transform=None, add_split=False
 
 def prepare_seal_id(root, new_root, k=1, transform=None, add_split=False, splitter=None, segmented=True, **kwargs):
     if segmented:
-        root = root + "Segmented"
-    dataset = datasets.SealIDSegmented(root, view="crop_black", remove_unknown=True)
+        datasets.SealID.download_masks()
+        view = "foreground_crop"
+    else:
+        view = None
+    dataset = datasets.SealID(root, view=view, remove_unknown=True)
+    if segmented:
+        has_mask = [dataset.has_mask(i) for i in range(len(dataset))]
+        dataset = dataset.get_subset(has_mask)
     df = convert_dataset(dataset, new_root, k=k, transform=transform, **kwargs)
     if add_split:
         if splitter is None:

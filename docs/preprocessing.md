@@ -57,7 +57,7 @@ The dataset is stored on [Google drive](https://drive.google.com/uc?id=1YT4w8yF4
 datasets.BirdIndividualID.extract('data/BirdIndividualID')
 ```
 
-to extract it. Do not extract it manually because there is some postprocessing involved.
+to extract it.
 
 ### BristolGorillas2020
 
@@ -125,7 +125,13 @@ datasets.NDD20v2.extract('data/NDD20')
 
 ### SealID
 
-SealID requires a one-time token for download. Please go their [download website](https://doi.org/10.23729/0f4a3296-3b10-40c8-9ad3-0cf00a5a4a53), click the Data tab, then three dots next to the Download button and copy the `URL` link. Then use
+SealID cannot be downloaded without a browser. Go to their [download website](https://doi.org/10.23729/0f4a3296-3b10-40c8-9ad3-0cf00a5a4a53) and click the Data tab. Then either click the Download button, place the downloaded archive `22b5191e-f24b-4457-93d3-95797c900fc0_*.zip` into folder `data/SealID` and run
+
+```python
+datasets.SealID.extract('data/SealID')
+```
+
+or click the three dots next to the Download button, copy the one-time `URL` link and run
 
 ```python
 url = '' # Paste the URL here
