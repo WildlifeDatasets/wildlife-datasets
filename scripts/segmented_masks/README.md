@@ -39,8 +39,9 @@ One folder per dataset in the `cfr-mask-rle-v1` format (same as `imageomics/cfr-
 nohup bash scripts/segmented_masks/run.sh > masks_run.log 2>&1 &
 ```
 
-- Set `DATA` in `run.sh` to the folder with the datasets.
+- Run it in an environment with `wildlife-datasets` dependencies, `opencv-python` and `pycocotools`.
 - Optional environment variables:
+  - `DATA`: folder with the datasets, default `/data/wildlife_datasets/data`.
   - `OUTPUT`: output folder, default `masks`.
   - `WORKERS`: number of processes, default 8. Each uses one OpenCV thread.
 - Logs go to `$OUTPUT/logs`.
