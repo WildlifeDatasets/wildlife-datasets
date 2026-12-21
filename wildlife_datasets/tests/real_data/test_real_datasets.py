@@ -132,7 +132,7 @@ def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> No
 def test_generated_masks(cls: type[datasets.WildlifeDataset], data_root: str) -> None:
     expected = expected_generated_masks(cls)
     if MaskReader.from_cache(cls.masks_url) is None:
-        pytest.fail(f"generated masks not downloaded: run {cls.__name__}.download_additional_data()")
+        pytest.fail(f"generated masks not downloaded: run {cls.__name__}.download_masks()")
     dataset = _load_dataset(cls, data_root, pytest.fail)
     positions = _generated_mask_positions(dataset)
     # The published masks are not pinned, so new masks may be added.
@@ -147,7 +147,7 @@ def _raise_skip(msg: str) -> None:
 def _count_generated_masks(cls, data_root: str) -> int | None:
     if cls.masks_url is None:
         return None
-    cls.download_additional_data()
+    cls.download_masks()
     dataset = _load_dataset(cls, data_root, _raise_skip, load_keypoints=False)
     return len(_generated_mask_positions(dataset))
 

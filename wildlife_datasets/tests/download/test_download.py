@@ -34,11 +34,12 @@ def test_download(cls: type[datasets.WildlifeDataset], download_root: str, resum
 
 
 @pytest.mark.parametrize("cls", datasets.names_all, ids=lambda cls: cls.__name__)
-def test_download_additional_data(cls: type[datasets.WildlifeDataset]) -> None:
+def test_download_masks(cls: type[datasets.WildlifeDataset]) -> None:
     if expected_generated_masks(cls) is None:
-        assert cls.masks_url is None, f"{cls.__name__}: masks_url is set but the snapshot has no generated masks"
+        with pytest.raises(ValueError, match="No generated masks are available"):
+            cls.download_masks()
         return
-    cls.download_additional_data()
+    cls.download_masks()
     reader = MaskReader.from_cache(cls.masks_url)
     assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
