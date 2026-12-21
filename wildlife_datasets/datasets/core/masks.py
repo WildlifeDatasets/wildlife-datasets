@@ -69,7 +69,9 @@ class MaskReader(Mapping):
         """Loads segmentation masks from the Hugging Face cache.
 
         Nothing is downloaded. The masks are downloaded into the cache by
-        `WildlifeDataset.download_additional_data`.
+        `WildlifeDataset.download_masks` or `WildlifeDataset.download_additional_data`,
+        which also record the commit they were downloaded from. The masks are loaded
+        from this commit.
 
         Args:
             path (str): Hugging Face dataset repository followed by the folder with the masks,
@@ -81,12 +83,17 @@ class MaskReader(Mapping):
         """
 
         owner, repo, folder = path.split("/", 2)
+        repo_id = f"{owner}/{repo}"
+        commit = _read_commits(repo_id).get(folder)
+        if commit is None:
+            return None
         try:
             for name in ("masks.json.gz", "metadata.parquet"):
                 file_name = hf_hub_download(
-                    repo_id=f"{owner}/{repo}",
+                    repo_id=repo_id,
                     filename=f"{folder}/{name}",
                     repo_type="dataset",
+                    revision=commit,
                     local_files_only=True,
                 )
         except LocalEntryNotFoundError:
