@@ -230,7 +230,7 @@ class WildlifeDataset:
                 name = type(self).__name__
                 raise ValueError(
                     f"{view} selected but the generated masks are not downloaded. "
-                    f"Run {name}.download_additional_data() and create the dataset again."
+                    f"Run {name}.download_masks() and create the dataset again."
                 )
             if not self.masks:
                 raise ValueError(f"{view} selected but no masks found.")
@@ -365,6 +365,21 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: EXTRACTING STARTED.")
             cls.extract(root, **kwargs)
             print(f"DATASET {dataset_name}: FINISHED.\n")
+
+    @classmethod
+    def download_masks(cls, revision: str = "main") -> None:
+        """Downloads the generated masks into the Hugging Face cache.
+
+        The masks were generated automatically and were not all manually verified.
+        Only the masks of this dataset are downloaded, the masks of other datasets are not changed.
+
+        Args:
+            revision (str, optional): Branch, tag or commit hash of the repository with the masks.
+        """
+
+        if cls.masks_url is None:
+            raise ValueError(f"No generated masks are available for {cls.__name__}.")
+        MaskReader.download(cls.masks_url, revision=revision)
 
     @classmethod
     def download_additional_data(cls) -> None:

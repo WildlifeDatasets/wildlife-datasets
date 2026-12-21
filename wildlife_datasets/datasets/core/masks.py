@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from huggingface_hub import constants, hf_hub_download
+from huggingface_hub import constants, hf_hub_download, snapshot_download
 from huggingface_hub.file_download import repo_folder_name
 from huggingface_hub.utils import LocalEntryNotFoundError
 from PIL import Image, ImageOps
@@ -99,6 +99,51 @@ class MaskReader(Mapping):
         except LocalEntryNotFoundError:
             return None
         return cls(Path(file_name).parent)
+
+    @staticmethod
+    def download(path: str, revision: str = "main") -> None:
+        """Downloads segmentation masks into the Hugging Face cache and records their commit.
+
+        Only the folder with the masks is downloaded. The recorded commits of other folders are not changed.
+
+        Args:
+            path (str): Hugging Face dataset repository followed by the folder with the masks,
+                for example `imageomics/cfr-wildlife-masks/data/NyalaData`.
+            revision (str, optional): Branch, tag or commit hash to download the masks from.
+        """
+
+        owner, repo, folder = path.split("/", 2)
+        repo_id = f"{owner}/{repo}"
+        snapshot_path = snapshot_download(
+            repo_id=repo_id,
+            repo_type="dataset",
+            revision=revision,
+            allow_patterns=f"{folder}/*",
+        )
+        snapshot_path = Path(snapshot_path)
+        for name in ("masks.json.gz", "metadata.parquet"):
+            if not (snapshot_path / folder / name).exists():
+                raise ValueError(f"No masks found in {path} at revision {revision}.")
+        commits = _read_commits(repo_id)
+        commits[folder] = snapshot_path.name
+        _write_commits(repo_id, commits)
+
+    @staticmethod
+    def delete(path: str) -> None:
+        """Deletes the recorded commit of segmentation masks, so that they are no longer loaded.
+
+        The files stay in the Hugging Face cache, because they may be shared with other commits.
+
+        Args:
+            path (str): Hugging Face dataset repository followed by the folder with the masks,
+                for example `imageomics/cfr-wildlife-masks/data/NyalaData`.
+        """
+
+        owner, repo, folder = path.split("/", 2)
+        repo_id = f"{owner}/{repo}"
+        commits = _read_commits(repo_id)
+        if commits.pop(folder, None) is not None:
+            _write_commits(repo_id, commits)
 
     def __getitem__(self, key: str) -> np.ndarray | None:
         record = self._records[str(key)]
