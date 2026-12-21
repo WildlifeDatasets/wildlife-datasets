@@ -229,7 +229,7 @@ class WildlifeDataset:
                 name = type(self).__name__
                 raise ValueError(
                     f"{view} selected but the generated masks are not downloaded. "
-                    f"Run {name}.download_masks() and create the dataset again."
+                    f"Run {name}.download_masks() or datasets.download_all_masks() and create the dataset again."
                 )
             if not self.masks:
                 raise ValueError(f"{view} selected but no masks found.")
