@@ -22,6 +22,12 @@ dataset = datasets.NyalaData(root)
 
 If the images are already downloaded, only `download_masks()` is needed. The generated masks are stored in the Hugging Face cache and not in `root`. Calling `download_masks()` again downloads updated masks if there are any. Downloading the masks of one dataset does not change the masks of other datasets.
 
+The generated masks of all datasets can be downloaded at once:
+
+```python
+datasets.download_all_masks()
+```
+
 A specific version of the masks can be downloaded by passing a branch, tag or commit hash of the repository with the masks. The masks are then loaded from this version until they are downloaded again:
 
 ```python
@@ -29,6 +35,16 @@ datasets.NyalaData.download_masks(revision="07cd2a5f2f8a1418651b775667bffd404598
 ```
 
 `datasets.download_all_masks()` downloads the newest masks of all datasets. It replaces the versions downloaded before, including those chosen by `revision`.
+
+The generated masks of a dataset can be switched off again, so that the dataset loads only with its original masks:
+
+```python
+from wildlife_datasets.datasets.core.masks import MaskReader
+
+MaskReader.delete(datasets.NyalaData.masks_url)
+```
+
+The files stay in the Hugging Face cache, because they may be shared with other versions of the masks. Calling `download_masks()` switches the masks on again.
 
 If an image has an original mask, it is always preferred to the generated one.
 The [metadata table](metadata.md) shows which datasets have original and generated masks.
