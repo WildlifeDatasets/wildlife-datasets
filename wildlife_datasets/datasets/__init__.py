@@ -21,7 +21,14 @@ from .CHIRP import CHIRP
 from .cobra_re_identification_youngstock import CoBRAReIdentificationYoungstock
 from .core import utils
 from .core.dataset_image import DatasetImage
-from .core.downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
+from .core.downloads import (
+    DownloadHuggingFace,
+    DownloadINaturalist,
+    DownloadKaggle,
+    DownloadObservationOrg,
+    DownloadPrivate,
+    DownloadURL,
+)
 from .core.general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
 from .core.utils import create_id, download_url, extract_archive, find_images, get_image, load_image
 from .core.wildlife_dataset import DatasetFactory, WildlifeDataset

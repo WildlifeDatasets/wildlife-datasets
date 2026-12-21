@@ -6,8 +6,10 @@ import shutil
 import subprocess
 import time
 from collections.abc import Iterable
+from typing import Any
 
 import pandas as pd
+import requests
 from datasets import load_dataset
 from pyinaturalist import get_observations
 
@@ -168,6 +170,8 @@ class DownloadINaturalist:
     - root: directory where images/metadata/csv are stored
     - username: iNaturalist username (optional)
     - project_id: iNaturalist project identifier (optional)
+    - query_params: additional parameters passed to `pyinaturalist.get_observations`,
+      e.g. taxon_id, swlat/swlng/nelat/nelng bounding box or verifiable (optional)
     - target_species_guess: if set, only observations with this species_guess
       are downloaded; if None, all species are accepted.
     """
@@ -176,6 +180,7 @@ class DownloadINaturalist:
 
     username: str | None = None
     project_id: int | str | None = None
+    query_params: dict[str, Any] | None = None
 
     per_page: int = 10
     delay: float = 1.0  # seconds between API pages
@@ -186,8 +191,8 @@ class DownloadINaturalist:
 
     @classmethod
     def _download(cls, force=None):
-        if cls.username is None and cls.project_id is None:
-            raise ValueError("Provide at least one of username or project_id.")
+        if cls.username is None and cls.project_id is None and not cls.query_params:
+            raise ValueError("Provide at least one of username, project_id or query_params.")
 
         page = 1
         csv_records = []
@@ -204,6 +209,8 @@ class DownloadINaturalist:
                 params["user_login"] = cls.username
             if cls.project_id is not None:
                 params["project_id"] = cls.project_id
+            if cls.query_params is not None:
+                params.update(cls.query_params)
 
             observations = get_observations(**params)
 
@@ -248,6 +255,8 @@ class DownloadINaturalist:
                         "photo_id": photo_id,
                         "photo_url": url,
                         "file_name": file_name_image,
+                        "photo_license": photo.get("license_code"),
+                        "photo_attribution": photo.get("attribution"),
                         **selected_metadata,
                     }
 
@@ -267,6 +276,137 @@ class DownloadINaturalist:
 
     @classmethod
     def get_data(cls, root: str, force: bool = True, **kwargs) -> None:
+        """Downloads and extracts the data. Wrapper around `cls._download` and `cls._extract.`
+
+        Args:
+            root (str): Where the data should be stored.
+            force (bool, optional): It the root exists, whether it should be overwritten.
+        """
+
+        dataset_name = cls.__name__
+        print(f"DATASET {dataset_name}: DOWNLOADING STARTED.")
+        cls.download(root, force=force, **kwargs)
+        print(f"DATASET {dataset_name}: EXTRACTING STARTED.")
+        cls.extract(root, **kwargs)
+        print(f"DATASET {dataset_name}: FINISHED.\n")
+
+
+class DownloadObservationOrg:
+    """
+    Download images from Observation.org for a given species.
+
+    Class attributes expected to be set by subclasses:
+
+    - species_id: Observation.org species identifier
+      (see https://observation.org/api/v1/species/search/?q=<name>)
+    - query_params: additional API parameters, e.g. {"country": "GR"} (optional)
+    - bbox: (swlat, swlng, nelat, nelng); observations outside are skipped (optional).
+      The API does not filter by coordinates, so this is applied after fetching.
+    """
+
+    download_mode = "auto"
+
+    api_url: str = "https://observation.org/api/v1"
+    species_id: int | None = None
+    query_params: dict[str, Any] | None = None
+    bbox: tuple[float, float, float, float] | None = None
+
+    per_page: int = 1000
+    delay: float = 1.0  # seconds between API pages
+    timeout: float = 60.0
+
+    # Only a subset of metadata to keep things small
+    metadata_fields: tuple[str, ...] | None = None
+
+    @classmethod
+    def _in_bbox(cls, obs: dict[str, Any]) -> bool:
+        if cls.bbox is None:
+            return True
+        point = obs.get("point")
+        if not point:
+            return False
+        lng, lat = point["coordinates"][:2]
+        swlat, swlng, nelat, nelng = cls.bbox
+        return swlat <= lat <= nelat and swlng <= lng <= nelng
+
+    @classmethod
+    def _download(cls, force: bool | None = None) -> None:
+        if cls.species_id is None:
+            raise ValueError("Provide species_id.")
+
+        url = f"{cls.api_url}/species/{cls.species_id}/observations/"
+        params: dict[str, Any] = {"limit": cls.per_page}
+        if cls.query_params is not None:
+            params.update(cls.query_params)
+
+        csv_records = []
+        os.makedirs("images", exist_ok=True)
+        os.makedirs("metadata", exist_ok=True)
+        while url:
+            response = requests.get(url, params=params, timeout=cls.timeout)
+            response.raise_for_status()
+            data = response.json()
+
+            for obs in data.get("results", []):
+                if not cls._in_bbox(obs):
+                    continue
+
+                observation_id = obs["id"]
+                point = obs.get("point")
+                if point:
+                    location = [point["coordinates"][1], point["coordinates"][0]]
+                else:
+                    location = None
+
+                for photo_url in obs.get("photos", []):
+                    base_name = photo_url.split("/")[-1]
+                    photo_id, ext = os.path.splitext(base_name)
+                    if not ext:
+                        ext = ".jpg"
+
+                    file_name_image = f"images/{observation_id}_{photo_id}{ext}"
+                    file_name_metadata = f"metadata/{observation_id}_{photo_id}.json"
+
+                    # Skip already downloaded images
+                    if not os.path.exists(file_name_image):
+                        img = utils.download_image(photo_url, file_name=file_name_image)
+                        if not img:
+                            logger.warning(f"{photo_url}: image download failed")
+                            continue
+
+                    if cls.metadata_fields is None:
+                        selected_metadata = {key: value for key, value in obs.items() if key != "photos"}
+                    else:
+                        selected_metadata = {key: obs.get(key) for key in cls.metadata_fields}
+
+                    metadata = {
+                        "observation_id": observation_id,
+                        "photo_id": photo_id,
+                        "photo_url": photo_url,
+                        "file_name": file_name_image,
+                        "location": location,
+                        **selected_metadata,
+                    }
+
+                    with open(file_name_metadata, "w") as f:
+                        json.dump(metadata, f, indent=4, default=json_serial)
+
+                    csv_records.append(metadata)
+
+            # The next URL already contains all query parameters
+            url = data.get("next")
+            params = None
+            if url:
+                time.sleep(cls.delay)
+
+        pd.DataFrame(csv_records).to_csv("metadata.csv", index=False)
+
+    @classmethod
+    def _extract(cls, *args: Any, **kwargs: Any) -> None:
+        pass
+
+    @classmethod
+    def get_data(cls, root: str, force: bool = True, **kwargs: Any) -> None:
         """Downloads and extracts the data. Wrapper around `cls._download` and `cls._extract.`
 
         Args:
