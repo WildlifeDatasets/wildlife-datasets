@@ -9,7 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from huggingface_hub import hf_hub_download
+from huggingface_hub import constants, hf_hub_download
+from huggingface_hub.file_download import repo_folder_name
 from huggingface_hub.utils import LocalEntryNotFoundError
 from PIL import Image, ImageOps
 from pycocotools import mask as mask_utils
@@ -17,6 +18,8 @@ from pycocotools import mask as mask_utils
 from .utils import parse_bbox_mask, xywh_to_xyxy
 
 Segmentation = list | tuple | dict | str | Path | np.ndarray | float | None
+
+COMMITS_FILE = "wildlife_datasets_commits.json"
 
 
 class MaskReader(Mapping):
@@ -208,6 +211,29 @@ class MaskReader(Mapping):
         canvas = np.zeros((height, width), dtype=bool)
         canvas[top:bottom, left:right] = restored[top - y0 : bottom - y0, left - x0 : right - x0]
         return canvas
+
+
+def _commits_path(repo_id: str) -> Path:
+    """Path of the file with the commits, from which the folders of `repo_id` were downloaded."""
+    repo_folder = repo_folder_name(repo_id=repo_id, repo_type="dataset")
+    return Path(constants.HF_HUB_CACHE) / repo_folder / COMMITS_FILE
+
+
+def _read_commits(repo_id: str) -> dict[str, str]:
+    path = _commits_path(repo_id)
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def _write_commits(repo_id: str, commits: dict[str, str]) -> None:
+    path = _commits_path(repo_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f"{path.name}.tmp")
+    with open(tmp_path, "w", encoding="utf-8") as file:
+        json.dump(commits, file, indent=2, sort_keys=True)
+    tmp_path.replace(path)
 
 
 def _path(value: str | Path) -> str:
