@@ -69,7 +69,7 @@ class MaskReader(Mapping):
         """Loads segmentation masks from the Hugging Face cache.
 
         Nothing is downloaded. The masks are downloaded into the cache by
-        `WildlifeDataset.download_masks` or `WildlifeDataset.download_additional_data`,
+        `WildlifeDataset.download_masks` or `download_all_masks`,
         which also record the commit they were downloaded from. The masks are loaded
         from this commit.
 

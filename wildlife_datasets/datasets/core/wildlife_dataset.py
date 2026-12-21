@@ -12,7 +12,6 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
-from huggingface_hub import snapshot_download
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -380,40 +379,6 @@ class WildlifeDataset:
         if cls.masks_url is None:
             raise ValueError(f"No generated masks are available for {cls.__name__}.")
         MaskReader.download(cls.masks_url, revision=revision)
-
-    @classmethod
-    def download_additional_data(cls) -> None:
-        """Downloads the additional data of all datasets into the Hugging Face cache.
-
-        The additional data are currently the generated masks. They were generated automatically
-        and were not all manually verified.
-
-        The whole repositories with the data of all datasets are always downloaded. Otherwise,
-        a new revision of a repository would hide the data downloaded before it. Calling it again
-        downloads only the changed files.
-        """
-
-        repo_ids = set()
-        stack = [WildlifeDataset]
-        while stack:
-            dataset_cls = stack.pop()
-            if dataset_cls.masks_url is not None:
-                owner, repo, _ = dataset_cls.masks_url.split("/", 2)
-                repo_ids.add(f"{owner}/{repo}")
-            stack.extend(dataset_cls.__subclasses__())
-
-        errors = {}
-        for repo_id in sorted(repo_ids):
-            try:
-                snapshot_download(repo_id=repo_id, repo_type="dataset")
-            except Exception as error:
-                errors[repo_id] = error
-        if errors:
-            messages = [f"{repo_id}: {type(error).__name__}: {error}" for repo_id, error in errors.items()]
-            raise RuntimeError(
-                "Downloading the additional data failed for some repositories. "
-                "The other repositories were downloaded.\n" + "\n".join(messages)
-            ) from next(iter(errors.values()))
 
     @classmethod
     def download(cls, root: str, force: bool = False, **kwargs) -> None:
@@ -1088,3 +1053,35 @@ class WildlifeDataset:
 # Alias for WildlifeDataset
 class DatasetFactory(WildlifeDataset):
     pass
+
+
+def download_all_masks() -> None:
+    """Downloads the generated masks of all datasets into the Hugging Face cache.
+
+    The masks were generated automatically and were not all manually verified.
+
+    The newest versions of the masks of all datasets are downloaded. They replace the versions
+    downloaded before, including those chosen in `download_masks`. Calling it again downloads
+    only the changed files.
+    """
+
+    masks_urls = set()
+    stack = [WildlifeDataset]
+    while stack:
+        dataset_cls = stack.pop()
+        if dataset_cls.masks_url is not None:
+            masks_urls.add(dataset_cls.masks_url)
+        stack.extend(dataset_cls.__subclasses__())
+
+    errors = {}
+    for masks_url in sorted(masks_urls):
+        try:
+            MaskReader.download(masks_url)
+        except Exception as error:
+            errors[masks_url] = error
+    if errors:
+        messages = [f"{masks_url}: {type(error).__name__}: {error}" for masks_url, error in errors.items()]
+        raise RuntimeError(
+            "Downloading the masks failed for some datasets. "
+            "The other datasets were downloaded.\n" + "\n".join(messages)
+        ) from next(iter(errors.values()))
