@@ -69,10 +69,13 @@ def load_citizen_science(root: str) -> pd.DataFrame:
     seeings = pd.read_csv(os.path.join(root_source, "seeings.csv"))
     turtles = pd.read_csv(os.path.join(root_source, "turtles.csv"))
     consent = pd.read_excel(os.path.join(root_source, "consent.xlsx"), sheet_name="Responses")
+    with open(os.path.join(root_source, "emails.txt")) as file:
+        excluded_emails = file.read().lower().split()
 
     consent = consent[consent["Response"] == "Agreed"]
     consent["email"] = consent["Email"].str.strip().str.lower()
     seeings["email"] = seeings["email_contact"].str.strip().str.lower()
+    seeings = seeings[~seeings["email"].isin(excluded_emails)]
     seeings = seeings.merge(consent, on="email")
     seeings = seeings.rename(columns={"id": "seeing_id"})
     turtles = turtles.rename(columns={"id": "turtle_id"})
