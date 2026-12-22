@@ -83,7 +83,10 @@ def load_citizen_science(root: str) -> pd.DataFrame:
 
     metadata = metadata.merge(seeings, on="seeing_id")
     metadata = metadata.merge(turtles, on="turtle_id")
-    metadata = metadata.merge(annotations, on="path", validate="one_to_one")
+    metadata = metadata.merge(annotations, on="path", how="left", validate="one_to_one")
+    missing = metadata["domain"].isna()
+    if missing.any():
+        print(f"Warning: {missing.sum()} citizen science photos are missing in annotations.csv")
     metadata = metadata[metadata["domain"] != "beach"]
 
     df = pd.DataFrame({
