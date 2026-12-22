@@ -69,6 +69,7 @@ def load_citizen_science(root: str) -> pd.DataFrame:
     seeings = pd.read_csv(os.path.join(root_source, "seeings.csv"))
     turtles = pd.read_csv(os.path.join(root_source, "turtles.csv"))
     consent = pd.read_excel(os.path.join(root_source, "consent.xlsx"), sheet_name="Responses")
+    annotations = pd.read_csv(os.path.join(root_source, "annotations.csv"))
     with open(os.path.join(root_source, "emails.txt")) as file:
         excluded_emails = file.read().lower().split()
 
@@ -82,10 +83,13 @@ def load_citizen_science(root: str) -> pd.DataFrame:
 
     metadata = metadata.merge(seeings, on="seeing_id")
     metadata = metadata.merge(turtles, on="turtle_id")
+    metadata = metadata.merge(annotations, on="path", validate="one_to_one")
+    metadata = metadata[metadata["domain"] != "beach"]
 
     df = pd.DataFrame({
         "identity": metadata["code"],
         "path": "images/citizen_science/" + metadata["path"],
+        "domain": metadata["domain"],
         "date": metadata["seeing_at"].str[:10],
         "encounter_id": "citizen_science-" + metadata["seeing_id"].astype(int).astype(str),
         "license": metadata["Consent Version"],
