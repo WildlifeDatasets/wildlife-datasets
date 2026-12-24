@@ -31,9 +31,9 @@ The view is applied to every loaded item. It can also be changed later by `datas
 
 The views which need bounding boxes or masks raise an error when the dataset has none. Images without a bounding box or a mask are returned unchanged. The replaced regions use the ImageNet mean color `(123, 116, 103)`.
 
-The following figure shows some of the views:
+The following figure shows all views of one image of SeaTurtleID2022, whose bounding boxes and masks cover the head:
 
-![](images/loading_methods.png)
+![](images/views.png)
 
 The [metadata table](metadata.md) shows which datasets have bounding boxes and masks. Generated masks must be downloaded before mask views can be used, see [segmentation masks](masks.md).
 

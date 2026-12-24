@@ -65,6 +65,8 @@ background = item.background().image
 silhouette = item.silhouette().image
 ```
 
+![](images/masks.png)
+
 | Method | Description |
 |---|---|
 | `.foreground()` | Animal foreground with the background removed. |

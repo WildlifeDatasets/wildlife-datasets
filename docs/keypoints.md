@@ -55,6 +55,8 @@ dataset.plot_keypoints(0)
 dataset.plot_keypoints(0, show_names=False, color="yellow")
 ```
 
+![](images/keypoints.png){ width="250" }
+
 The keypoints are drawn into the original image and only then the dataset [view](views.md) is applied, so they stay on the animal when the image is cropped.
 
 ## Using the coordinates
@@ -75,5 +77,7 @@ image = dataset.load_item(0).image
 points = dataset.metadata["keypoints"].iloc[0]
 aligned = align_eyes(image, points)
 ```
+
+![](images/keypoints_aligned.png){ width="450" }
 
 The notebook [keypoints](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/keypoints.ipynb) shows the full example, including cropping the aligned faces.

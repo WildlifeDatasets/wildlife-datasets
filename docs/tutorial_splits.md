@@ -214,4 +214,15 @@ The splitters also contain `resplit_by_features`, which creates a similarity-awa
 
 ## Visualizing time-aware splits
 
-For datasets with dates, `splits.visualize_split(df_train, df_test)` plots the dates of the training and testing images of each individual. The argument `selection` limits the plot to some individuals, for example `selection=10` plots the first ten.
+For datasets with dates, `splits.visualize_split(df_train, df_test)` plots the dates of the training and testing images of each individual. The argument `selection` limits the plot to some individuals, for example `selection=10` plots the first ten. The following figure shows a time-proportion split of SeaTurtleID2022:
+
+```python
+df = dataset.metadata.copy()
+df["date"] = pd.to_datetime(df["date"])
+idx_train, idx_test = splits.TimeProportionSplit().split(df)[0]
+splits.visualize_split(df.loc[idx_train], df.loc[idx_test], selection=10)
+```
+
+![](images/split_time.png)
+
+Each row is one individual. For each individual, its older images are in the training set and its newer images in the testing set.
