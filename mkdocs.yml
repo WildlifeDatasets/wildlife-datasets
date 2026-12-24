@@ -29,19 +29,6 @@ extra_css:
 
 plugins:
   - markdown-exec
-  - mkdocstrings:
-      handlers:
-        python:
-          paths: [.]
-          options:
-            docstring_style: google
-            docstring_options:
-              warn_missing_types: false
-            show_source: false
-            show_root_heading: true
-            heading_level: 3
-            members_order: source
-            filters: ["!^_"]
 
 hooks:
   - docs/scripts/hooks.py
@@ -57,21 +44,19 @@ nav:
     - Available metadata: metadata.md
     - Download notes and fixes: preprocessing.md
     - Choosing datasets: recommended.md
-  - User guide:
+  - Working with datasets:
     - Loading datasets: wildlife_dataset.md
     - Images and views: views.md
     - Segmentation masks: masks.md
     - Keypoints: keypoints.md
+  - Evaluation:
     - Splits: tutorial_splits.md
     - Default splits: default_splits.md
     - Evaluation metrics: metrics.md
     - CFR and SSI: cfr.md
-    - Testing ML methods: methods.md
-    - Training ML models: training.md
-    - Using your own images: own_images.md
-  - Reference:
+    - Integration with WildlifeTools: methods.md
+  - Your own data:
     - Dataset format: dataframe.md
-    - API reference: api.md
-  - Contributing:
+    - Using your own images: own_images.md
     - Adding new datasets: adding.md
     - Testing: testing.md

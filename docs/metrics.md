@@ -88,7 +88,3 @@ print(metrics.mean_average_precision(y_true, y_pred))
 ## Shortcut metrics
 
 The metrics `cfr` and `ssi` measure whether a model identifies the animal itself or relies on its background. They are described in [CFR and SSI](cfr.md).
-
-## Full reference
-
-The arguments of all metrics are described in the [API reference](api.md#metrics).
