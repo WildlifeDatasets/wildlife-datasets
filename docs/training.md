@@ -1,138 +1,62 @@
 # Training machine learning models
 
-> **Note**: This page is being updated. Datasets now return an item with the image, mask and identity instead of a tuple, and the arguments `transform`, `load_label` and `factorize_label` were removed. The code below does not work until WildlifeTools supports the new format.
+WildlifeDatasets loads and describes the data. It does not train models: datasets return PIL images with their annotations, and transformations such as resizing, normalization, augmentation or conversion to tensors are not part of the package. Training is done by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which provides feature extraction, similarity matching and training of re-identification models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384).
 
-While WildlifeDatasets are not primarily intended to be used for training of deep networks, they can be easily paired with our sister project [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools). The classes created by WildlifeDatasets may be directly plugged into WildlifeTools:
+!!! note
 
-- Specify that we are interested in loading labels by `load_label=True` and `factorize_label=True`.
-- Provide the `transform` attribute, which should
-convert the loaded images from PIL images to torch arrays. If torch processor is used with a model, this is not necessary.
+    Datasets now return an item with the image, mask and identity instead of a tuple, and the arguments `transform`, `load_label` and `factorize_label` were removed. WildlifeTools is being updated to support this format. Until then, the datasets can be used with PyTorch as shown below.
 
-The code then looks like this:
+## Using datasets with PyTorch
+
+A PyTorch dataset needs images converted to tensors and numerical labels. The following wrapper creates them from any dataset:
 
 ```python
-from wildlife_datasets.datasets import MacaqueFaces 
+import pandas as pd
 import torchvision.transforms as T
+from torch.utils.data import Dataset
 
-root = "data/MacaqueFaces"
+from wildlife_datasets import datasets
+
+
+class TorchDataset(Dataset):
+    def __init__(self, dataset, transform):
+        self.dataset = dataset
+        self.transform = transform
+        self.labels, self.label_names = pd.factorize(dataset.df["identity"])
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def __getitem__(self, idx: int):
+        image = self.dataset[idx].image
+        return self.transform(image), self.labels[idx]
+
+
 transform = T.Compose([
     T.Resize([384, 384]),
     T.ToTensor(),
-    T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))
+    T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
 ])
-
-MacaqueFaces.get_data(root)
-dataset = MacaqueFaces(
-    root,
-    transform=transform,
-    load_label=True,
-    factorize_label=True,
-)
+dataset = datasets.MacaqueFaces("data/MacaqueFaces", view="auto", remove_unknown=True)
+torch_dataset = TorchDataset(dataset, transform)
 ```
 
-Now, `dataset[0]` return a tuple of the transformed image and its identity. The identity is factorized with the factorization stored in `dataset.labels_map`.
+The [view](views.md) of the dataset, here `"auto"`, crops the images to the animal before the transformation is applied. Images of unknown individuals are removed by `remove_unknown=True`, because they would otherwise form one class of different animals.
 
-```python
-dataset[0]
-```
-```
-(tensor([[[-0.1657, -0.1657, -0.1657,  ...,  1.4783,  1.4612,  1.4612],
-          [-0.1657, -0.1657, -0.1657,  ...,  1.4783,  1.4612,  1.4612],
-          [-0.1657, -0.1657, -0.1657,  ...,  1.5125,  1.4954,  1.4954],
-          ...,
-          [ 0.1083,  0.1083,  0.1083,  ...,  1.2728,  1.2214,  1.2214],
-          [ 0.1083,  0.1083,  0.1083,  ...,  1.2385,  1.1872,  1.1872],
-          [ 0.1083,  0.1083,  0.1083,  ...,  1.2385,  1.1872,  1.1872]],
- 
-         [[ 0.1176,  0.1176,  0.1176,  ...,  1.7633,  1.7458,  1.7458],
-          [ 0.1176,  0.1176,  0.1176,  ...,  1.7633,  1.7458,  1.7458],
-          [ 0.1176,  0.1176,  0.1176,  ...,  1.7983,  1.7808,  1.7808],
-          ...,
-          [ 0.1001,  0.1001,  0.1001,  ...,  1.3957,  1.3431,  1.3431],
-          [ 0.1001,  0.1001,  0.1001,  ...,  1.3606,  1.3081,  1.3081],
-          [ 0.1001,  0.1001,  0.1001,  ...,  1.3606,  1.3081,  1.3081]],
- 
-         [[-0.2010, -0.2010, -0.2010,  ...,  1.0365,  1.0191,  1.0191],
-          [-0.2010, -0.2010, -0.2010,  ...,  1.0365,  1.0191,  1.0191],
-          [-0.2010, -0.2010, -0.2010,  ...,  1.0714,  1.0539,  1.0539],
-          ...,
-          [-0.3230, -0.3230, -0.3230,  ...,  0.7576,  0.7054,  0.7054],
-          [-0.3230, -0.3230, -0.3230,  ...,  0.7228,  0.6705,  0.6705],
-          [-0.3230, -0.3230, -0.3230,  ...,  0.7228,  0.6705,  0.6705]]]),
- np.int64(0))
-```
+For training and testing sets, create the wrapper from [subsets](wildlife_dataset.md#subsets) of the dataset. Factorize the labels on the whole dataset first if the same label must mean the same individual in both sets.
 
-Methods such as `plot_grid` work as intended.
+## Pretrained models
 
-```python
-dataset.plot_grid();
-```
-
-![](images/grid_MacaqueFaces.png)
-
-We load the [MegaDescriptor-L-384](https://huggingface.co/BVRA/MegaDescriptor-L-384) (or any other) model.
+[MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) is a model pretrained on many datasets of this package. It is loaded by `timm`:
 
 ```python
 import timm
 
-model_name = "hf-hub:BVRA/MegaDescriptor-L-384"
-backbone = timm.create_model(model_name, num_classes=0, pretrained=True)
+model = timm.create_model("hf-hub:BVRA/MegaDescriptor-L-384", num_classes=0, pretrained=True)
 ```
 
-The class `MacaqueFaces` may then be used for example for [feature extraction](https://wildlifedatasets.github.io/wildlife-tools/inference/):
+The model returns a feature vector for each image. Individuals are then identified by comparing the features of query images with the features of a database of known images. The notebook [cfr](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb) shows a full example of feature extraction and evaluation with MegaDescriptor-T-224. For training and fine-tuning, see the [WildlifeTools documentation](https://wildlifedatasets.github.io/wildlife-tools/).
 
-```python
-import numpy as np
-from wildlife_tools.features import DeepFeatures
-from wildlife_tools.similarity import CosineSimilarity
-from wildlife_tools.inference import KnnClassifier
+!!! warning
 
-extractor = DeepFeatures(backbone, batch_size=4, device='cuda')
-
-idx_train = list(range(10)) + list(range(190,200))
-idx_test = list(range(10,20)) + list(range(200,210))
-dataset_database = dataset.get_subset(idx_train)
-dataset_query = dataset.get_subset(idx_test)
-query, database = extractor(dataset_query), extractor(dataset_database)
-
-similarity_function = CosineSimilarity()
-similarity = similarity_function(query, database)
-
-labels_database = dataset_database.df["identity"].astype(str).to_numpy()
-labels_query = dataset_query.df["identity"].astype(str).to_numpy()
-
-classifier = KnnClassifier(k=1, database_labels=labels_database)
-predictions = classifier(similarity)
-accuracy = np.mean(labels_query == predictions)
-```
-
-or for [model finetuning](https://wildlifedatasets.github.io/wildlife-tools/training/):
-
-```python
-import itertools
-from torch.optim import SGD
-from wildlife_tools.train import ArcFaceLoss, BasicTrainer
-
-embedding_size = len(query[0][0])
-objective = ArcFaceLoss(
-    num_classes=dataset.df["identity"].nunique(),
-    embedding_size=embedding_size,
-    margin=0.5,
-    scale=64
-    )
-
-params = itertools.chain(backbone.parameters(), objective.parameters())
-optimizer = SGD(params=params, lr=0.001, momentum=0.9)
-
-trainer = BasicTrainer(
-    dataset=dataset,
-    model=backbone,
-    objective=objective,
-    optimizer=optimizer,
-    epochs=1,
-    batch_size=8,
-    device='cuda',
-)
-
-trainer.train()
-```
+    MegaDescriptor was trained on many datasets of this package. Evaluating it on these datasets may overestimate its performance on new data.

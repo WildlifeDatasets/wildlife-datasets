@@ -57,5 +57,5 @@ Both metrics range from 0 to 1. They are `NaN` when undefined, for example SSI w
 
 ## Example Notebook
 
-For an example evaluation pipeline, please refere to the [CFR evaluation notebook](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb). 
+For an example evaluation pipeline, please refer to the [CFR evaluation notebook](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb). 
 It demonstrates how to generate predictions using MegaDescriptor-T-224 and compute Recall@k, random Recall@k, CFR, and SSI.

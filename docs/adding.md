@@ -1,6 +1,10 @@
-# How to add new datasets
+# Adding new datasets
 
-Adding new datasets to WildlifeDatasets is easy. It is sufficient to create a subclass of `WildlifeDataset` with the `create_catalogue` method. A simple example is
+A new dataset is a subclass of `WildlifeDataset` which implements the method `create_catalogue`. This page describes how to write it, how to add downloads and metadata, and how to contribute the dataset to the package. For loading your own images without writing a class, see [using your own images](own_images.md).
+
+## Minimal dataset
+
+The method `create_catalogue` returns the [dataframe](dataframe.md) of the dataset, with at least the columns `image_id`, `identity` and `path`:
 
 ```python exec="true" source="above" session="run1"
 import pandas as pd
@@ -16,25 +20,32 @@ class Test(WildlifeDataset):
         return df
 ```
 
-The class is then created by `Test('.')`. The empty argument should point to the location where the images are stored. The dataframe can then be accessed by
+The dataset is then created by `Test(root)`, where `root` is the folder with the images and paths are relative to it. The dataframe is accessed by
 
 ```python exec="true" source="above" result="console" session="run1"
 Test('.').df
 print(Test('.').df) # markdown-exec: hide
 ```
 
-The dataframe `df` must satisfy [some requirements](./dataframe.md).
+In practice, `create_catalogue` reads the original annotations from `self.root`, converts them into the unified format and returns `self.finalize_catalogue(df)`. This method corrects labels, renames the columns given by `col_path` and `col_label`, checks the types of all columns and the uniqueness of `image_id`, reorders the columns and checks that all files exist. The example above does not call it, because its files do not exist.
 
-!!! info
+Useful helpers from `wildlife_datasets.datasets.utils` include `find_images`, which lists all images in a folder, and `create_id`, which creates unique ids from strings such as file names.
 
-    Instead of returning `df` it is better to return `self.finalize_catalogue(df)`. This function will perform multiple checks to verify the created dataframe. However, in this case, this check would fail because the specified file paths do not exist.
+## Arguments of the dataset
 
-To incorporate the new dataset into the list of all available datasets, the [init script](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/__init__.py) must be appropriately modified.
+Arguments of `create_catalogue` become arguments of the dataset. They are used for options such as loading keypoints:
 
+```python
+class Test(WildlifeDataset):
+    def create_catalogue(self, load_keypoints: bool = False) -> pd.DataFrame:
+        ...
 
-## Optional: including metadata
+dataset = Test(root, load_keypoints=True)
+```
 
-The metadata can be added by adding a dictionary as a class attribute. Its description is in a [separate file](./dataframe.md#dataset-level-metadata).
+## Metadata
+
+The class attribute `summary` describes the dataset. Its fields are described in [dataset-level metadata](dataframe.md#dataset-level-metadata). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups of [recommended datasets](recommended.md).
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd
@@ -56,32 +67,32 @@ class Test(WildlifeDataset):
         return df
 ```
 
-The metadata can be accessed by
-
 ```python exec="true" source="above" result="console" session="run2"
 Test('.').summary
 print(Test('.').summary) # markdown-exec: hide
 ```
 
-## Optional: including download
+The easiest way is to copy the `summary` of a similar existing dataset and modify it.
 
-Adding the possibility to download is achieved by adding class methods `_download` and `_extract`. The simplest way is to use the predefined classes `DownloadKaggle`, `DownloadURL` and `DownloadHuggingFace`. In the multiple inheritence, `WildlifeDatasets` must always be inherited as last. Examples can be taken from existing [datasets](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/).
+## Downloads
+
+Downloads are added by inheriting from one of the predefined classes `DownloadKaggle`, `DownloadURL` and `DownloadHuggingFace`. They implement `get_data` and set `download_mode = "auto"`. With multiple inheritance, `WildlifeDataset` must always be the last parent. Examples can be taken from existing [datasets](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/).
 
 ### Downloads from Kaggle (recommended)
 
-[Kaggle](https://www.kaggle.com/) supports free storage for competitions and datasets with fast download. The web address have two possible styles:
+[Kaggle](https://www.kaggle.com/) provides free storage for datasets and competitions with fast downloads. The address has one of two styles:
 
 ```
 https://www.kaggle.com/competitions/animal-clef-2025
 https://www.kaggle.com/datasets/wildlifedatasets/seaturtleid2022
 ```
 
-It is sufficient to provided `kaggle_url` and `kaggle_type` as in the two examples below. The loaded class `DownloadKaggle` will add all the required functions for downloads and it is sufficient to write the `create_catalogue` function mentioned above.
+It is sufficient to provide `kaggle_url` and `kaggle_type`:
 
 ```python
 from wildlife_datasets.datasets import DownloadKaggle, WildlifeDataset
 
-class AnimalCLEF2025(DownloadKaggle, WildlifeDataset):    
+class AnimalCLEF2025(DownloadKaggle, WildlifeDataset):
     kaggle_url = 'animal-clef-2025'
     kaggle_type = 'competitions'
 
@@ -90,9 +101,11 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
     kaggle_type = 'datasets'
 ```
 
+Users need the [Kaggle setup](installation.md#kaggle-setup) to download these datasets.
+
 ### Downloads from URL
 
-Datasets may be stored at a private server. When there is a single file to download and extract, it is stored in the `url` and `archive` attributes. The latter is usually the last part of the former. Whenever multiple files need to be downloaded, they are saved in the `downloads` attribute as the examples below show.
+For a single file to download and extract, provide its address in `url` and its file name in `archive`. For multiple files, use the list `downloads` of pairs of addresses and file names:
 
 ```python
 from wildlife_datasets.datasets import DownloadURL, WildlifeDataset
@@ -108,9 +121,9 @@ class MacaqueFaces(DownloadURL, WildlifeDataset):
     ]
 ```
 
-### Downloads from HuggingFace (not recommended)
+### Downloads from Hugging Face (not recommended)
 
-When the dataset is saved to [HuggingFace](https://huggingface.co/), it is sufficient to provide the `hf_url` attribute. However, due to different way of storing the images for these datasets, it may be necessary to overwrite the method `get_image` as showed, for example, in [this file](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/chicks4free_id.py).
+For datasets on [Hugging Face](https://huggingface.co/), provide `hf_url`. These datasets are stored in the Hugging Face cache instead of `root`, so the method `get_image` may need to be overridden, as for example in [this file](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/chicks4free_id.py).
 
 ```python
 from wildlife_datasets.datasets import DownloadHuggingFace, WildlifeDataset
@@ -119,17 +132,47 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
     hf_url = 'dariakern/Chicks4FreeID'
 ```
 
+### Manual downloads
 
-## Optional: integrating into package
+Datasets which cannot be downloaded automatically, for example because a license must be accepted first, set `download_mode = "manual"`. Their `_download` method raises an error with instructions, and the instructions are added to [processing datasets](preprocessing.md#manual-download-and-extracting). Datasets without `download_mode` are not included in `datasets.names_all`.
 
-New datasets may be integrated into the core package by pull requests on the [Github repo](https://github.com/WildlifeDatasets/wildlife-datasets). In such a case, the dataset should be freely downloadable and both download script and metadata should be provided. The added dataset should be placed into [this folder](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets).
+## Correcting labels
 
-The pull request should also add the dataset to the [available metadata](./metadata.md) table. After downloading the dataset, run from the repository root
+Errors in the original labels are corrected in the method `fix_labels`, which is called by `finalize_catalogue` when `update_wrong_labels=True`. The class provides helpers for common corrections:
+
+```python
+class CTai(DownloadURL, WildlifeDataset):
+    def fix_labels(self, df: pd.DataFrame) -> pd.DataFrame:
+        replace_identity = [
+            ("Adult", self.unknown_name),
+            ("Akouba", "Akrouba"),
+        ]
+        return self.fix_labels_replace_identity(df, replace_identity)
+```
+
+| Method | Description |
+|---|---|
+| `fix_labels_replace_identity` | Renames identities, for example to fix typos. |
+| `fix_labels_group_identity` | Merges identities which depict the same individual. |
+| `fix_labels_remove_identity` | Removes identities. |
+| `fix_labels_replace_images` | Changes the identity of specific images. |
+
+All corrections must be described in [dataset modifications](preprocessing.md#dataset-modifications). Images of unknown individuals must have the identity `self.unknown_name`.
+
+## Contributing to the package
+
+New datasets are integrated by pull requests on [GitHub](https://github.com/WildlifeDatasets/wildlife-datasets). The dataset should be freely downloadable. The pull request should contain:
+
+- the dataset class in a new file in [this folder](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets), with `create_catalogue`, downloads and a complete `summary`,
+- the import of the class in [`wildlife_datasets/datasets/__init__.py`](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/__init__.py), which adds it to `datasets.names_all`,
+- a row of the [metadata table](metadata.md) and a grid of sample images,
+- an updated snapshot for the [real-data tests](testing.md#real-data-tests).
+
+The row of the metadata table and the grid of sample images are created from the repository root by
 
 ```bash
 python scripts/release/metadata.py --root-data PATH_TO_DATASETS --dataset NewDataset
 python scripts/release/plot_grid.py --root-data PATH_TO_DATASETS --dataset NewDataset
 ```
 
-where `PATH_TO_DATASETS` is the folder containing the dataset in the subfolder `NewDataset` and `NewDataset` is the class name of the dataset (without a possible `v2` suffix). The first command adds (or replaces) a single row in `docs/csv/metadata.csv`, the second one creates the grid of sample images `docs/images/grid_NewDataset.png`. Both files should be included in the pull request. Other datasets do not need to be downloaded. Only the existing columns of the table are filled. New columns are added only when the whole table is regenerated, and only if they are filled in at least two datasets. If the dataset requires non-default arguments to load all its annotations, add them to `dataset_kwargs` in the script.
-  
+where `PATH_TO_DATASETS` is the folder containing the dataset in the subfolder `NewDataset` and `NewDataset` is the name of the dataset (without a possible `v2` suffix). The first command adds (or replaces) a single row in `docs/csv/metadata.csv`, the second one creates `docs/images/grid_NewDataset.png`. Other datasets do not need to be downloaded. Only the existing columns of the table are filled. New columns are added only when the whole table is regenerated, and only if they are filled in at least two datasets. If the dataset requires non-default arguments to load all its annotations, add them to `dataset_kwargs` in the script.

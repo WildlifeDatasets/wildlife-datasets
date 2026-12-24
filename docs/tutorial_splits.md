@@ -24,17 +24,17 @@ df = dataset.df
 ```
 
 
-# How to use splitting functions
+# Splits
 
-The crucial part of machine learning is training a method on a training set and evaluating it on a separate testing set. We provide a default split for each dataset. However, it is possible to create additional custom splits. The following splits are implemented:
+The crucial part of machine learning is training a method on a training set and evaluating it on a separate testing set. Some datasets contain predefined splits from their original publications. The package also creates new splits for any dataset. The following splits are implemented:
 
 - **closed-set split**. The default split where the testing set does not contain any new individuals. For each sample from the testing set, the goal is to assign some individual from the training set. The name follows from the fact that the population is closed.
 - **open-set split**. The split where the testing set contains new individuals. For each sample from the testing set, the goal is to assign some individual from the training set or predict that the sample contain a new individual. The name follows from the fact that the population is open.
 - **disjoint-set split**. The split where there are no individuals in both the training and testing sets. For each sample from the testing set, the goal is to assign some individual from the testing set. The name follows from the fact that the two populations are disjoint.
 
-The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. Due to our representation of the random number generator, the splits are both machine- and system-independent. We followed the presentation from [this paper](https://arxiv.org/abs/2211.10307).
+The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. Due to our own random number generator, the splits are the same on every machine and system for the same `seed`. We followed the presentation from [this paper](https://arxiv.org/abs/2211.10307). The recommended settings for comparable results are listed in [default splits](default_splits.md).
 
-We assume that we have already [downloaded](./tutorial_datasets.md#downloading-datasets) the MacaqueFaces dataset. Then we load the dataset and the dataframe.
+We assume that we have already [downloaded](./tutorial_datasets.md#downloading-a-dataset) the MacaqueFaces dataset. Then we load the dataset and the dataframe.
 
 ```python
 from wildlife_datasets import datasets, splits
@@ -43,9 +43,38 @@ dataset = datasets.MacaqueFaces('data/MacaqueFaces')
 df = dataset.df
 ```
 
+## Predefined splits
+
+Splits published with the datasets are stored in the `split` column of the dataframe, and additional ones in columns starting with `split_`. The [metadata table](metadata.md) shows which datasets have them. They are used directly:
+
+```python
+df_train = df[df["split"] == "train"]
+df_test = df[df["split"] == "test"]
+```
+
+The values of the column depend on the dataset, typically `train`, `val` and `test`, or `query` and `gallery`.
+
+## Using splitters
+
+All splitters have the method `split`, which returns a list of splits. Most splitters return one split, some return several. Each split is a pair of arrays with the labels of the dataframe index of the training and testing sets:
+
+```python
+splitter = splits.ClosedSetSplit(0.8)
+idx_train, idx_test = splitter.split(df)[0]
+df_train, df_test = df.loc[idx_train], df.loc[idx_test]
+```
+
+All splitters accept the following arguments:
+
+- `seed` sets the random seed (default 666). Different seeds create different splits.
+- `identity_skip` is the identity which is ignored, by default `unknown`. Images of unknown individuals are therefore in neither set.
+- `col_label` is the name of the column with identities.
+
+The function `splits.analyze_split(df, idx_train, idx_test)` prints the type of the split and the numbers of images and individuals in both sets. It is used in the examples below.
+
 ## Splits based on identities
 
-Splits on identities perform the split for each individual separetely. All these splits are random.
+Splits on identities perform the split for each individual separately. All these splits are random.
 
 ### Closed-set split
 
@@ -59,7 +88,7 @@ for idx_train, idx_test in splitter.split(df):
 print(_quiet_stop()) # markdown-exec: hide
 ```
 
-This code generates a split, where the training set contains approximately 80% of all samples. Even though this split contains precisely 80%, since the split is done separately for each individual, the real ratio of the training set may be different. The outputs of the spliller are labels, not indices, and, therefore, we access the training and testing sets by
+This code generates a split, where the training set contains approximately 80% of all samples. Even though this split contains precisely 80%, since the split is done separately for each individual, the real ratio of the training set may be different. The outputs of the splitter are labels of the dataframe index, not positions, and, therefore, we access the training and testing sets by
 
 ```python
 df_train, df_test = df.loc[idx_train], df.loc[idx_test]
@@ -77,7 +106,7 @@ for idx_train, idx_test in splitter.split(df):
 print(_quiet_stop()) # markdown-exec: hide
 ```
 
-This code generates a split, where approximately 10% of samples are put directly into the testing set. It also specifies that the training set should contain 50% of all samples. As in the previous (and all following) cases, the numbers are only approximate with the actual ratios being 8.92% and 80%. The other possibility to create this split is to prescribe the number of individuals (instead of ratio of samples) which go directly into the testing set.
+This code generates a split, where approximately 10% of samples are put directly into the testing set. It also specifies that the training set should contain 80% of all samples. As in the previous (and all following) cases, the numbers are only approximate with the actual ratios being 8.92% and 80%. The other possibility to create this split is to prescribe the number of individuals (instead of ratio of samples) which go directly into the testing set.
 
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start() # markdown-exec: hide
@@ -114,7 +143,7 @@ The first method put approximately 20% of the samples to the testing set, while 
 
 ## Splits based on time
 
-Splits based on time create some cutoff time and put everything before the cutoff time into the training set and everything after the cutoff time into the training set. Therefore, this splits are not random but deterministic. These splits also ignore all samples without timestamps.
+Splits based on time create some cutoff time and put everything before the cutoff time into the training set and everything after the cutoff time into the testing set. Therefore, these splits are not random but deterministic. They need the `date` column and ignore all samples without a date. Since images taken on the same day are often very similar, these splits are harder and more realistic than random splits.
 
 ### Time-proportion split
 
@@ -128,11 +157,17 @@ for idx_train, idx_test in splitter.split(df):
 print(_quiet_stop()) # markdown-exec: hide
 ```
 
-Even though the split is non-random, it still required the seed because of the [random resplit](#random-resplit).
+Even though the split is non-random, it still requires the seed because of the [random resplit](#random-resplit).
+
+`TimeProportionOpenSetSplit` first puts some individuals only into the testing set, in the same way as the open-set split, and then performs the time-proportion split on the remaining individuals:
+
+```python
+splitter = splits.TimeProportionOpenSetSplit(0.5, n_class_test=5)
+```
 
 ### Time-cutoff split
 
-While the time-proportion day selected a different cutoff day for each individual, the time-cutoff split creates one cutoff year for the whole dataset. All samples taken before the cutoff year go the training set, while all samples taken during the cutoff year go to the testing set. Since some individuals may be present only in the testing set, this split is usually an open-set split.
+While the time-proportion split selects a different cutoff day for each individual, the time-cutoff split creates one cutoff year for the whole dataset. All samples taken before the cutoff year go the training set, while all samples taken during the cutoff year go to the testing set. Since some individuals may be present only in the testing set, this split is usually an open-set split.
 
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start() # markdown-exec: hide
@@ -174,3 +209,9 @@ print(_quiet_stop()) # markdown-exec: hide
 ```
 
 For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all.
+
+The splitters also contain `resplit_by_features`, which creates a similarity-aware split from image features. Similar images, for example consecutive frames of a video, are then kept in the same set. This method was used to create the splits of WildlifeReID-10k.
+
+## Visualizing time-aware splits
+
+For datasets with dates, `splits.visualize_split(df_train, df_test)` plots the dates of the training and testing images of each individual. The argument `selection` limits the plot to some individuals, for example `selection=10` plots the first ten.

@@ -11,89 +11,90 @@ df = pd.read_csv('docs/csv/IPanda50.csv')
 df = df.drop('Unnamed: 0', axis=1)
 ds2 = datasets.IPanda50('.', df)
 
-d = ds1
-ds = [ds1, ds2]
+dataset = ds1
+dataset_list = [ds1, ds2]
 ```
 
 # Testing machine learning methods
 
-The main goal of the package is to provide a simple way for testing machine learning methods on multiple wildlife re-identification datasets.
+The main goal of the package is to provide a simple way of testing machine learning methods on multiple wildlife re-identification datasets. This page combines loading, splitting and evaluation into one workflow.
 
 ```python
-from wildlife_datasets import datasets, loader, metrics
+from wildlife_datasets import datasets, loader, metrics, splits
 ```
 
 ## Data preparation
 
-The datasets need to be [downloaded first](./tutorial_datasets.md#downloading-datasets). Assume that we have already downloaded the MacaqueFaces dataset. Then we [load it](./tutorial_datasets.md#working-with-multiple-datasets)
+The datasets need to be [downloaded first](tutorial_datasets.md#downloading-a-dataset). Assume that we have already downloaded the MacaqueFaces dataset into `data/MacaqueFaces`. Then we [load it](wildlife_dataset.md#loading-many-datasets) and save its dataframe for faster loading next time:
 
 ```python
-d = loader.load_dataset(datasets.MacaqueFaces, 'data', 'dataframes')
+dataset = loader.load_dataset(datasets.MacaqueFaces, "data", "dataframes")
 ```
 
-The package contains tools for creating splits. The following code creates a closed-set split (identities in the training and testing set are the same) with 80% samples in the training set:
+Next, we [split](tutorial_splits.md) it into the training and testing sets. The following code creates a closed-set split, where the training and testing sets contain the same individuals, with 80% of images in the training set:
 
 ```python exec="true" source="above" result="console" session="run"
 from wildlife_datasets import splits
 
 splitter = splits.ClosedSetSplit(0.8)
-idx_train, idx_test = splitter.split(d.df)[0]
-df_train = d.df.loc[idx_train]
+idx_train, idx_test = splitter.split(dataset.df)[0]
+df_train = dataset.df.loc[idx_train]
 print(df_train) # markdown-exec: hide
 ```
 
 and similarly the testing set
 
 ```python exec="true" source="above" result="console" session="run"
-df_test = d.df.loc[idx_test]
+df_test = dataset.df.loc[idx_test]
 print(df_test) # markdown-exec: hide
 ```
 
-Any photo, where the animal was not recognized, are ignored for the split. Therefore, the union of the training and testing sets may be smaller than the whole dataset. It is also possible to create [custom splits](./tutorial_splits.md).
+Images of unknown individuals are not included in the split. Therefore, the union of the training and testing sets may be smaller than the whole dataset. For subsets of the dataset, which load images, use `dataset.get_subset(idx_train)`.
 
 ## Write your ML method
 
-Now write your method. We create a prediction model predicting always the name `Dan`.
+Now write your method. We create a trivial method which always predicts the most frequent individual of the training set.
 
 ```python exec="true" source="above" session="run"
-y_pred = ['Dan']*len(df_test)
+most_frequent = df_train["identity"].value_counts().index[0]
+y_pred = [most_frequent] * len(df_test)
 ```
 
 ## Evaluate the method
 
-We implemented a [Scikit-like](https://scikit-learn.org/stable/modules/classes.html#module-sklearn.metrics) interface for evaluation metric. We can compute accuracy
+The [metrics](metrics.md) have the same interface as in scikit-learn. We compute the accuracy and the balanced accuracy, which gives the same weight to all individuals:
 
 ```python exec="true" source="above" result="console" session="run"
-y_true = df_test['identity']
-metrics.accuracy(y_true, y_pred)
-print(metrics.accuracy(y_true, y_pred)) # markdown-exec: hide
+y_true = df_test["identity"]
+print(metrics.accuracy(y_true, y_pred))
+print(metrics.balanced_accuracy(y_true, y_pred))
 ```
 
 ## Mass evaluation
 
-For mass evaluation of the developed method on wildlife re-identification datasets, we first load multiple datasets
+For evaluation on multiple datasets, we first load them
 
 ```python
-ds = loader.load_datasets(
+dataset_list = loader.load_datasets(
     [datasets.IPanda50, datasets.MacaqueFaces],
-    'data',
-    'dataframes'
+    "data",
+    "dataframes",
 )
 ```
 
 and then run the same code in a loop
 
 ```python exec="true" source="above" result="console" session="run"
-for d in ds:
-    idx_train, idx_test = splitter.split(d.df)[0]
-    df_train, df_test = d.df.iloc[idx_train], d.df.iloc[idx_test]
-    
-    y_pred = [df_train.iloc[0]['identity']]*len(df_test)
-    y_true = df_test['identity']
+for dataset in dataset_list:
+    idx_train, idx_test = splitter.split(dataset.df)[0]
+    df_train = dataset.df.loc[idx_train]
+    df_test = dataset.df.loc[idx_test]
 
-    print(metrics.accuracy(y_true, y_pred))
+    most_frequent = df_train["identity"].value_counts().index[0]
+    y_pred = [most_frequent] * len(df_test)
+    y_true = df_test["identity"]
+
+    print(dataset.display_name(), metrics.balanced_accuracy(y_true, y_pred))
 ```
 
-
-
-
+To evaluate on all datasets with some property, select the classes from `datasets.names_all` or use the groups of [recommended datasets](recommended.md).

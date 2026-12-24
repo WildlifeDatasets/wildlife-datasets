@@ -76,7 +76,7 @@ silhouette = item.silhouette().image
 
 The methods return a new item with the transformed image and mask, so they can be chained. Removed regions are replaced with a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`. A different color can be set by `fill`, for example `item.foreground(fill=(0, 0, 0))`. Images without a mask are returned unchanged.
 
-The same names can be passed as `view`, so that the view is applied to every loaded item:
+The same names can be passed as [`view`](views.md), so that the view is applied to every loaded item:
 
 ```python
 dataset = datasets.NyalaData(root, view="foreground_crop")
@@ -93,7 +93,7 @@ shortcut = views["shortcut"]
 silhouette = views["silhouette"]
 ```
 
-> **Note:** that removing the animal leaves its outline visible in the background view. The silhouette view allows this shape information to be evaluated separately.
+> **Note:** Removing the animal leaves its outline visible in the background view. The silhouette view allows this shape information to be evaluated separately.
 
 ## Using Masks for Image Augmentation
 

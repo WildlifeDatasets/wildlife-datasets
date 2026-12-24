@@ -13,14 +13,14 @@ def print_list_red(xs):
 
 
 
-# Recommended datasets 
+# Recommended datasets
 
-The package handles a large number of datasets. Even though it is possible to test developed methods on all these datasets, some combinations make more sense. We export several possible combinations. Before testing methods, the datasets need to be [downloaded](./tutorial_datasets.md#downloading-datasets).
+The package handles a large number of datasets. Even though it is possible to test developed methods on all these datasets, some combinations make more sense. We export several possible combinations as lists of dataset classes in `wildlife_datasets.datasets`. Before testing methods, the datasets need to be [downloaded](./tutorial_datasets.md#downloading-a-dataset). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to create custom groups from the dataset summaries.
 
 
 ## Small datasets
 
-We grouped all datasets which download size is smaller than 1GB. These are often cropped and can be used for relatively quick testing of developed methods. We recommend this group or its subset as a starting point.
+We grouped all datasets whose download size is smaller than 1 GB. These are often cropped and can be used for relatively quick testing of developed methods. We recommend this group or its subset as a starting point.
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_small
@@ -30,7 +30,7 @@ print_list_red(datasets.names_small) # markdown-exec: hide
 
 ## Wild datasets
 
-The wild datasets are usually the most difficult one containing uncropped image (often bounding boxes are provided though) of animals in their natural habitat. None of the dataset is extracted from video (unlike many datasets taken in controlled environments) and animals are depicted from multiple poses and distances.
+The wild datasets contain images of animals photographed in their natural habitat. They are usually the most difficult ones, because the images are often uncropped (bounding boxes are often provided though) and the animals are depicted from multiple poses and distances.
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_wild
@@ -45,7 +45,7 @@ The package handles multiple different datasets of the same or similar animal sp
 
 ### Sea turtles
 
-There are two sea turtle datasets. While SeaTurtleIDHeads (or its uncropped version SeaTurtleID) contains loggerhead turtles, ZindiTurtleRecall shows green turtles.
+There are multiple sea turtle datasets from different locations. For example, SeaTurtleID2022 (and its cropped version SeaTurtleIDHeads) contains loggerhead turtles, while ZindiTurtleRecall shows green turtles.
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_turtles
@@ -55,7 +55,7 @@ print_list_red(datasets.names_turtles) # markdown-exec: hide
 
 ### Cows
 
-Multiple dataset show the Friesian cows. While all these datasets besides `CowDataset` were captured at one place, they show the cows in different settings.
+Multiple datasets show Friesian cows. While all these datasets besides `CowDataset` were captured at one place, they show the cows in different settings.
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_cows
@@ -73,9 +73,9 @@ datasets.names_dogs
 print_list_red(datasets.names_dogs) # markdown-exec: hide
 ```
 
-### Giraffes
+### Giraffes and zebras
 
-There are four datasets with zebras. GiraffeZebraID contains both giraffes and zebras and StripeSpotter is the oldest public wildlife dataset. The other two datasets pose certain issues, namely, Giraffes is automatically labelled by Hotspotter (there is no guarantee of the label correctness), SMALST does not depict real animals but generated images from 3D models (based on real animals). 
+There are four datasets with giraffes and zebras. GiraffeZebraID contains both giraffes and zebras and StripeSpotter is the oldest public wildlife dataset. The other two datasets pose certain issues, namely, Giraffes is automatically labelled by Hotspotter (there is no guarantee of the label correctness), SMALST does not depict real animals but generated images from 3D models (based on real animals). 
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_giraffes_zebras
@@ -95,7 +95,7 @@ print_list_red(datasets.names_primates) # markdown-exec: hide
 
 ### Whales and dolphins
 
-We group these three relatively distant mammals into one group because they can all be recognize by their fin shape. The group for transfer learning will be probably the most difficult because it contains various animals takes from various poses. BelugaID is a dataset of beluga whales taken from the top, while HumpbackWhaleID contain images of the tail fin of humpback whales. HappyWhale combines both these poses. NOAARightWhale is a dataset of right whales taken from a relatively large distance. The last two datasets do not depict whales. While NDD20 is a dataset of dolphins, WhaleSharkID is a dataset of whale sharks.
+We group these relatively distant animals into one group because they can all be recognized by their fin shape. The group for transfer learning will probably be the most difficult because it contains various animals taken from various poses. BelugaID is a dataset of beluga whales taken from the top, while HumpbackWhaleID contains images of the tail fin of humpback whales. HappyWhale combines both these poses. NOAARightWhale is a dataset of right whales taken from a relatively large distance. The last two datasets do not depict whales. While NDD20 is a dataset of dolphins, WhaleSharkID is a dataset of whale sharks.
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_whales_dolphins
@@ -103,10 +103,26 @@ datasets.names_whales_dolphins
 print_list_red(datasets.names_whales_dolphins) # markdown-exec: hide
 ```
 
+### Other groups
+
+The package exports more groups of datasets of the same animals:
+
+```python exec="true" source="above" result="console" session="run"
+groups = {
+    "birds": datasets.names_birds,
+    "fish": datasets.names_fish,
+    "hyenas": datasets.names_hyenas,
+    "insects": datasets.names_insect,
+    "leopards": datasets.names_leopards,
+}
+for name, group in groups.items():
+    print(name, [dataset_class.display_name() for dataset_class in group])
+```
+
 ## Segmented datasets
 
-For researchers interested in the role of segmentation, many datasets provide [segmentation masks](masks.md), which allow to compare segmented and non-segmented images. The masks for BalearicLizard, BirdIndividualID and SealID were derived from segmented images published by their authors, while SeaTurtleID2022 and SMALST contain original masks.
+For researchers interested in the role of segmentation, many datasets provide [segmentation masks](masks.md), which allow comparing segmented and non-segmented images. The [metadata table](metadata.md) shows which datasets have them. The masks for BalearicLizard, BirdIndividualID and SealID were derived from segmented images published by their authors, while SeaTurtleID2022 and SMALST contain original masks.
 
 ## Problematic datasets
 
-There are a few datasets which we recommend not to use. AAUZebraFish is more of a tracking dataset. Drosophila contains a huge number of fly images extracted from videos. LionData contain only a few images of each lion; moreover, most of the images contain only a small part of the lion (such as an ear).
+There are a few datasets which we recommend not to use. AAUZebraFish is more of a tracking dataset. Drosophila contains a huge number of fly images extracted from videos. LionData contains only a few images of each lion; moreover, most of the images contain only a small part of the lion (such as an ear).

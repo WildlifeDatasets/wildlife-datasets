@@ -10,9 +10,11 @@ validation:
 
 theme:
   name: "material"
+  palette:
+    primary: custom
+    accent: custom
   features:
-    - navigation.sections
-    - content.code.copy    
+    - content.code.copy
 
 markdown_extensions:
   - attr_list
@@ -29,29 +31,44 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [wildlife_datasets]
+          paths: [.]
+          options:
+            docstring_style: google
+            docstring_options:
+              warn_missing_types: false
+            show_source: false
+            show_root_heading: true
+            heading_level: 3
+            members_order: source
+            filters: ["!^_"]
 
 hooks:
   - docs/scripts/hooks.py
     
 nav:
-  - Introduction: index.md  
+  - Home: index.md
   - Installation: installation.md
-  - Oveview of datasets: datasets.md
-  - Tutorials:
-    - Getting started: tutorial_datasets.md
-    - Using your own images: own_images.md
-    - Displaying datasets: wildlife_dataset.md
-    - Training ML models: training.md
-    - Testing ML methods: methods.md
-    - CFR evaluation: cfr.md
-    - Foreground masks: masks.md
-    - Adding new datasets: adding.md
-  - Advanced:
-    - Dataset representation: dataframe.md
+  - Getting started: tutorial_datasets.md
+  - Datasets:
+    - Overview of datasets: datasets.md
     - Available metadata: metadata.md
     - Recommended datasets: recommended.md
+    - Processing datasets: preprocessing.md
+  - User guide:
+    - Loading datasets: wildlife_dataset.md
+    - Images and views: views.md
+    - Segmentation masks: masks.md
+    - Keypoints: keypoints.md
+    - Splits: tutorial_splits.md
     - Default splits: default_splits.md
-    - Advanced splits: tutorial_splits.md
-    - Summary of datasets: preprocessing.md
+    - Evaluation metrics: metrics.md
+    - CFR and SSI: cfr.md
+    - Testing ML methods: methods.md
+    - Training ML models: training.md
+    - Using your own images: own_images.md
+  - Reference:
+    - Dataset format: dataframe.md
+    - API reference: api.md
+  - Contributing:
+    - Adding new datasets: adding.md
     - Testing: testing.md

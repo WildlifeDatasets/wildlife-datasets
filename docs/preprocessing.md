@@ -1,6 +1,6 @@
 # Processing datasets
 
-Some of the datasets require special treatment or the download of extraction works only on Linux. These are described below in the `Processsing requirements` column. We also fixed labels in some datasets as described in the `Dataset modifications` column.
+Some of the datasets require special treatment, such as a manual download, or their download or extraction works only on Linux. These are described below in the `Processing requirements` column. We also fixed labels in some datasets as described in the `Dataset modifications` column. The corrections can be switched off by `update_wrong_labels=False`, see [corrected labels](wildlife_dataset.md#corrected-labels).
 
 ## MetaDatasets
 
@@ -15,7 +15,7 @@ Some of the datasets require special treatment or the download of extraction wor
 
 ### Kaggle
 
-Some datasets are stored on Kaggle. To use our automatic download method, follow the [steps](https://www.kaggle.com/docs/api) described in the Installation and Authentication sections.
+Some datasets are stored on Kaggle. To use our automatic download method, follow the [Kaggle setup](./installation.md#kaggle-setup).
 
 ### AAUZebrafish
 
