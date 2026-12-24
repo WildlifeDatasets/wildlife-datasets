@@ -46,6 +46,7 @@ nav:
     - Choosing datasets: recommended.md
   - Working with datasets:
     - Loading datasets: wildlife_dataset.md
+    - Dataset format: dataframe.md
     - Images and views: views.md
     - Segmentation masks: masks.md
     - Keypoints: keypoints.md
@@ -56,7 +57,6 @@ nav:
     - CFR and SSI: cfr.md
     - Integration with WildlifeTools: methods.md
   - Your own data:
-    - Dataset format: dataframe.md
     - Using your own images: own_images.md
     - Adding new datasets: adding.md
     - Testing: testing.md
