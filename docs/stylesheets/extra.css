@@ -87,3 +87,9 @@
   padding: 0.35em 0.6em;
   line-height: 1.35;
 }
+
+.md-typeset .compact-table table:not([class]) th,
+.md-typeset .compact-table table:not([class]) td {
+  min-width: 0;
+  white-space: nowrap;
+}

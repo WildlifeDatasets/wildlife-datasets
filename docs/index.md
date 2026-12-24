@@ -39,4 +39,4 @@ If you use the package, please cite the [paper](https://openaccess.thecvf.com/co
 }
 ```
 
-The datasets have their own licenses and publications, which are listed in the [overview of datasets](datasets.md). You must cite the datasets you use.
+The datasets have their own licenses and publications, which are listed in the [dataset descriptions](datasets.md). You must cite the datasets you use.

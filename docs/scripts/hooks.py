@@ -1,5 +1,7 @@
 import os
 
+import pandas as pd
+
 from wildlife_datasets.datasets import names_all
 
 merge_datasets = {
@@ -54,6 +56,44 @@ def datasets_markdown(meta: bool, docs_dir: str) -> str:
     return "\n\n".join(dataset_section(name, summary, docs_dir) for name, summary in summaries.items())
 
 
+def yes_no(value: bool | None) -> str:
+    if value is None:
+        return ""
+    return "✔" if value else "✖"
+
+
+def summary_table_markdown(meta: bool, docs_dir: str) -> str:
+    summaries = get_summaries(meta)
+    metadata = pd.read_csv(os.path.join(docs_dir, "csv", "metadata.csv"), index_col="dataset")
+    lines = [
+        "| Dataset | Species | Year | Images | IDs | Span | Source | Pose | Date | Wild | Size (GB) |",
+        "|:--|:--|--:|--:|--:|--:|:--|:--|:-:|:-:|--:|",
+    ]
+    for name, summary in summaries.items():
+        if meta:
+            has_date = True
+        elif name in metadata.index:
+            has_date = bool(metadata.loc[name, "date"] > 0)
+        else:
+            has_date = None
+        size = summary.get("size")
+        cells = [
+            dataset_link(name, summary),
+            summary.get("animals_simple", ""),
+            str(summary.get("year", "")),
+            f"{summary['n_images_identified']:,}",
+            f"{summary['n_individuals']:,}",
+            summary.get("span", ""),
+            "video" if summary.get("from_video") else "photo",
+            summary.get("pose", ""),
+            yes_no(has_date),
+            yes_no(summary.get("wild")),
+            "" if size is None else f"{size / 1000:.1f}",
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+    return '<div class="compact-table" markdown>\n\n' + "\n".join(lines) + "\n\n</div>"
+
+
 def preprocessing_markdown(meta: bool) -> str:
     summaries = get_summaries(meta)
     lines = [
@@ -73,7 +113,10 @@ def preprocessing_markdown(meta: bool) -> str:
 
 def on_page_markdown(markdown: str, page, config, files) -> str:
     docs_dir = config["docs_dir"]
-    if page.file.src_uri == "datasets.md":
+    if page.file.src_uri == "summary.md":
+        markdown = markdown.replace("<!-- summary-meta -->", summary_table_markdown(True, docs_dir))
+        markdown = markdown.replace("<!-- summary -->", summary_table_markdown(False, docs_dir))
+    elif page.file.src_uri == "datasets.md":
         markdown = markdown.replace("<!-- datasets-meta -->", datasets_markdown(True, docs_dir))
         markdown = markdown.replace("<!-- datasets -->", datasets_markdown(False, docs_dir))
     elif page.file.src_uri == "preprocessing.md":

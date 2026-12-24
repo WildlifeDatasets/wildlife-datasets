@@ -47,11 +47,13 @@ hooks:
   - docs/scripts/hooks.py
     
 nav:
-  - Home: index.md
-  - Installation: installation.md
-  - Getting started: tutorial_datasets.md
+  - Introduction:
+    - Overview: index.md
+    - Installation: installation.md
+    - Getting started: tutorial_datasets.md
   - Datasets:
-    - Overview of datasets: datasets.md
+    - Summary table: summary.md
+    - Dataset descriptions: datasets.md
     - Available metadata: metadata.md
     - Download notes and fixes: preprocessing.md
     - Choosing datasets: recommended.md

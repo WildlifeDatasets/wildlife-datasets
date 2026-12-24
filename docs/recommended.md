@@ -118,11 +118,3 @@ groups = {
 for name, group in groups.items():
     print(name, [dataset_class.display_name() for dataset_class in group])
 ```
-
-## Segmented datasets
-
-For researchers interested in the role of segmentation, many datasets provide [segmentation masks](masks.md), which allow comparing segmented and non-segmented images. The [metadata table](metadata.md) shows which datasets have them. The masks for BalearicLizard, BirdIndividualID and SealID were derived from segmented images published by their authors, while SeaTurtleID2022 and SMALST contain original masks.
-
-## Problematic datasets
-
-There are a few datasets which we recommend not to use. AAUZebraFish is more of a tracking dataset. Drosophila contains a huge number of fly images extracted from videos. LionData contains only a few images of each lion; moreover, most of the images contain only a small part of the lion (such as an ear).
