@@ -1,3 +1,39 @@
+```python exec="true" session="keypoints"
+import base64
+import io
+import json
+import pprint
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.figure import Figure
+from PIL import Image
+
+from wildlife_datasets.datasets import CZoo
+
+df = pd.read_csv("docs/csv/CZoo.csv")
+df["keypoints"] = [
+    {name: (np.float64(x), np.float64(y)) for name, (x, y) in json.loads(points).items()}
+    for points in df["keypoints"]
+]
+
+
+def show(*images: Image.Image | Figure) -> None:
+    html = '<div class="image-row">'
+    for image in images:
+        buffer = io.BytesIO()
+        if isinstance(image, Figure):
+            image.savefig(buffer, format="jpeg", bbox_inches="tight", dpi=100)
+            plt.close(image)
+        else:
+            image.convert("RGB").save(buffer, format="JPEG", quality=85)
+        data = base64.b64encode(buffer.getvalue()).decode()
+        html += f'<img src="data:image/jpeg;base64,{data}">'
+    html += "</div>"
+    print(html)
+```
+
 # Keypoints
 
 Keypoints are coordinates of named anatomical landmarks, such as the eyes, the nose or the tail. They can be used to normalize the pose of the animal, to crop specific body parts or to analyze the dataset. This page uses the faces of chimpanzees from CZoo.
@@ -9,15 +45,22 @@ Keypoints are coordinates of named anatomical landmarks, such as the eyes, the n
 Keypoints are stored in the `keypoints` column of the dataframe and are loaded with the dataset:
 
 ```python
-from wildlife_datasets import datasets
+from wildlife_datasets.datasets import CZoo
 
-dataset = datasets.CZoo("data/CZoo")
+CZoo.get_data("data/CZoo")
+dataset = CZoo("data/CZoo")
+```
+
+```python exec="true" session="keypoints"
+dataset = CZoo("docs/images/CZoo", df)
 ```
 
 BrownBearHeads, CHIRP and Melops load keypoints only when created with `load_keypoints=True`:
 
 ```python
-dataset = datasets.CHIRP("data/CHIRP", load_keypoints=True)
+from wildlife_datasets.datasets import CHIRP
+
+dataset = CHIRP("data/CHIRP", load_keypoints=True)
 ```
 
 The [datasets with keypoints](#datasets-with-keypoints) are listed at the end of this page.
@@ -26,35 +69,28 @@ The [datasets with keypoints](#datasets-with-keypoints) are listed at the end of
 
 Each entry of the `keypoints` column is a dictionary which maps the name of a keypoint to its `(x, y)` coordinates in pixels of the original image. Only visible keypoints are stored, so different images may have different keys. Images without keypoints have a missing value.
 
-```python
+```python exec="true" source="above" result="console" session="keypoints"
 dataset.metadata["keypoints"].iloc[0]
+print(pprint.pformat(dataset.metadata["keypoints"].iloc[0], sort_dicts=False))  # markdown-exec: hide
 ```
-
-```
-{'right_eye': (np.float64(56.0), np.float64(260.0)),
- 'left_eye': (np.float64(118.0), np.float64(225.0)),
- 'mouth_center': (np.float64(125.0), np.float64(434.0)),
- 'left_earlobe': (np.float64(270.0), np.float64(138.0))}
-```
-
-The names of keypoints differ between datasets. They refer to the animal, so `right_eye` is the right eye of the animal, which is usually on the left side of the image.
 
 ## Plotting keypoints
 
 `plot_keypoints` plots the image at the given position with its keypoints. The figure at the top of this page was created by the second line:
 
-```python
-dataset.plot_keypoints(0)
-dataset.plot_keypoints(0, show_names=False, color="yellow")
+```python exec="true" source="above" html="true" session="keypoints"
+fig1 = dataset.plot_keypoints(0, color="yellow")
+fig2 = dataset.plot_keypoints(0, color="yellow", show_names=False)
+show(fig1, fig2)  # markdown-exec: hide
 ```
 
 The keypoints are drawn into the original image and only then the dataset [view](views.md) is applied, so they stay on the animal when the image is cropped.
 
 ## Using the coordinates
 
-The coordinates refer to the original image. When using them, load the image by `dataset.load_item(idx)`, which applies no view. The following function rotates a chimpanzee face so that the eyes are horizontal:
+The following function rotates a chimpanzee face so that the eyes are horizontal:
 
-```python
+```python exec="true" source="above" html="true" session="keypoints"
 import math
 
 
@@ -66,12 +102,11 @@ def align_eyes(image, points):
     return image.rotate(angle, center=center)
 
 
-image = dataset.load_item(0).image
+image = dataset[0].image
 points = dataset.metadata["keypoints"].iloc[0]
 aligned = align_eyes(image, points)
+show(image, aligned)  # markdown-exec: hide
 ```
-
-![](images/keypoints_aligned.png){ width="450" }
 
 The notebook [keypoints](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/keypoints.ipynb) shows the full example, including cropping the aligned faces.
 
@@ -79,14 +114,16 @@ The notebook [keypoints](https://github.com/WildlifeDatasets/wildlife-datasets/b
 
 The following datasets provide keypoints. The value is the fraction of images with keypoints.
 
-```python exec="true"
-import pandas as pd
+??? note "Datasets with keypoints"
 
-table = pd.read_csv("docs/csv/metadata.csv", index_col="dataset")
-keypoints = table["keypoints"].dropna()
+    ```python exec="true"
+    import pandas as pd
 
-print("| Dataset | Images with keypoints |")
-print("|---|---|")
-for name, value in keypoints.items():
-    print(f"| {name} | {value:.0%} |")
-```
+    table = pd.read_csv("docs/csv/metadata.csv", index_col="dataset")
+    keypoints = table["keypoints"].dropna()
+
+    print("| Dataset | Images with keypoints |")
+    print("|---|---|")
+    for name, value in keypoints.items():
+        print(f"| {name} | {value:.0%} |")
+    ```

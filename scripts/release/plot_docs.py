@@ -1,6 +1,8 @@
 import argparse
+import json
 import math
 import os
+import shutil
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -97,24 +99,25 @@ def export_inpainting(output: str, input_csv: str) -> None:
     background.save(f"{output}/inpainting.jpg", quality=90)
 
 
-def align_eyes(image: Image.Image, points: dict) -> Image.Image:
-    x0, y0 = points["right_eye"]
-    x1, y1 = points["left_eye"]
-    angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
-    center = ((x0 + x1) / 2, (y0 + y1) / 2)
-    return image.rotate(angle, center=center)
-
-
 def plot_keypoints(root_data: str, output: str, idx: int) -> None:
     dataset = datasets.CZoo(f"{root_data}/CZoo")
     fig = dataset.plot_keypoints(idx, show_names=False, color="yellow")
     fig.set_size_inches(4, 4)
     save(f"{output}/keypoints.png")
 
-    image = dataset.load_item(idx).image
-    points = dataset.metadata["keypoints"].iloc[idx]
-    plot_images([image, align_eyes(image, points)], ["original", "aligned"], n_cols=2)
-    save(f"{output}/keypoints_aligned.png")
+
+def export_keypoint_samples(root_data: str, output: str, output_csv: str, n_images: int) -> None:
+    dataset = datasets.CZoo(f"{root_data}/CZoo")
+    root = f"{output}/CZoo"
+    rows = []
+    for idx in range(n_images):
+        row = dataset.metadata.iloc[idx].drop("mask_id").to_dict()
+        os.makedirs(os.path.dirname(f"{root}/{row['path']}"), exist_ok=True)
+        shutil.copy(f"{dataset.root}/{row['path']}", f"{root}/{row['path']}")
+        keypoints = {name: [float(x), float(y)] for name, (x, y) in row["keypoints"].items()}
+        row["keypoints"] = json.dumps(keypoints)
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(output_csv, index=False)
 
 
 def plot_split(root_data: str, output: str) -> None:
@@ -140,4 +143,5 @@ if __name__ == "__main__":
     export_mask_samples(args.root_data, args.output, "docs/csv/NyalaData.csv", n_images=1, size=400)
     export_inpainting(args.output, "docs/csv/NyalaData.csv")
     plot_keypoints(args.root_data, args.output, idx=0)
+    export_keypoint_samples(args.root_data, args.output, "docs/csv/CZoo.csv", n_images=1)
     plot_split(args.root_data, args.output)

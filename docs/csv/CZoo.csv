@@ -1,0 +1,2 @@
+image_id,identity,path,keypoints,age,age_group,gender
+0,Alex,chimpanzee_faces-master/datasets_cropped_chimpanzee_faces/data_CZoo/face_images/img-id1-object-1.png,"{""right_eye"": [56.0, 260.0], ""left_eye"": [118.0, 225.0], ""mouth_center"": [125.0, 434.0], ""left_earlobe"": [270.0, 138.0]}",9,Juvenile,Male
