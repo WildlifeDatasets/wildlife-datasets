@@ -40,6 +40,7 @@ nav:
   - Oveview of datasets: datasets.md
   - Tutorials:
     - Getting started: tutorial_datasets.md
+    - Using your own images: own_images.md
     - Displaying datasets: wildlife_dataset.md
     - Training ML models: training.md
     - Testing ML methods: methods.md
