@@ -5,7 +5,7 @@ import pandas as pd
 df = pd.read_csv('docs/csv/MacaqueFaces.csv')
 df = df.drop('Unnamed: 0', axis=1)
 ds1 = datasets.MacaqueFaces('.', df)
-ds1.df.drop(['category'], axis=1, inplace=True)
+ds1.metadata.drop(['category'], axis=1, inplace=True)
 
 df = pd.read_csv('docs/csv/IPanda50.csv')
 df = df.drop('Unnamed: 0', axis=1)
@@ -37,15 +37,15 @@ Next, we [split](tutorial_splits.md) it into the training and testing sets. The 
 from wildlife_datasets import splits
 
 splitter = splits.ClosedSetSplit(0.8)
-idx_train, idx_test = splitter.split(dataset.df)[0]
-df_train = dataset.df.loc[idx_train]
+idx_train, idx_test = splitter.split(dataset.metadata)[0]
+df_train = dataset.metadata.loc[idx_train]
 print(df_train) # markdown-exec: hide
 ```
 
 and similarly the testing set
 
 ```python exec="true" source="above" result="console" session="run"
-df_test = dataset.df.loc[idx_test]
+df_test = dataset.metadata.loc[idx_test]
 print(df_test) # markdown-exec: hide
 ```
 
@@ -86,9 +86,9 @@ and then run the same code in a loop
 
 ```python exec="true" source="above" result="console" session="run"
 for dataset in dataset_list:
-    idx_train, idx_test = splitter.split(dataset.df)[0]
-    df_train = dataset.df.loc[idx_train]
-    df_test = dataset.df.loc[idx_test]
+    idx_train, idx_test = splitter.split(dataset.metadata)[0]
+    df_train = dataset.metadata.loc[idx_train]
+    df_test = dataset.metadata.loc[idx_test]
 
     most_frequent = df_train["identity"].value_counts().index[0]
     y_pred = [most_frequent] * len(df_test)
@@ -97,4 +97,4 @@ for dataset in dataset_list:
     print(dataset.display_name(), metrics.balanced_accuracy(y_true, y_pred))
 ```
 
-To evaluate on all datasets with some property, select the classes from `datasets.names_all` or use the groups of [recommended datasets](recommended.md).
+To evaluate on all datasets with some property, select the classes from `datasets.names_all` or use the groups described in [choosing datasets](recommended.md).

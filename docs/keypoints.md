@@ -34,7 +34,7 @@ Keypoints are stored in the `keypoints` column of the dataframe. Each entry is a
 
 ```python
 dataset = datasets.CZoo("data/CZoo")
-dataset.df["keypoints"].iloc[0]
+dataset.metadata["keypoints"].iloc[0]
 ```
 
 ```
@@ -72,7 +72,7 @@ def align_eyes(image, points):
     return image.rotate(angle, center=center)
 
 image = dataset.load_item(0).image
-points = dataset.df["keypoints"].iloc[0]
+points = dataset.metadata["keypoints"].iloc[0]
 aligned = align_eyes(image, points)
 ```
 

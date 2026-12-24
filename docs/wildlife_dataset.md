@@ -21,7 +21,7 @@ from wildlife_datasets import datasets
 dataset = datasets.MacaqueFaces("data/MacaqueFaces")
 ```
 
-The class reads the original annotations, converts them into the [unified dataframe](dataframe.md) `dataset.df` and checks it. For large datasets, this may take some time. The dataframe can be saved and reused, as described in [loading many datasets](#loading-many-datasets).
+The class reads the original annotations, converts them into the [unified dataframe](dataframe.md) `dataset.metadata` and checks it. For large datasets, this may take some time. The dataframe can be saved and reused, as described in [loading many datasets](#loading-many-datasets).
 
 ## Arguments
 
@@ -128,8 +128,8 @@ The item has the following attributes:
 The [view](views.md) of the dataset is applied to the item. The original item without any view is returned by `dataset.load_item(idx)`.
 
 ```python exec="true" source="above" result="console" session="run"
-dataset.df.iloc[0]
-print(dataset.df.iloc[0]) # markdown-exec: hide
+dataset.metadata.iloc[0]
+print(dataset.metadata.iloc[0]) # markdown-exec: hide
 ```
 
 ```python exec="true" source="above" result="console" session="run"
@@ -140,7 +140,7 @@ print(dataset[0].label) # markdown-exec: hide
 Numerical labels, which are needed by most machine learning libraries, are created by
 
 ```python
-labels, label_names = pd.factorize(dataset.df["identity"])
+labels, label_names = pd.factorize(dataset.metadata["identity"])
 ```
 
 ## Subsets
@@ -148,7 +148,7 @@ labels, label_names = pd.factorize(dataset.df["identity"])
 A subset of the dataset is created by `get_subset` with labels of the dataframe index or a boolean mask. It returns a new dataset of the same class:
 
 ```python
-mask = dataset.df["date"] < "2015-01-01"
+mask = dataset.metadata["date"] < "2015-01-01"
 dataset_old = dataset.get_subset(mask)
 ```
 

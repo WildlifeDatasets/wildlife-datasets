@@ -5,7 +5,7 @@ import pandas as pd
 df = pd.read_csv('docs/csv/MacaqueFaces.csv')
 df = df.drop('Unnamed: 0', axis=1)
 dataset = datasets.MacaqueFaces('.', df)
-df = dataset.df
+df = dataset.metadata
 ```
 
 

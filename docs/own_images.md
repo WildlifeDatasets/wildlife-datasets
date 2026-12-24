@@ -1,6 +1,6 @@
 # Using your own images
 
-Choose a loader based on where you keep your animal labels. Each loader creates a [catalogue](./dataframe.md) in `dataset.df` with one row per image. The `image_id` identifies the photograph and `identity` identifies the animal. Several photographs can show the same animal.
+Choose a loader based on where you keep your animal labels. Each loader creates a [catalogue](./dataframe.md) in `dataset.metadata` with one row per image. The `image_id` identifies the photograph and `identity` identifies the animal. Several photographs can show the same animal.
 
 | How are your images organized? | Loader | Source of animal labels |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ For the folder and CSV examples, put two photographs at `photos/lynx01/a.jpg` an
 from wildlife_datasets import datasets
 
 dataset = datasets.Dataset_Folder(root="photos")
-print(dataset.df[["path", "identity", "image_id"]])
+print(dataset.metadata[["path", "identity", "image_id"]])
 ```
 
 Leave `remove_unknown` at its default of `False` here. Setting it to `True` would remove every row in this example.
@@ -31,7 +31,7 @@ By default, `Dataset_FolderStructured` expects every image to be exactly one dir
 from wildlife_datasets import datasets
 
 dataset = datasets.Dataset_FolderStructured(root="photos")
-print(dataset.df[["path", "identity"]])
+print(dataset.metadata[["path", "identity"]])
 ```
 
 ### Keep database and query images in one catalogue
@@ -54,8 +54,8 @@ from wildlife_datasets import datasets
 dataset = datasets.Dataset_FolderStructured(
     root="survey", levels=("split", "identity")
 )
-database = dataset.df.loc[dataset.df["split"] == "database"].copy()
-query = dataset.df.loc[dataset.df["split"] == "query"].copy()
+database = dataset.metadata.loc[dataset.metadata["split"] == "database"].copy()
+query = dataset.metadata.loc[dataset.metadata["split"] == "query"].copy()
 ```
 
 Each image must be exactly as many folders deep as there are entries in `levels`. Use `None` to ignore a level. If you omit `"identity"`, identities default to `unknown`.
@@ -74,7 +74,7 @@ photo-002,lynx02,lynx02/b.jpg
 from wildlife_datasets import datasets
 
 dataset = datasets.Dataset_Metadata(root="photos")
-print(dataset.df[["image_id", "identity", "path"]])
+print(dataset.metadata[["image_id", "identity", "path"]])
 ```
 
 Supply a unique `image_id` for every image. Keep the same ID when exporting a subset. If the CSV has another name, pass it with `file_name`, for example `file_name="catalogue.csv"`.

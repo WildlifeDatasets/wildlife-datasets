@@ -3,7 +3,7 @@
 All datasets in WildlifeDatasets follow a common format, allowing users to work with different datasets through the same interface.
 Each dataset provides two main objects:
 
-- `dataset.df` – a pandas DataFrame containing image paths, individual identities, and additional annotations.
+- `dataset.metadata` – a pandas DataFrame containing image paths, individual identities, and additional annotations.
 - `dataset.summary` – dataset-level metadata, including its source, license, and characteristics.
 
 To inspect the MacaqueFaces dataset, just run:
@@ -12,7 +12,7 @@ To inspect the MacaqueFaces dataset, just run:
 from wildlife_datasets import datasets
 
 dataset = datasets.MacaqueFaces("data/MacaqueFaces")
-dataset.df.head()
+dataset.metadata.head()
 ```
 
 ## DataFrame structure
@@ -54,7 +54,7 @@ Samples with an unknown identity should not be treated as belonging to the same 
 To select samples with known identities run:
 
 ```python
-df = dataset.df
+df = dataset.metadata
 known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
 ```
 
@@ -63,7 +63,7 @@ known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
 Basic dataset statistics can be obtained directly from the DataFrame.
 
 ```python
-df = dataset.df
+df = dataset.metadata
 known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
 
 n_samples = len(df)
@@ -139,13 +139,13 @@ The availability and completeness of optional columns vary between datasets.
 To inspect the available columns run:
 
 ```python
-dataset.df.columns.tolist()
+dataset.metadata.columns.tolist()
 ```
 
 To calculate the proportion of samples with non-missing values in each column:
 
 ```python
-dataset.df.notna().mean()
+dataset.metadata.notna().mean()
 ```
 
 Datasets may also contain additional dataset-specific columns that preserve information from the original annotations.

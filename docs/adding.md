@@ -23,8 +23,8 @@ class Test(WildlifeDataset):
 The dataset is then created by `Test(root)`, where `root` is the folder with the images and paths are relative to it. The dataframe is accessed by
 
 ```python exec="true" source="above" result="console" session="run1"
-Test('.').df
-print(Test('.').df) # markdown-exec: hide
+Test('.').metadata
+print(Test('.').metadata) # markdown-exec: hide
 ```
 
 In practice, `create_catalogue` reads the original annotations from `self.root`, converts them into the unified format and returns `self.finalize_catalogue(df)`. This method corrects labels, renames the columns given by `col_path` and `col_label`, checks the types of all columns and the uniqueness of `image_id`, reorders the columns and checks that all files exist. The example above does not call it, because its files do not exist.
@@ -45,7 +45,7 @@ dataset = Test(root, load_keypoints=True)
 
 ## Metadata
 
-The class attribute `summary` describes the dataset. Its fields are described in [dataset-level metadata](dataframe.md#dataset-level-metadata). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups of [recommended datasets](recommended.md).
+The class attribute `summary` describes the dataset. Its fields are described in [dataset-level metadata](dataframe.md#dataset-level-metadata). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](recommended.md).
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd
@@ -134,7 +134,7 @@ class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
 
 ### Manual downloads
 
-Datasets which cannot be downloaded automatically, for example because a license must be accepted first, set `download_mode = "manual"`. Their `_download` method raises an error with instructions, and the instructions are added to [processing datasets](preprocessing.md#manual-download-and-extracting). Datasets without `download_mode` are not included in `datasets.names_all`.
+Datasets which cannot be downloaded automatically, for example because a license must be accepted first, set `download_mode = "manual"`. Their `_download` method raises an error with instructions, and the instructions are added to [download notes and fixes](preprocessing.md#manual-download-and-extracting). Datasets without `download_mode` are not included in `datasets.names_all`.
 
 ## Correcting labels
 

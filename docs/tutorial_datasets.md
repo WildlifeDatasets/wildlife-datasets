@@ -35,12 +35,12 @@ import pandas as pd
 df = pd.read_csv('docs/csv/MacaqueFaces.csv')
 df = df.drop('Unnamed: 0', axis=1)
 dataset = datasets.MacaqueFaces('.', df)
-dataset.df.drop(['category'], axis=1, inplace=True)
+dataset.metadata.drop(['category'], axis=1, inplace=True)
 ```
 
 # Getting started
 
-This page shows the basic workflow: downloading a dataset, loading it and inspecting its content. It uses the small MacaqueFaces dataset, which is downloaded directly without any account.
+This page shows the basic workflow: downloading a dataset, loading it and inspecting its content.
 
 ## Downloading a dataset
 
@@ -54,7 +54,7 @@ datasets.MacaqueFaces.get_data("data/MacaqueFaces")
 
 Calling `get_data` again only prints a warning, because the folder contains a mark that the download finished. Use `force=True` to download the dataset again.
 
-Most datasets are downloaded automatically. Many of them are stored on Kaggle and need the [Kaggle setup](installation.md#kaggle-setup). A few datasets must be downloaded manually, as described in [processing datasets](preprocessing.md).
+Most datasets are downloaded automatically. Many of them are stored on Kaggle and need the [Kaggle setup](installation.md#kaggle-setup). A few datasets must be downloaded manually, as described in [download notes and fixes](preprocessing.md).
 
 ## Loading a dataset
 
@@ -68,25 +68,25 @@ All dataset classes are subclasses of `WildlifeDataset` and share the same inter
 
 ## The dataframe
 
-The main component of a dataset is the dataframe `dataset.df` with one row per image. The columns `image_id`, `identity` and `path` are present in every dataset. Other columns, such as dates, bounding boxes or keypoints, depend on the dataset. They are described in [dataset format](dataframe.md).
+The main component of a dataset is the dataframe `dataset.metadata` with one row per image. The columns `image_id`, `identity` and `path` are present in every dataset. Other columns, such as dates, bounding boxes or keypoints, depend on the dataset. They are described in [dataset format](dataframe.md).
 
 ```python exec="true" source="above" result="console" session="run"
-dataset.df
-print(dataset.df) # markdown-exec: hide
+dataset.metadata
+print(dataset.metadata) # markdown-exec: hide
 ```
 
-Since `dataset.df` is a pandas dataframe, all pandas operations can be used. For example, the number of images of each individual is
+Since `dataset.metadata` is a pandas dataframe, all pandas operations can be used. For example, the number of images of each individual is
 
 ```python exec="true" source="above" result="console" session="run"
-dataset.df["identity"].value_counts()
-print(dataset.df["identity"].value_counts()) # markdown-exec: hide
+dataset.metadata["identity"].value_counts()
+print(dataset.metadata["identity"].value_counts()) # markdown-exec: hide
 ```
 
 Basic statistics, such as the number of individuals and the number of images per individual, are printed by
 
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start() # markdown-exec: hide
-analysis.display_statistics(dataset.df)
+analysis.display_statistics(dataset.metadata)
 print(_quiet_stop()) # markdown-exec: hide
 ```
 
@@ -132,13 +132,4 @@ datasets.names_all
 print_array([dataset_class.__name__ for dataset_class in datasets.names_all]) # markdown-exec: hide
 ```
 
-Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation.
-
-The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [recommended datasets](recommended.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.
-
-## Next steps
-
-- [Loading datasets](wildlife_dataset.md) describes all arguments of datasets and how to load many datasets quickly.
-- [Splits](tutorial_splits.md) and [evaluation metrics](metrics.md) describe how to evaluate methods.
-- [Testing ML methods](methods.md) combines everything into one workflow.
-- The [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples) folder contains notebooks for the main use cases.
+Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation. The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [choosing datasets](recommended.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.

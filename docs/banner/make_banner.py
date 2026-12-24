@@ -43,7 +43,7 @@ def icon_zoo(x: float, y: float, img: Path) -> None:
             k = r * 3 + c
             file = img / f"{PHOTOS[k]}.jpg"
             photo_img(x0 + c * (s + gap), y + 4 + r * (s + 9), s, IND[k % 4], file, h=s)
-    text(x + 107, y + 162, "65 datasets · 3 metadatasets", 14, "bold", fill=GREEN, anchor="middle")
+    text(x + 107, y + 162, "65 datasets · 3 metadatasets", 15.5, "bold", fill=GREEN, anchor="middle")
 
 
 def icon_download(x: float, y: float, img: Path) -> None:
@@ -61,8 +61,8 @@ def icon_download(x: float, y: float, img: Path) -> None:
     for i, parts in enumerate(rows):
         cx = x + 12
         for s, c in parts:
-            mono(cx, y + 32 + i * 20, s, 13.5, c)
-            cx += len(s) * 8.15
+            mono(cx, y + 32 + i * 21, s, 14.5, c)
+            cx += len(s) * 8.75
     path(f"M{x + 107},{y + 128} V{y + 146}", stroke="#a8d8a0", sw=2.4)
     path(f"M{x + 99},{y + 139} L{x + 107},{y + 147} L{x + 115},{y + 139}", stroke="#a8d8a0", sw=2.4)
     path(f"M{x + 92},{y + 152} H{x + 122}", stroke="#a8d8a0", sw=2.4)
@@ -78,14 +78,14 @@ def icon_table(x: float, y: float, img: Path) -> None:
     rect(x, top + rh - 6, 214, 6, fill=GREEN)
     heads = ["identity", "path", "date"]
     for k, h in enumerate(heads):
-        text(x + cols[k] + 8, top + 18, h, 14, "bold", fill="white")
+        text(x + cols[k] + 8, top + 18, h, 15, "bold", fill="white")
     vals = [["Tia", "img/01", "2019"], ["Tia", "img/02", "2021"], ["Rex", "img/03", "2020"], ["Kim", "img/04", "2022"]]
     for r, row in enumerate(vals):
         ry = top + (r + 1) * rh
         if r % 2 == 1:
             rect(x + 1, ry, 212, rh, fill=GREENBG)
         for k, v in enumerate(row):
-            text(x + cols[k] + 8, ry + 18, v, 14, fill=DARK)
+            text(x + cols[k] + 8, ry + 18, v, 15, fill=DARK)
     for c in cols[1:-1]:
         path(f"M{x + c},{top + rh} V{top + rows * rh}", stroke=LIGHTLINE, sw=1.2)
     label = "dataset.metadata"
@@ -106,11 +106,11 @@ def icon_metadata(x: float, y: float, img: Path) -> None:
         cy = top + k * step
         rect(cx, cy, cw, ch, fill="white", stroke=GREENLINE, sw=1.2, rx=6)
         if key:
-            text(cx + 7, cy + 16, key, 12, fill=GREY)
-            text(cx + cw - 7, cy + 16, val, 12.5, "bold", fill=GREEN, anchor="end")
+            text(cx + 7, cy + 16, key, 13.5, fill=GREY)
+            text(cx + cw - 7, cy + 16, val, 13.5, "bold", fill=GREEN, anchor="end")
         else:
-            text(cx + cw / 2, cy + 16, val, 12.5, "bold", fill=GREEN, anchor="middle")
-    text(x + 107, y + 162, "+ species, age, sex, …", 14, "bold", fill=GREEN, anchor="middle")
+            text(cx + cw / 2, cy + 16, val, 13.5, "bold", fill=GREEN, anchor="middle")
+    text(x + 107, y + 162, "+ species, age, sex, …", 15.5, "bold", fill=GREEN, anchor="middle")
 
 
 STEPS = [
@@ -125,18 +125,18 @@ STEPS = [
 def draw(img: Path) -> None:
     rect(0, 0, 10, H, fill=GREEN)
     lines(54, 120, ["Wildlife", "Datasets"], size=58, lh=62, weight="bold", fill=GREEN)
-    lines(58, 232, ["Open-source toolkit for", "animal re-identification"], size=24, lh=32, fill=DARK)
-    rect(58, 312, 320, 1.5, fill=LIGHTGREY)
-    mono(58, 342, "pip install wildlife-datasets", 17, GREY)
+    lines(58, 232, ["Open-source toolkit for", "animal re-identification"], size=28, lh=36, fill=DARK)
+    rect(58, 316, 350, 1.5, fill=LIGHTGREY)
+    mono(58, 348, "pip install wildlife-datasets", 20, GREY)
 
     for k, (title, desc, icon) in enumerate(STEPS):
         x = FLOW_X + k * (CARD_W + GAP)
         rect(x, CARD_Y, CARD_W, CARD_H, fill=GREENBG, stroke=GREENLINE, sw=1.4, rx=16)
         circle(x + 30, CARD_Y + 32, 15, fill=GREEN)
         text(x + 30, CARD_Y + 38, str(k + 1), 17, "bold", fill="white", anchor="middle")
-        text(x + 54, CARD_Y + 40, title, 21, "bold", fill=DARK)
+        text(x + 54, CARD_Y + 40, title, 23, "bold", fill=DARK)
         icon(x + (CARD_W - 214) / 2, CARD_Y + ICON_Y - 10, img)
-        lines(x + CARD_W / 2, CARD_Y + DESC_Y, desc, size=17, lh=23, fill=GREY, anchor="middle")
+        lines(x + CARD_W / 2, CARD_Y + DESC_Y, desc, size=20, lh=26, fill=GREY, anchor="middle")
         if k < 3:
             ay = CARD_Y + CARD_H / 2
             arrow(x + CARD_W + 5, ay, x + CARD_W + GAP - 4, ay, GREEN, 3, 13)

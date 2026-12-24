@@ -74,19 +74,19 @@ def make_thumbs(out: Path) -> None:
     dataset = datasets.GiraffeZebraID(ROOT / "GiraffeZebraID")
 
     giraffe = dataset.load_item(GIRAFFE_IDX)
-    bbox = dataset.df.iloc[GIRAFFE_IDX]["bbox"]
+    bbox = dataset.metadata.iloc[GIRAFFE_IDX]["bbox"]
     thumb = around_bbox(giraffe.image.convert("RGB"), bbox, (SIZE, SIZE), 1.0)
     thumb.save(out / "giraffe.jpg", quality=88)
 
     zebra = dataset.load_item(ZEBRA_IDX)
-    bbox = dataset.df.iloc[ZEBRA_IDX]["bbox"]
+    bbox = dataset.metadata.iloc[ZEBRA_IDX]["bbox"]
     img = with_mask(zebra.image.convert("RGB"), np.array(zebra.mask))
     thumb = around_bbox(img, bbox, ZEBRA_SIZE, 1.06)
     thumb.save(out / "zebra_mask.jpg", quality=88)
 
     dataset = datasets.WhaleSharkID(ROOT / "WhaleSharkID")
     shark = dataset.load_item(SHARK_IDX)
-    x, y, w, h = dataset.df.iloc[SHARK_IDX]["bbox"]
+    x, y, w, h = dataset.metadata.iloc[SHARK_IDX]["bbox"]
     head = [x + 0.4 * w, y, 0.6 * w, h]
     thumb = around_bbox(shark.image.convert("RGB"), head, (SIZE, SIZE), 1.0)
     thumb.save(out / "shark.jpg", quality=88)

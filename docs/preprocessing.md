@@ -1,45 +1,29 @@
-# Processing datasets
+# Download notes and fixes
 
 Some of the datasets require special treatment, such as a manual download, or their download or extraction works only on Linux. These are described below in the `Processing requirements` column. We also fixed labels in some datasets as described in the `Dataset modifications` column. The corrections can be switched off by `update_wrong_labels=False`, see [corrected labels](wildlife_dataset.md#corrected-labels).
 
+Many datasets are stored on Kaggle and are marked as `Kaggle required`. Their automatic download needs a Kaggle account and an API token, see the [Kaggle setup](installation.md#kaggle-setup). A few Kaggle competitions additionally require accepting their terms on the competition website; these are described in [manual download and extracting](#manual-download-and-extracting).
+
 ## MetaDatasets
 
+<div class="compact-table" markdown>
+
 <!-- preprocessing-meta -->
+
+</div>
 
 
 ## Datasets
 
+<div class="compact-table" markdown>
+
 <!-- preprocessing -->
+
+</div>
 
 ## Manual download and extracting
 
-### Kaggle
-
-Some datasets are stored on Kaggle. To use our automatic download method, follow the [Kaggle setup](./installation.md#kaggle-setup).
-
-### AAUZebrafish
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### AmvrakikosTurtles
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### AnimalCLEF2025
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### AnimalCLEF2026
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### BalearicLizard
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
 ### BrownBearHeads
-
-[Kaggle requirements](#kaggle) need to be satisfied.
 
 The dataset is distributed as a prepared Kaggle reupload. The automatic download should work directly:
 
@@ -67,14 +51,6 @@ Download it manually from its [webpage](https://data.bris.ac.uk/data/dataset/jf0
 datasets.BristolGorillas2020.extract('data/BristolGorillas2020')
 ```
 
-### CatIndividualImages
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### CzechLynx
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
 ### ELPephants
 
 The dataset is stored [privately](https://inf-cv.uni-jena.de/home/research/datasets/elpephants/) and needs to acknowledge license terms before downloading. After doing so, extract it manually or run
@@ -85,11 +61,11 @@ datasets.ELPephants.extract('data/ELPephants')
 
 ### HappyWhale
 
-[Kaggle requirements](#kaggle) need to be satisfied. Also you need to go to the [competition website](https://www.kaggle.com/competitions/happy-whale-and-dolphin), the Data tab and agree with terms.
+Go to the [competition website](https://www.kaggle.com/competitions/happy-whale-and-dolphin), the Data tab and agree with terms.
 
 ### HumpbackWhale
 
-[Kaggle requirements](#kaggle) need to be satisfied. Also you need to go to the [competition website](https://www.kaggle.com/competitions/humpback-whale-identification), the Data tab and agree with terms.
+Go to the [competition website](https://www.kaggle.com/competitions/humpback-whale-identification), the Data tab and agree with terms.
 
 ### IPanda50
 
@@ -117,11 +93,7 @@ datasets.NDD20v2.extract('data/NDD20')
 
 ### NOAARightWhale
 
-[Kaggle requirements](#kaggle) need to be satisfied. Also you need to go to the [competition website](https://www.kaggle.com/c/noaa-right-whale-recognition), the Data tab and agree with terms.
-
-### ReunionTurtles
-
-[Kaggle requirements](#kaggle) need to be satisfied.
+Go to the [competition website](https://www.kaggle.com/c/noaa-right-whale-recognition), the Data tab and agree with terms.
 
 ### SealID
 
@@ -138,10 +110,6 @@ url = '' # Paste the URL here
 datasets.SealID.get_data('data/SealID', url=url)
 ```
 
-### SeaTurtleID2022
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
 ### SMALST
 
 The dataset fails to download automatically. Download it [manually](https://drive.google.com/open?id=1yVy4--M4CNfE5x9wUr1QBmAXEcWb6PWF). After doing so, extract it manually or run
@@ -149,10 +117,6 @@ The dataset fails to download automatically. Download it [manually](https://driv
 ```python
 datasets.SMALST.extract('data/SMALST')
 ```
-
-### SouthernProvinceTurtles
-
-[Kaggle requirements](#kaggle) need to be satisfied.
 
 ### StripeSpotter
 
@@ -163,14 +127,6 @@ datasets.StripeSpotter.download('data/StripeSpotter')
 ```
 
 to download the dataset and then extract it manually.
-
-### WildlifeReID10k
-
-[Kaggle requirements](#kaggle) need to be satisfied.
-
-### ZakynthosTurtles
-
-[Kaggle requirements](#kaggle) need to be satisfied.
 
 ## Dataset modifications
 

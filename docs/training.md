@@ -22,7 +22,7 @@ class TorchDataset(Dataset):
     def __init__(self, dataset, transform):
         self.dataset = dataset
         self.transform = transform
-        self.labels, self.label_names = pd.factorize(dataset.df["identity"])
+        self.labels, self.label_names = pd.factorize(dataset.metadata["identity"])
 
     def __len__(self) -> int:
         return len(self.dataset)
