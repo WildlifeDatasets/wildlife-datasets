@@ -121,7 +121,7 @@ Images can be cropped to bounding boxes or have their background removed by [vie
 
 ## Dataset summary
 
-Each dataset contains a summary with information about the dataset as a whole, such as its license, publication year, number of individuals or whether the animals were photographed in the wild. All fields are described in [dataset-level metadata](dataframe.md#dataset-level-metadata).
+Each dataset contains a summary with information about the dataset as a whole, such as its license, publication year, number of individuals or whether the animals were photographed in the wild. All fields are described in [dataset-level summary](dataframe.md#dataset-level-summary).
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.summary

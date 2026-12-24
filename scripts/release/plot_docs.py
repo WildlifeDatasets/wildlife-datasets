@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from wildlife_datasets import datasets, splits
+from wildlife_datasets import datasets, preparation, splits
 from wildlife_datasets.datasets.core.dataset_image import apply_view
 
 
@@ -16,15 +16,21 @@ def save(file: str) -> None:
     plt.close()
 
 
-def plot_images(images: list[Image.Image], titles: list[str], n_cols: int) -> None:
+def plot_images(
+    images: list[Image.Image],
+    titles: list[str],
+    n_cols: int,
+    title_size: int = 11,
+    tile_width: float = 3,
+) -> None:
     n_rows = math.ceil(len(images) / n_cols)
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(3 * n_cols, 2.6 * n_rows))
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(tile_width * n_cols, 2.6 * n_rows))
     axes = np.array(axes).flatten()
     for ax in axes:
         ax.axis("off")
     for ax, image, title in zip(axes, images, titles):
         ax.imshow(image)
-        ax.set_title(title, fontsize=11)
+        ax.set_title(title, fontsize=title_size)
     fig.tight_layout()
 
 
@@ -38,13 +44,13 @@ def first_with_mask(dataset: datasets.WildlifeDataset) -> int:
 def plot_views(root_data: str, output: str, idx: int) -> None:
     dataset = datasets.SeaTurtleID2022(f"{root_data}/SeaTurtleID2022")
     item = dataset.load_item(idx)
-    views = [None, "bbox", "foreground", "background", "silhouette", "foreground_crop", "background_crop", "auto"]
+    views = [None, "foreground", "background", "silhouette", "bbox", "foreground_crop", "background_crop", "auto"]
     images = []
     titles = []
     for view in views:
         images.append(apply_view(item, view).image)
         titles.append("no view" if view is None else f'"{view}"')
-    plot_images(images, titles, n_cols=4)
+    plot_images(images, titles, n_cols=4, title_size=16)
     save(f"{output}/views.png")
 
 
@@ -59,8 +65,36 @@ def plot_masks(root_data: str, output: str) -> None:
         item.silhouette().image,
     ]
     titles = ["image", "mask", "foreground()", "background()", "silhouette()"]
-    plot_images(images, titles, n_cols=5)
+    plot_images(images, titles, n_cols=5, title_size=16, tile_width=2.3)
     save(f"{output}/masks.png")
+
+
+def export_mask_samples(root_data: str, output: str, output_csv: str, n_images: int, size: int) -> None:
+    dataset = datasets.NyalaData(f"{root_data}/NyalaData")
+    root = f"{output}/NyalaData"
+    rows = []
+    for idx in range(n_images):
+        item = dataset.load_item(idx)
+        row = dataset.metadata.iloc[idx].drop("mask_id").to_dict()
+        image = item.image.copy()
+        image.thumbnail((size, size))
+        mask = Image.fromarray(item.mask).convert("L").resize(image.size, Image.NEAREST)
+        path_mask = f"masks/{row['image_id']}.png"
+        os.makedirs(os.path.dirname(f"{root}/{row['path']}"), exist_ok=True)
+        os.makedirs(f"{root}/masks", exist_ok=True)
+        image.save(f"{root}/{row['path']}", quality=90)
+        mask.save(f"{root}/{path_mask}")
+        row["segmentation"] = path_mask
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(output_csv, index=False)
+
+
+def export_inpainting(output: str, input_csv: str) -> None:
+    df = pd.read_csv(input_csv)
+    dataset = datasets.NyalaData(f"{output}/NyalaData", df)
+    fill = preparation.MoebiusBackgroundFill(num_inference_steps=10)
+    background = fill(dataset[0], seed=42)
+    background.save(f"{output}/inpainting.jpg", quality=90)
 
 
 def align_eyes(image: Image.Image, points: dict) -> Image.Image:
@@ -103,5 +137,7 @@ if __name__ == "__main__":
     os.makedirs(args.output, exist_ok=True)
     plot_views(args.root_data, args.output, idx=406)
     plot_masks(args.root_data, args.output)
+    export_mask_samples(args.root_data, args.output, "docs/csv/NyalaData.csv", n_images=1, size=400)
+    export_inpainting(args.output, "docs/csv/NyalaData.csv")
     plot_keypoints(args.root_data, args.output, idx=0)
     plot_split(args.root_data, args.output)

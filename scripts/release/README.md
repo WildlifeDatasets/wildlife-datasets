@@ -4,7 +4,7 @@ Scripts that create the assets used in the documentation. Run them before a rele
 
 - `metadata.py`: creates `docs/csv/metadata.csv`, which lists for each dataset the fraction of images with a non-missing value in each optional column (bounding boxes, segmentation, dates, keypoints, ...). The table is shown on the [metadata page](../../docs/metadata.md) and its `date` column is used in the [summary table](../../docs/summary.md). Without `--dataset`, all datasets are loaded and the table is created from scratch. With `--dataset`, only the row of the given dataset is added or replaced.
 - `plot_grid.py`: saves a grid of sample images for each dataset into `docs/images/grid_{name}.png`. The grids are shown on the dataset pages of the documentation. Compilations of other datasets (`original_dataset=False` in the summary) are skipped. Without `--dataset`, grids of all datasets are created. With `--dataset`, only the grid of the given dataset is created.
-- `plot_docs.py`: saves the figures used on the pages about views, masks, keypoints and splits into `docs/images/`. The used datasets (SeaTurtleID2022, NyalaData with its generated masks and CZoo) need to be downloaded.
+- `plot_docs.py`: saves the figures used on the pages about views, masks, keypoints and splits into `docs/images/`. It also exports one NyalaData image with its mask into `docs/images/NyalaData/` and its metadata into `docs/csv/NyalaData.csv`, which the masks page uses to run its code, and its inpainted background into `docs/images/inpainting.jpg`, which needs `pip install "wildlife-datasets[inpainting]"`. The used datasets (SeaTurtleID2022, NyalaData with its generated masks and CZoo) need to be downloaded.
 
 Run the scripts from the repository root:
 

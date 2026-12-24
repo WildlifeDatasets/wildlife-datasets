@@ -49,7 +49,7 @@ dataset = Test(root, load_keypoints=True)
 
 ## Metadata
 
-The class attribute `summary` describes the dataset. Its fields are described in [dataset-level metadata](dataframe.md#dataset-level-metadata). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](recommended.md).
+The class attribute `summary` describes the dataset. Its fields are described in [dataset-level summary](dataframe.md#dataset-level-summary). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](recommended.md).
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd
