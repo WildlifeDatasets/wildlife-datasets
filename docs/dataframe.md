@@ -1,12 +1,11 @@
 # Dataset format
 
-All datasets in WildlifeDatasets follow a common format, allowing users to work with different datasets through the same interface.
-Each dataset provides two main objects:
+All datasets in WildlifeDatasets follow a common format, allowing users to work with different datasets through the same interface. This page is a reference of this format. Each dataset provides two main objects:
 
-- `dataset.metadata` – a pandas DataFrame containing image paths, individual identities, and additional annotations.
-- `dataset.summary` – dataset-level metadata, including its source, license, and characteristics.
+- `dataset.metadata` – a pandas DataFrame containing image paths, individual identities, and additional annotations, described in [DataFrame structure](#dataframe-structure) and [optional columns](#optional-columns).
+- `dataset.summary` – dataset-level metadata, including its source, license, and characteristics, described in [dataset-level metadata](#dataset-level-metadata).
 
-To inspect the MacaqueFaces dataset, just run:
+The same format is used for [your own images](own_images.md) and for [new datasets](adding.md). To inspect the MacaqueFaces dataset, just run:
 
 ```python
 from wildlife_datasets import datasets
@@ -58,6 +57,8 @@ df = dataset.metadata
 known = df[df["identity"] != datasets.WildlifeDataset.unknown_name]
 ```
 
+They can also be removed when the dataset is created by `remove_unknown=True`, see [loading datasets](wildlife_dataset.md#looking-at-the-metadata).
+
 ### Dataset statistics
 
 Basic dataset statistics can be obtained directly from the DataFrame.
@@ -76,7 +77,19 @@ _Note that the number of samples, images, and individuals may differ._
 
 ## Optional columns
 
-Depending on the dataset, there is a variety of supporting information about the animal, the image, the acquisition conditions, or predefined dataset splits.
+Depending on the dataset, there is a variety of supporting information about the animal, the image, the acquisition conditions, or predefined dataset splits. The availability and completeness of optional columns vary between datasets. The [metadata table](metadata.md) compares them across all datasets. To inspect the available columns of one dataset run:
+
+```python
+dataset.metadata.columns.tolist()
+```
+
+To calculate the proportion of samples with non-missing values in each column:
+
+```python
+dataset.metadata.notna().mean()
+```
+
+Datasets may also contain additional dataset-specific columns that preserve information from the original annotations.
 
 ### Animal attributes
 
@@ -120,8 +133,7 @@ Some datasets provide predefined splits from their original publications.
 | `split` | `str` | Predefined dataset split. |
 | `split_*` | `str` | Additional predefined dataset splits. |
 
-Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks.
-**WildlifeDatasets also provides methods for constructing custom dataset splits.**
+Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks. WildlifeDatasets also provides methods for constructing custom dataset splits, see [splits](tutorial_splits.md#predefined-splits).
 
 ### Spatial annotations
 
@@ -133,26 +145,11 @@ Many datasets provide bounding boxes, segmentation masks, or keypoints.
 | `segmentation` | `list[float]`, `str` or `dict` | Segmentation mask of the animal. |
 | `keypoints` | `dict[str, tuple]` | Coordinates of named anatomical landmarks. |
 
-### Annotation availability
-
-The availability and completeness of optional columns vary between datasets.
-To inspect the available columns run:
-
-```python
-dataset.metadata.columns.tolist()
-```
-
-To calculate the proportion of samples with non-missing values in each column:
-
-```python
-dataset.metadata.notna().mean()
-```
-
-Datasets may also contain additional dataset-specific columns that preserve information from the original annotations.
+They are used by [views](views.md), [segmentation masks](masks.md) and [keypoints](keypoints.md).
 
 ## Dataset-level metadata
 
-In addition to the DataFrame, each dataset provides metadata describing the dataset as a whole.
+In addition to the DataFrame, each dataset provides metadata describing the dataset as a whole. These fields are used in the [summary table](summary.md) and the [dataset descriptions](datasets.md).
 
 ```python
 dataset.summary

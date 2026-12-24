@@ -8,23 +8,27 @@ The method `create_catalogue` returns the [dataframe](dataframe.md) of the datas
 
 ```python exec="true" source="above" session="run1"
 import pandas as pd
+
 from wildlife_datasets.datasets import WildlifeDataset
+
 
 class Test(WildlifeDataset):
     def create_catalogue(self) -> pd.DataFrame:
-        df = pd.DataFrame({
-            'image_id': [1, 2, 3, 4],
-            'identity': ['Lukas', 'Vojta', 'Lukas', 'Vojta'],
-            'path': ['img1.jpg', 'img2.jpg', 'img3.jpg', 'img4.jpg'],
-        })
+        df = pd.DataFrame(
+            {
+                "image_id": [1, 2, 3, 4],
+                "identity": ["Lukas", "Vojta", "Lukas", "Vojta"],
+                "path": ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"],
+            }
+        )
         return df
 ```
 
 The dataset is then created by `Test(root)`, where `root` is the folder with the images and paths are relative to it. The dataframe is accessed by
 
 ```python exec="true" source="above" result="console" session="run1"
-Test('.').metadata
-print(Test('.').metadata) # markdown-exec: hide
+Test(".").metadata
+print(Test(".").metadata)  # markdown-exec: hide
 ```
 
 In practice, `create_catalogue` reads the original annotations from `self.root`, converts them into the unified format and returns `self.finalize_catalogue(df)`. This method corrects labels, renames the columns given by `col_path` and `col_label`, checks the types of all columns and the uniqueness of `image_id`, reorders the columns and checks that all files exist. The example above does not call it, because its files do not exist.
@@ -37,8 +41,8 @@ Arguments of `create_catalogue` become arguments of the dataset. They are used f
 
 ```python
 class Test(WildlifeDataset):
-    def create_catalogue(self, load_keypoints: bool = False) -> pd.DataFrame:
-        ...
+    def create_catalogue(self, load_keypoints: bool = False) -> pd.DataFrame: ...
+
 
 dataset = Test(root, load_keypoints=True)
 ```
@@ -49,27 +53,31 @@ The class attribute `summary` describes the dataset. Its fields are described in
 
 ```python exec="true" source="above" session="run2"
 import pandas as pd
+
 from wildlife_datasets.datasets import WildlifeDataset
+
 
 class Test(WildlifeDataset):
     summary = {
-        'n_images': 4,
-        'n_images_identified': 4,
-        'n_individuals': 2,
+        "n_images": 4,
+        "n_images_identified": 4,
+        "n_individuals": 2,
     }
 
     def create_catalogue(self) -> pd.DataFrame:
-        df = pd.DataFrame({
-            'image_id': [1, 2, 3, 4],
-            'identity': ['Lukas', 'Vojta', 'Lukas', 'Vojta'],
-            'path': ['img1.jpg', 'img2.jpg', 'img3.jpg', 'img4.jpg'],
-        })
+        df = pd.DataFrame(
+            {
+                "image_id": [1, 2, 3, 4],
+                "identity": ["Lukas", "Vojta", "Lukas", "Vojta"],
+                "path": ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"],
+            }
+        )
         return df
 ```
 
 ```python exec="true" source="above" result="console" session="run2"
-Test('.').summary
-print(Test('.').summary) # markdown-exec: hide
+Test(".").summary
+print(Test(".").summary)  # markdown-exec: hide
 ```
 
 The easiest way is to copy the `summary` of a similar existing dataset and modify it.
@@ -92,13 +100,15 @@ It is sufficient to provide `kaggle_url` and `kaggle_type`:
 ```python
 from wildlife_datasets.datasets import DownloadKaggle, WildlifeDataset
 
+
 class AnimalCLEF2025(DownloadKaggle, WildlifeDataset):
-    kaggle_url = 'animal-clef-2025'
-    kaggle_type = 'competitions'
+    kaggle_url = "animal-clef-2025"
+    kaggle_type = "competitions"
+
 
 class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
-    kaggle_url = 'wildlifedatasets/seaturtleid2022'
-    kaggle_type = 'datasets'
+    kaggle_url = "wildlifedatasets/seaturtleid2022"
+    kaggle_type = "datasets"
 ```
 
 Users need the [Kaggle setup](installation.md#kaggle-setup) to download these datasets.
@@ -110,14 +120,19 @@ For a single file to download and extract, provide its address in `url` and its 
 ```python
 from wildlife_datasets.datasets import DownloadURL, WildlifeDataset
 
+
 class CTai(DownloadURL, WildlifeDataset):
-    url = 'https://github.com/cvjena/chimpanzee_faces/archive/refs/heads/master.zip'
-    archive = 'master.zip'
+    url = "https://github.com/cvjena/chimpanzee_faces/archive/refs/heads/master.zip"
+    archive = "master.zip"
+
 
 class MacaqueFaces(DownloadURL, WildlifeDataset):
     downloads = [
-        ('https://github.com/clwitham/MacaqueFaces/raw/master/ModelSet/MacaqueFaces.zip', 'MacaqueFaces.zip'),
-        ('https://github.com/clwitham/MacaqueFaces/raw/master/ModelSet/MacaqueFaces_ImageInfo.csv', 'MacaqueFaces_ImageInfo.csv'),
+        ("https://github.com/clwitham/MacaqueFaces/raw/master/ModelSet/MacaqueFaces.zip", "MacaqueFaces.zip"),
+        (
+            "https://github.com/clwitham/MacaqueFaces/raw/master/ModelSet/MacaqueFaces_ImageInfo.csv",
+            "MacaqueFaces_ImageInfo.csv",
+        ),
     ]
 ```
 
@@ -128,8 +143,9 @@ For datasets on [Hugging Face](https://huggingface.co/), provide `hf_url`. These
 ```python
 from wildlife_datasets.datasets import DownloadHuggingFace, WildlifeDataset
 
+
 class Chicks4FreeID(DownloadHuggingFace, WildlifeDataset):
-    hf_url = 'dariakern/Chicks4FreeID'
+    hf_url = "dariakern/Chicks4FreeID"
 ```
 
 ### Manual downloads

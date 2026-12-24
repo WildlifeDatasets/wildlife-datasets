@@ -1,9 +1,11 @@
 ```python exec="true" session="run" keep_print="True"
 from wildlife_datasets import datasets
 
+
 def print_list(xs):
     for x in xs:
         print(x)
+
 
 def print_list_red(xs):
     for x in xs:
@@ -25,7 +27,7 @@ We grouped all datasets whose download size is smaller than 1 GB. These are ofte
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_small
 
-print_list_red(datasets.names_small) # markdown-exec: hide
+print_list_red(datasets.names_small)  # markdown-exec: hide
 ```
 
 ## Wild datasets
@@ -35,7 +37,7 @@ The wild datasets contain images of animals photographed in their natural habita
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_wild
 
-print_list_red(datasets.names_wild) # markdown-exec: hide
+print_list_red(datasets.names_wild)  # markdown-exec: hide
 ```
 
 ## Transfer learning
@@ -50,7 +52,7 @@ There are multiple sea turtle datasets from different locations. For example, Se
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_turtles
 
-print_list_red(datasets.names_turtles) # markdown-exec: hide
+print_list_red(datasets.names_turtles)  # markdown-exec: hide
 ```
 
 ### Cows
@@ -60,7 +62,7 @@ Multiple datasets show Friesian cows. While all these datasets besides `CowDatas
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_cows
 
-print_list_red(datasets.names_cows) # markdown-exec: hide
+print_list_red(datasets.names_cows)  # markdown-exec: hide
 ```
 
 ### Dogs
@@ -70,7 +72,7 @@ Two datasets show images of various dog breeds.
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_dogs
 
-print_list_red(datasets.names_dogs) # markdown-exec: hide
+print_list_red(datasets.names_dogs)  # markdown-exec: hide
 ```
 
 ### Giraffes and zebras
@@ -80,7 +82,7 @@ There are four datasets with giraffes and zebras. GiraffeZebraID contains both g
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_giraffes_zebras
 
-print_list_red(datasets.names_giraffes_zebras) # markdown-exec: hide
+print_list_red(datasets.names_giraffes_zebras)  # markdown-exec: hide
 ```
 
 ### Primates
@@ -90,7 +92,7 @@ The datasets CTai, CZoo and MacaqueFaces are very similar, all containing a rela
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_primates
 
-print_list_red(datasets.names_primates) # markdown-exec: hide
+print_list_red(datasets.names_primates)  # markdown-exec: hide
 ```
 
 ### Whales and dolphins
@@ -100,7 +102,7 @@ We group these relatively distant animals into one group because they can all be
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_whales_dolphins
 
-print_list_red(datasets.names_whales_dolphins) # markdown-exec: hide
+print_list_red(datasets.names_whales_dolphins)  # markdown-exec: hide
 ```
 
 ### Other groups

@@ -28,7 +28,7 @@ Many datasets are stored on Kaggle and are marked as `Kaggle required`. Their au
 The dataset is distributed as a prepared Kaggle reupload. The automatic download should work directly:
 
 ```python
-datasets.BrownBearHeads.get_data('data/BrownBearHeads')
+datasets.BrownBearHeads.get_data("data/BrownBearHeads")
 ```
 
 The downloaded dataset already contains a prepared `metadata.csv` together with reorganized image paths, so the loader reads the catalogue directly without reconstructing it from the original raw split CSV files.
@@ -38,7 +38,7 @@ The downloaded dataset already contains a prepared `metadata.csv` together with 
 The dataset is stored on [Google drive](https://drive.google.com/uc?id=1YT4w8yF44D-y9kdzgF38z2uYbHfpiDOA) but needs to be downloaded manually due to its size. After downloading it, place it into folder ``BirdIndividualID'' and run
 
 ```python
-datasets.BirdIndividualID.extract('data/BirdIndividualID')
+datasets.BirdIndividualID.extract("data/BirdIndividualID")
 ```
 
 to extract it.
@@ -48,7 +48,7 @@ to extract it.
 Download it manually from its [webpage](https://data.bris.ac.uk/data/dataset/jf0859kboy8k2ufv60dqeb2t8). The automatic download is disabled because the server fails to provide a part of the archive. Then either extract it manually or call
 
 ```python
-datasets.BristolGorillas2020.extract('data/BristolGorillas2020')
+datasets.BristolGorillas2020.extract("data/BristolGorillas2020")
 ```
 
 ### ELPephants
@@ -56,7 +56,7 @@ datasets.BristolGorillas2020.extract('data/BristolGorillas2020')
 The dataset is stored [privately](https://inf-cv.uni-jena.de/home/research/datasets/elpephants/) and needs to acknowledge license terms before downloading. After doing so, extract it manually or run
 
 ```python
-datasets.ELPephants.extract('data/ELPephants')
+datasets.ELPephants.extract("data/ELPephants")
 ```
 
 ### HappyWhale
@@ -72,7 +72,7 @@ Go to the [competition website](https://www.kaggle.com/competitions/humpback-wha
 IPanda50 may fail to download files because of Google Drive quotas. If this happens, download three zip files manually as described in this [Github repository](https://github.com/iPandaDateset/iPanda-50). Then either extract them manually or run
 
 ```python
-datasets.IPanda50.extract('data/IPanda50')
+datasets.IPanda50.extract("data/IPanda50")
 ```
 
 ### MPDD
@@ -80,7 +80,7 @@ datasets.IPanda50.extract('data/IPanda50')
 The dataset is does not have a permanent URL. Download it [manually](https://data.mendeley.com/datasets/v5j6m8dzhv/1). After doing so, extract it manually or run
 
 ```python
-datasets.MPDD.extract('data/MPDD')
+datasets.MPDD.extract("data/MPDD")
 ```
 
 ### NDD20
@@ -88,7 +88,7 @@ datasets.MPDD.extract('data/MPDD')
 The dataset is does not have a permanent URL. Download it [manually](https://doi.org/10.25405/data.ncl.c.4982342). After doing so, extract it manually or run
 
 ```python
-datasets.NDD20v2.extract('data/NDD20')
+datasets.NDD20v2.extract("data/NDD20")
 ```
 
 ### NOAARightWhale
@@ -100,14 +100,14 @@ Go to the [competition website](https://www.kaggle.com/c/noaa-right-whale-recogn
 SealID cannot be downloaded without a browser. Go to their [download website](https://doi.org/10.23729/0f4a3296-3b10-40c8-9ad3-0cf00a5a4a53) and click the Data tab. Then either click the Download button, place the downloaded archive `22b5191e-f24b-4457-93d3-95797c900fc0_*.zip` into folder `data/SealID` and run
 
 ```python
-datasets.SealID.extract('data/SealID')
+datasets.SealID.extract("data/SealID")
 ```
 
 or click the three dots next to the Download button, copy the one-time `URL` link and run
 
 ```python
-url = '' # Paste the URL here
-datasets.SealID.get_data('data/SealID', url=url)
+url = ""  # Paste the URL here
+datasets.SealID.get_data("data/SealID", url=url)
 ```
 
 ### SMALST
@@ -115,7 +115,7 @@ datasets.SealID.get_data('data/SealID', url=url)
 The dataset fails to download automatically. Download it [manually](https://drive.google.com/open?id=1yVy4--M4CNfE5x9wUr1QBmAXEcWb6PWF). After doing so, extract it manually or run
 
 ```python
-datasets.SMALST.extract('data/SMALST')
+datasets.SMALST.extract("data/SMALST")
 ```
 
 ### StripeSpotter
@@ -123,7 +123,7 @@ datasets.SMALST.extract('data/SMALST')
 Extracting works only on Linux. Use
 
 ```python
-datasets.StripeSpotter.download('data/StripeSpotter')
+datasets.StripeSpotter.download("data/StripeSpotter")
 ```
 
 to download the dataset and then extract it manually.

@@ -1,15 +1,16 @@
 ```python exec="true" session="run"
-from wildlife_datasets import datasets, loader, metrics
 import pandas as pd
 
-df = pd.read_csv('docs/csv/MacaqueFaces.csv')
-df = df.drop('Unnamed: 0', axis=1)
-ds1 = datasets.MacaqueFaces('.', df)
-ds1.metadata.drop(['category'], axis=1, inplace=True)
+from wildlife_datasets import datasets, loader, metrics
 
-df = pd.read_csv('docs/csv/IPanda50.csv')
-df = df.drop('Unnamed: 0', axis=1)
-ds2 = datasets.IPanda50('.', df)
+df = pd.read_csv("docs/csv/MacaqueFaces.csv")
+df = df.drop("Unnamed: 0", axis=1)
+ds1 = datasets.MacaqueFaces(".", df)
+ds1.metadata.drop(["category"], axis=1, inplace=True)
+
+df = pd.read_csv("docs/csv/IPanda50.csv")
+df = df.drop("Unnamed: 0", axis=1)
+ds2 = datasets.IPanda50(".", df)
 
 dataset = ds1
 dataset_list = [ds1, ds2]
@@ -25,7 +26,7 @@ from wildlife_datasets import datasets, loader, metrics, splits
 
 ## Data preparation
 
-The datasets need to be [downloaded first](tutorial_datasets.md#downloading-a-dataset). Assume that we have already downloaded the MacaqueFaces dataset into `data/MacaqueFaces`. Then we [load it](wildlife_dataset.md#loading-many-datasets) and save its dataframe for faster loading next time:
+The datasets need to be [downloaded first](tutorial_datasets.md#downloading-a-dataset). Assume that we have already downloaded the MacaqueFaces dataset into `data/MacaqueFaces`. Then we [load it](wildlife_dataset.md#loading-multiple-datasets) and save its dataframe for faster loading next time:
 
 ```python
 dataset = loader.load_dataset(datasets.MacaqueFaces, "data", "dataframes")
@@ -39,14 +40,14 @@ from wildlife_datasets import splits
 splitter = splits.ClosedSetSplit(0.8)
 idx_train, idx_test = splitter.split(dataset.metadata)[0]
 df_train = dataset.metadata.loc[idx_train]
-print(df_train) # markdown-exec: hide
+print(df_train)  # markdown-exec: hide
 ```
 
 and similarly the testing set
 
 ```python exec="true" source="above" result="console" session="run"
 df_test = dataset.metadata.loc[idx_test]
-print(df_test) # markdown-exec: hide
+print(df_test)  # markdown-exec: hide
 ```
 
 Images of unknown individuals are not included in the split. Therefore, the union of the training and testing sets may be smaller than the whole dataset. For subsets of the dataset, which load images, use `dataset.get_subset(idx_train)`.
@@ -133,18 +134,20 @@ class TorchDataset(Dataset):
         return self.transform(image), self.labels[idx]
 
 
-transform = T.Compose([
-    T.Resize([384, 384]),
-    T.ToTensor(),
-    T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
-])
+transform = T.Compose(
+    [
+        T.Resize([384, 384]),
+        T.ToTensor(),
+        T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+    ]
+)
 dataset = datasets.MacaqueFaces("data/MacaqueFaces", view="auto", remove_unknown=True)
 torch_dataset = TorchDataset(dataset, transform)
 ```
 
 The [view](views.md) of the dataset, here `"auto"`, crops the images to the animal before the transformation is applied. Images of unknown individuals are removed by `remove_unknown=True`, because they would otherwise form one class of different animals.
 
-For training and testing sets, create the wrapper from [subsets](wildlife_dataset.md#subsets) of the dataset. Factorize the labels on the whole dataset first if the same label must mean the same individual in both sets.
+For training and testing sets, create the wrapper from [subsets](wildlife_dataset.md#selecting-a-subset) of the dataset. Factorize the labels on the whole dataset first if the same label must mean the same individual in both sets.
 
 ### Pretrained models
 

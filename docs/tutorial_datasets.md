@@ -1,41 +1,46 @@
 ```python exec="true" session="run" keep_print="True"
-import io, sys
+import io
+import sys
 
 _stdout_stack = []
+
 
 def _quiet_start():
     _stdout_stack.append(sys.stdout)
     sys.stdout = io.StringIO()
+
 
 def _quiet_stop():
     buf = sys.stdout
     sys.stdout = _stdout_stack.pop()
     return buf.getvalue()
 
+
 def print_array(x):
     if isinstance(x, dict):
-        print('{')
+        print("{")
         for key in x.keys():
             if isinstance(x[key], str):
                 print(f" '{key}': '{x[key]}'")
             else:
                 print(f" '{key}': {x[key]}")
-        print('}')
+        print("}")
     elif isinstance(x, list):
-        print('[')
+        print("[")
         for y in x:
             print(f" {y}")
-        print(']')
+        print("]")
 ```
 
 ```python exec="true" session="run"
-from wildlife_datasets import analysis, datasets
 import pandas as pd
 
-df = pd.read_csv('docs/csv/MacaqueFaces.csv')
-df = df.drop('Unnamed: 0', axis=1)
-dataset = datasets.MacaqueFaces('.', df)
-dataset.metadata.drop(['category'], axis=1, inplace=True)
+from wildlife_datasets import analysis, datasets
+
+df = pd.read_csv("docs/csv/MacaqueFaces.csv")
+df = df.drop("Unnamed: 0", axis=1)
+dataset = datasets.MacaqueFaces(".", df)
+dataset.metadata.drop(["category"], axis=1, inplace=True)
 ```
 
 # Getting started
@@ -72,22 +77,22 @@ The main component of a dataset is the dataframe `dataset.metadata` with one row
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.metadata
-print(dataset.metadata) # markdown-exec: hide
+print(dataset.metadata)  # markdown-exec: hide
 ```
 
 Since `dataset.metadata` is a pandas dataframe, all pandas operations can be used. For example, the number of images of each individual is
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.metadata["identity"].value_counts()
-print(dataset.metadata["identity"].value_counts()) # markdown-exec: hide
+print(dataset.metadata["identity"].value_counts())  # markdown-exec: hide
 ```
 
 Basic statistics, such as the number of individuals and the number of images per individual, are printed by
 
 ```python exec="true" source="above" result="console" session="run"
-_quiet_start() # markdown-exec: hide
+_quiet_start()  # markdown-exec: hide
 analysis.display_statistics(dataset.metadata)
-print(_quiet_stop()) # markdown-exec: hide
+print(_quiet_stop())  # markdown-exec: hide
 ```
 
 ## Images
@@ -98,8 +103,8 @@ Indexing the dataset returns an item with the image and its annotations. The ind
 item = dataset[0]
 item.image  # PIL image
 item.label  # identity of the animal
-item.bbox   # bounding box or None
-item.mask   # segmentation mask or None
+item.bbox  # bounding box or None
+item.mask  # segmentation mask or None
 ```
 
 ![](images/MacaqueFaces/Contrast/Dan/Macaque_Face_1.jpg)
@@ -120,7 +125,7 @@ Each dataset contains a summary with information about the dataset as a whole, s
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.summary
-print_array(dataset.summary) # markdown-exec: hide
+print_array(dataset.summary)  # markdown-exec: hide
 ```
 
 ## All datasets
@@ -129,7 +134,7 @@ The classes of all available datasets are listed in `datasets.names_all`. Outdat
 
 ```python exec="true" source="above" result="console" session="run"
 datasets.names_all
-print_array([dataset_class.__name__ for dataset_class in datasets.names_all]) # markdown-exec: hide
+print_array([dataset_class.__name__ for dataset_class in datasets.names_all])  # markdown-exec: hide
 ```
 
 Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation. The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [choosing datasets](recommended.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.

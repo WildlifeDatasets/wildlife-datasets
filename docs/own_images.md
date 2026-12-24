@@ -51,9 +51,7 @@ Set `levels` to name the columns corresponding to each folder below `survey`, in
 ```python
 from wildlife_datasets import datasets
 
-dataset = datasets.Dataset_FolderStructured(
-    root="survey", levels=("split", "identity")
-)
+dataset = datasets.Dataset_FolderStructured(root="survey", levels=("split", "identity"))
 database = dataset.metadata.loc[dataset.metadata["split"] == "database"].copy()
 query = dataset.metadata.loc[dataset.metadata["split"] == "query"].copy()
 ```
@@ -96,13 +94,16 @@ You can reproduce the difference without downloading any images.
 from pathlib import Path
 
 import pandas as pd
+
 from wildlife_datasets.datasets import utils
 
 db = ["database/lynx01/a.jpg", "database/lynx02/b.jpg"]
 queries = ["query/lynx01/c.jpg", "query/lynx02/d.jpg"]
 
+
 def ids(paths):
     return utils.get_persistent_id(pd.Series([str(Path(p)) for p in paths]))
+
 
 alone = ids(db)
 together = ids(db + queries)

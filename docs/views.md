@@ -1,6 +1,8 @@
 # Images and views
 
-Many datasets contain uncropped images with bounding boxes or segmentation masks. Views use these annotations to crop the image or to remove its background, so that the model sees mainly the animal.
+Many datasets contain uncropped images with bounding boxes or segmentation masks. Views use these annotations to crop the image or to remove its background, so that the model sees mainly the animal. The following figure shows all views of one image of SeaTurtleID2022, whose bounding boxes and masks cover the head:
+
+![](images/views.png)
 
 ## Selecting a view
 
@@ -13,7 +15,7 @@ dataset = datasets.SeaTurtleID2022("data/SeaTurtleID2022", view="bbox")
 dataset[0].image
 ```
 
-The view is applied to every loaded item. It can also be changed later by `dataset.view = "bbox"`. Without a view, the original image is returned.
+The view is applied to every loaded item. It can also be changed later by `dataset.view = "bbox"`. Without a view, the original image is returned. `dataset.load_item(idx)` returns the item without the dataset view, while `dataset[idx]` applies it.
 
 ## Available views
 
@@ -29,11 +31,7 @@ The view is applied to every loaded item. It can also be changed later by `datas
 | `"background_crop"` | Same as `"background"`, cropped to the animal. | masks |
 | `"auto"` | Same as `"foreground_crop"` if the image has a mask, otherwise same as `"bbox"`. | nothing |
 
-The views which need bounding boxes or masks raise an error when the dataset has none. Images without a bounding box or a mask are returned unchanged. The replaced regions use the ImageNet mean color `(123, 116, 103)`.
-
-The following figure shows all views of one image of SeaTurtleID2022, whose bounding boxes and masks cover the head:
-
-![](images/views.png)
+The views which need bounding boxes or masks raise an error when the dataset has none. Images without a bounding box or a mask are returned unchanged. The replaced regions use a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`.
 
 The [metadata table](metadata.md) shows which datasets have bounding boxes and masks. Generated masks must be downloaded before mask views can be used, see [segmentation masks](masks.md).
 
@@ -47,29 +45,47 @@ dataset = datasets.SeaTurtleID2022("data/SeaTurtleID2022", view=["bbox", "foregr
 
 ## Views of a single item
 
-The same operations are available as methods of the item. They return a new item, so they can be chained and accept a custom `fill` color:
+The same operations are available as methods of the item: `crop_bbox()`, `foreground()`, `background()`, `silhouette()`, `foreground_crop()` and `background_crop()`. They return a new item with the transformed image and mask, so they can be chained and accept a custom `fill` color, for example `item.foreground(fill=(0, 0, 0))`:
 
 ```python
 item = dataset.load_item(0)
 item.crop_bbox().foreground(fill=(255, 255, 255)).image
 ```
 
-`dataset.load_item(idx)` returns the item without the dataset view, while `dataset[idx]` applies it.
-
 ## Other transformations
 
-Views only crop or mask the image. Other transformations, such as resizing, normalization or augmentations, are not part of the dataset. They are applied to the loaded image, for example
+Views passed to the dataset are limited to the built-in names and only crop or mask the image. Other transformations, such as resizing, normalization or augmentations, are not part of the dataset. They are applied to the loaded item, for example
 
 ```python
 dataset[0].image.resize((224, 224))
 ```
 
-or by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) when training a model. When transforming the image and its mask together, apply the same spatial transformation to both, as shown in [segmentation masks](masks.md#using-masks-for-image-augmentation).
+or by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) when training a model.
 
-## Plotting
+### Transforming the image and its mask
 
-`dataset.plot_grid()` plots a grid of random images with the dataset view applied. Use `keep_view=False` to plot the original images. Specific images are plotted by their positions:
+When applying spatial transformations, such as flipping, cropping, or rotating, the same transformation should be applied to both the image and its mask. For example, to flip both horizontally:
 
 ```python
-dataset.plot_grid(idx=[0, 1, 2, 3], n_rows=1, n_cols=4)
+import numpy as np
+from PIL import ImageOps
+
+image = item.image
+mask = item.mask
+
+flipped_image = ImageOps.mirror(image)
+flipped_mask = np.fliplr(mask).copy()
+```
+
+When resizing masks, use nearest-neighbor interpolation to preserve their binary values.
+
+Masks can also be used to create custom augmentations. For example, the following code replaces the background with white while preserving the animal:
+
+```python
+from PIL import Image
+
+pixels = np.asarray(image).copy()
+pixels[~mask] = [255, 255, 255]
+
+augmented_image = Image.fromarray(pixels)
 ```

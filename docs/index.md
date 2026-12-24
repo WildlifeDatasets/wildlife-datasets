@@ -16,10 +16,10 @@ from wildlife_datasets import datasets
 datasets.MacaqueFaces.get_data("data/MacaqueFaces")
 dataset = datasets.MacaqueFaces("data/MacaqueFaces")
 
-dataset.metadata          # dataframe with one row per image
-dataset[0].image    # first image
-dataset[0].label    # its identity
-dataset.plot_grid() # grid of sample images
+dataset.metadata  # dataframe with one row per image
+dataset[0].image  # first image
+dataset[0].label  # its identity
+dataset.plot_grid()  # grid of sample images
 ```
 
 The [getting started](tutorial_datasets.md) page walks through this example in detail.
