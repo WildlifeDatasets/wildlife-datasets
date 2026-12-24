@@ -229,7 +229,7 @@ class WildlifeDataset:
                 name = type(self).__name__
                 raise ValueError(
                     f"{view} selected but the generated masks are not downloaded. "
-                    f"Run {name}.download_masks() and create the dataset again."
+                    f"Run {name}.download_masks() or datasets.download_all_masks() and create the dataset again."
                 )
             if not self.masks:
                 raise ValueError(f"{view} selected but no masks found.")
@@ -258,7 +258,7 @@ class WildlifeDataset:
         """Match `rows` to the downloaded masks and report whether any row has a match."""
         if self.masks_url is None:
             return False
-        reader = MaskReader.from_hub(self.masks_url, local_files_only=True)
+        reader = MaskReader.from_cache(self.masks_url)
         if reader is None:
             return False
         ids = reader.match(rows, path_col=self.col_path)
@@ -366,15 +366,19 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: FINISHED.\n")
 
     @classmethod
-    def download_masks(cls) -> None:
+    def download_masks(cls, revision: str = "main") -> None:
         """Downloads the generated masks into the Hugging Face cache.
 
         The masks were generated automatically and were not all manually verified.
+        Only the masks of this dataset are downloaded, the masks of other datasets are not changed.
+
+        Args:
+            revision (str, optional): Branch, tag or commit hash of the repository with the masks.
         """
 
         if cls.masks_url is None:
             raise ValueError(f"No generated masks are available for {cls.__name__}.")
-        MaskReader.from_hub(cls.masks_url)
+        MaskReader.download(cls.masks_url, revision=revision)
 
     @classmethod
     def download(cls, root: str, force: bool = False, **kwargs) -> None:
@@ -1049,3 +1053,35 @@ class WildlifeDataset:
 # Alias for WildlifeDataset
 class DatasetFactory(WildlifeDataset):
     pass
+
+
+def download_all_masks() -> None:
+    """Downloads the generated masks of all datasets into the Hugging Face cache.
+
+    The masks were generated automatically and were not all manually verified.
+
+    The newest versions of the masks of all datasets are downloaded. They replace the versions
+    downloaded before, including those chosen in `download_masks`. Calling it again downloads
+    only the changed files.
+    """
+
+    masks_urls = set()
+    stack = [WildlifeDataset]
+    while stack:
+        dataset_cls = stack.pop()
+        if dataset_cls.masks_url is not None:
+            masks_urls.add(dataset_cls.masks_url)
+        stack.extend(dataset_cls.__subclasses__())
+
+    errors = {}
+    for masks_url in sorted(masks_urls):
+        try:
+            MaskReader.download(masks_url)
+        except Exception as error:
+            errors[masks_url] = error
+    if errors:
+        messages = [f"{masks_url}: {type(error).__name__}: {error}" for masks_url, error in errors.items()]
+        raise RuntimeError(
+            "Downloading the masks failed for some datasets. "
+            "The other datasets were downloaded.\n" + "\n".join(messages)
+        ) from next(iter(errors.values()))
