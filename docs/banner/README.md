@@ -21,10 +21,10 @@ python docs/banner/make_thumbs.py
 
 | Thumbnail | Dataset | Licence |
 |---|---|---|
-| turtle | SeaTurtleIDHeads | Other |
-| tiger | ATRW | CC BY-NC-SA 4.0 |
-| giraffe | GiraffeZebraID | CDLA-Permissive |
-| lynx | CzechLynx | CC BY-NC-SA 4.0 |
-| shark | WhaleSharkID | CDLA-Permissive |
-| chimp | CTai | Other |
-| zebra_mask | GiraffeZebraID (mask by Upadhyay et al. 2026) | CDLA-Permissive |
+| turtle | [SeaTurtleIDHeads](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#seaturtleidheads) | [Other](https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads) |
+| tiger | [ATRW](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#atrw) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| giraffe | [GiraffeZebraID](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#giraffezebraid) | [CDLA-Permissive](https://cdla.dev/permissive-1-0/) |
+| lynx | [CzechLynx](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#czechlynx) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| shark | [WhaleSharkID](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#whalesharkid) | [CDLA-Permissive](https://cdla.dev/permissive-1-0/) |
+| chimp | [CTai](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#ctai) | [Other](https://github.com/cvjena/chimpanzee_faces/blob/master/README.md) |
+| zebra_mask | [GiraffeZebraID](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#giraffezebraid) (mask by [Upadhyay et al. 2026](https://arxiv.org/abs/2611.06864)) | [CDLA-Permissive](https://cdla.dev/permissive-1-0/) |
