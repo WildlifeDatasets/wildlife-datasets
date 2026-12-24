@@ -37,9 +37,9 @@ The aim of the project is to provide a comprehensive overview of datasets for wi
 - utilities to mass download and convert them into a unified format and fix some wrong labels.
 - used in synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) to train our models [MegaDescriptor](https://wildlifedatasets.github.io/wildlife-tools/megadescriptor/) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/).
 
-An introductory example is provided in a [Jupyter notebook](notebooks/introduction.ipynb). The package provides a natural synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which provides our [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) model and tools for training neural networks. 
+An introductory example is provided in a [Jupyter notebook](examples/introduction.ipynb). The package provides a natural synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which provides our [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) model and tools for training neural networks. 
 
-Two tutorials cover [mask operations](notebooks/masks.ipynb) and [MegaDescriptor-T-224 inference and evaluation](notebooks/cfr.ipynb), including Recall@k, random Recall@k, CFR and SSI.
+Two tutorials cover [mask operations](examples/masks.ipynb) and [MegaDescriptor-T-224 inference and evaluation](examples/cfr.ipynb), including Recall@k, random Recall@k, CFR and SSI.
 
 Do you know about any animal re-identification dataset which is not included? Post it to the [discussion forum](https://github.com/WildlifeDatasets/wildlife-datasets/discussions/6) please.
 
@@ -133,7 +133,7 @@ dataset.plot_grid()
 
 ## Additional functionality
 
-For additional functionality including mask loading, datasets splitting or evaluation metrics we refer to the [documentation](https://wildlifedatasets.github.io/wildlife-datasets/) or the [notebooks](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/notebooks).
+For additional functionality including mask loading, datasets splitting or evaluation metrics we refer to the [documentation](https://wildlifedatasets.github.io/wildlife-datasets/) or the [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples).
 
 ## Additional datasets
 
