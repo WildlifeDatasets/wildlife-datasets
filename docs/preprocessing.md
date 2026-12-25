@@ -69,7 +69,7 @@ Go to the [competition website](https://www.kaggle.com/competitions/humpback-wha
 
 ### IPanda50
 
-IPanda50 may fail to download files because of Google Drive quotas. If this happens, download three zip files manually as described in this [Github repository](https://github.com/iPandaDateset/iPanda-50). Then either extract them manually or run
+IPanda50 may fail to download files because of Google Drive quotas. If this happens, download three zip files manually as described in this [GitHub repository](https://github.com/iPandaDateset/iPanda-50). Then either extract them manually or run
 
 ```python
 datasets.IPanda50.extract("data/IPanda50")
