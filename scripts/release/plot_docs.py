@@ -120,6 +120,20 @@ def export_keypoint_samples(root_data: str, output: str, output_csv: str, n_imag
     pd.DataFrame(rows).to_csv(output_csv, index=False)
 
 
+def export_creating_examples(root_data: str, output: str) -> None:
+    dataset = datasets.MacaqueFaces(f"{root_data}/MacaqueFaces")
+    df = dataset.metadata
+    rows = []
+    for identity in ["Dan", "Judd"]:
+        images = df[df["identity"] == identity].sort_values("date")
+        for _, row in images.iloc[[0, -1]].iterrows():
+            path = f"{identity}/{row['date']}.jpg"
+            os.makedirs(f"{output}/photos/{identity}", exist_ok=True)
+            shutil.copy(f"{dataset.root}/{row['path']}", f"{output}/photos/{path}")
+            rows.append({"image_id": f"photo-{len(rows) + 1:03d}", "identity": identity, "path": path})
+    pd.DataFrame(rows).to_csv(f"{output}/photos/metadata.csv", index=False)
+
+
 def plot_split(root_data: str, output: str) -> None:
     dataset = datasets.SeaTurtleID2022(f"{root_data}/SeaTurtleID2022")
     df = dataset.metadata.copy()
@@ -144,4 +158,5 @@ if __name__ == "__main__":
     export_inpainting(args.output, "docs/csv/NyalaData.csv")
     plot_keypoints(args.root_data, args.output, idx=0)
     export_keypoint_samples(args.root_data, args.output, "docs/csv/CZoo.csv", n_images=1)
+    export_creating_examples(args.root_data, "docs/examples")
     plot_split(args.root_data, args.output)

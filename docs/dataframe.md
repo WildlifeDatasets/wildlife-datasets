@@ -18,7 +18,7 @@ All datasets in WildlifeDatasets follow a common format, allowing users to work 
 - `dataset.metadata` – a pandas DataFrame containing image paths, individual identities, and additional annotations, described in [metadata structure](#metadata-structure) and [optional columns](#optional-columns).
 - `dataset.summary` – dataset-level metadata, including its source, license, and characteristics, described in [dataset-level summary](#dataset-level-summary).
 
-The same format is used for [your own images](own_images.md) and for [new datasets](adding.md).
+The same format is used when [creating a dataset](creating.md) and when [adding datasets to the package](adding.md).
 
 ## Metadata structure
 
