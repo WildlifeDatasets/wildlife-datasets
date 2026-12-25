@@ -105,7 +105,7 @@ dataset_view = NyalaData(root, df, view="foreground_crop")
 show(dataset_view[0].image)
 ```
 
-All views, their fill color and the transformations of images together with their masks are described in [images and views](views.md).
+All views, their fill color and the transformations of images together with their masks are described in [images and views](views.md). The notebook [masks](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/masks.ipynb) shows all of this in one example, including custom backgrounds and images without masks.
 
 ## Background inpainting
 

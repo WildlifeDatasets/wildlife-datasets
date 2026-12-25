@@ -138,3 +138,5 @@ print_array([dataset_class.__name__ for dataset_class in datasets.names_all])  #
 ```
 
 Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation. The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [choosing datasets](recommended.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.
+
+The notebook [introduction](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/introduction.ipynb) goes through a whole dataset, SeaTurtleIDHeads, from loading it to plotting how the animals change in time.
