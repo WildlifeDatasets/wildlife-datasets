@@ -3,9 +3,10 @@
 
 WildlifeDatasets is an open-source toolkit for animal re-identification, the task of recognizing individual animals in images. It gives access to publicly available re-identification datasets through one unified interface, so that machine learning methods can be developed and evaluated on many datasets at once. Its highlights include:
 
-- Automatic download of 65 animal re-identification datasets and 3 metadatasets and conversion into a [unified format](dataframe.md), including corrections of known labelling errors.
-- Access to bounding boxes, [segmentation masks](masks.md), [keypoints](keypoints.md) and additional metadata through the same interface for all datasets.
-- Synnergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which was used to train our models [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/).
+- **65 datasets and 3 metadatasets** downloaded by one line and converted into a [unified format](dataframe.md), including corrections of known labelling errors.
+- **Bounding boxes, [segmentation masks](masks.md) and [keypoints](keypoints.md)** through the same interface for all datasets, including masks generated for datasets which do not provide them.
+- **Integration with [WildlifeTools](methods.md)** to train and evaluate models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/), and to check with [CFR and SSI](cfr.md) whether they identify the animal or its background.
+- **[Your own data](creating.md)** loaded from folders or a CSV file into the same format.
 
 
 ## Quick example

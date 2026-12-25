@@ -134,6 +134,37 @@ def export_creating_examples(root_data: str, output: str) -> None:
     pd.DataFrame(rows).to_csv(f"{output}/photos/metadata.csv", index=False)
 
 
+def center_square(image: Image.Image, size: int, cx: float = 0.5) -> Image.Image:
+    side = min(image.size)
+    x0 = int(cx * image.width - side / 2)
+    x0 = max(0, min(image.width - side, x0))
+    y0 = (image.height - side) // 2
+    return image.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
+
+
+def plot_mosaic(root_data: str, output: str) -> None:
+    choices = [
+        (datasets.SeaTurtleID2022, "bbox", 1258, "sea turtles", 0.5),
+        (datasets.ATRW, None, 2290, "tigers", 0.0),
+        (datasets.IPanda50, None, 5617, "giant pandas", 0.5),
+        (datasets.LeopardID2022, "bbox", 2750, "leopards", 0.4),
+        (datasets.NyalaData, None, 889, "nyalas", 0.5),
+        (datasets.CZoo, None, 1224, "chimpanzees", 0.5),
+        (datasets.WhaleSharkID, "bbox", 6301, "whale sharks", 0.5),
+        (datasets.Giraffes, None, 1277, "giraffes", 0.5),
+    ]
+    images = []
+    titles = []
+    for dataset_class, view, idx, title, cx in choices:
+        dataset = dataset_class(f"{root_data}/{dataset_class.display_name()}", view=view)
+        images.append(center_square(dataset[idx].image, 400, cx))
+        titles.append(title)
+    plot_images(images, titles, n_cols=4, title_size=16, tile_width=2.6)
+    plt.gcf().text(0.5, -0.03, "... and many more", ha="center", va="top", fontsize=22, style="italic")
+    plt.savefig(f"{output}/mosaic.jpg", bbox_inches="tight", dpi=110, pil_kwargs={"quality": 85})
+    plt.close()
+
+
 def plot_split(root_data: str, output: str) -> None:
     dataset = datasets.SeaTurtleID2022(f"{root_data}/SeaTurtleID2022")
     df = dataset.metadata.copy()
@@ -152,6 +183,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     os.makedirs(args.output, exist_ok=True)
+    plot_mosaic(args.root_data, args.output)
     plot_views(args.root_data, args.output, idx=406)
     plot_masks(args.root_data, args.output)
     export_mask_samples(args.root_data, args.output, "docs/csv/NyalaData.csv", n_images=1, size=400)

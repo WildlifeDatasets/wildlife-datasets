@@ -10,123 +10,77 @@
 <img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/datasets-logo.png" alt="WildlifeDatasets" width="300">
 </p>
 
-<div align="center">
-  <p align="center">Pipeline for wildlife re-identification including dataset zoo, training tools and trained models. Usage includes classifying new images in labelled databases and clustering individuals in unlabelled databases.</p>
+<p align="center">
+<b>65 animal re-identification datasets, one line to download, one format to use.</b>
+</p>
+
+<p align="center">
   <a href="https://wildlifedatasets.github.io/wildlife-datasets/">Documentation</a>
   ·
-  <a href="https://github.com/WildlifeDatasets/wildlife-datasets/issues/new?assignees=aerodynamic-sauce-pan&labels=bug&projects=&template=bug_report.md&title=%5BBUG%5D">Report Bug</a>
+  <a href="https://wildlifedatasets.github.io/wildlife-datasets/summary/">Datasets</a>
   ·
-  <a href="https://github.com/WildlifeDatasets/wildlife-datasets/issues/new?assignees=aerodynamic-sauce-pan&labels=enhancement&projects=&template=enhancement.md&title=%5BEnhancement%5D">Request Feature</a>
+  <a href="https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples">Examples</a>
   ·
-  <a href="mailto:wilddatasets@gmail.com">:mailbox_with_mail:Email</a>
-</div>
-
-</br>
+  <a href="https://github.com/WildlifeDatasets/wildlife-datasets/issues/new?assignees=aerodynamic-sauce-pan&labels=bug&projects=&template=bug_report.md&title=%5BBUG%5D">Report bug</a>
+  ·
+  <a href="mailto:wilddatasets@gmail.com">Email</a>
+</p>
 
 <p align="center">
 <img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/banner/banner.png" alt="WildlifeDatasets overview" width="100%">
 </p>
 
-</br>
+## Why WildlifeDatasets
 
-| <a href="https://www.kaggle.com/datasets/wildlifedatasets/wildlifereid-10k"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/wildlifereID10k-logo.png" alt="WildlifeReID-10k" width="200"></a>  | <a href="https://huggingface.co/BVRA/MegaDescriptor-L-384"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/megadescriptor-logo.png" alt="MegaDescriptor" width="200"></a> | <a href="https://github.com/WildlifeDatasets/wildlife-tools"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/tools-logo.png" alt="Wildlife tools" width="200"></a> |
-|:--------------:|:-----------:|:------------:|
-| Dataset for identification of individual animals | Trained model for individual re&#x2011;identification  | Tools for training re&#x2011;identification models |
+Identifying individual animals from photographs is central to wildlife monitoring, but the public datasets come in dozens of different formats. WildlifeDatasets turns them into one.
 
-</br>
+- **65 datasets and 3 metadatasets** downloaded by one line and converted into a [unified format](https://wildlifedatasets.github.io/wildlife-datasets/dataframe/), including corrections of known labelling errors.
+- **Bounding boxes, [segmentation masks](https://wildlifedatasets.github.io/wildlife-datasets/masks/) and [keypoints](https://wildlifedatasets.github.io/wildlife-datasets/keypoints/)** through the same interface for all datasets, including masks generated for datasets which do not provide them.
+- **Integration with [WildlifeTools](https://wildlifedatasets.github.io/wildlife-datasets/methods/)** to train and evaluate models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/), and to check with [CFR and SSI](https://wildlifedatasets.github.io/wildlife-datasets/cfr/) whether they identify the animal or its background.
+- **[Your own data](https://wildlifedatasets.github.io/wildlife-datasets/creating/)** loaded from folders or a CSV file into the same format.
 
-## Wildlife Re-Identification (Re-ID) Datasets
+<p align="center">
+<img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/images/mosaic.jpg" alt="Examples of animals in WildlifeDatasets" width="100%">
+</p>
 
-The aim of the project is to provide a comprehensive overview of datasets for wildlife individual re-identification and an easy-to-use package for developers of machine learning methods. The core functionality includes:
+## Quick start
 
-- overview of 65 publicly available wildlife re-identification datasets and 3 metadatasets.
-- utilities to mass download and convert them into a unified format and fix some wrong labels.
-- used in synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) to train our models [MegaDescriptor](https://wildlifedatasets.github.io/wildlife-tools/megadescriptor/) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/).
-
-An introductory example is provided in a [Jupyter notebook](examples/introduction.ipynb). The package provides a natural synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which provides our [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) model and tools for training neural networks. 
-
-Two tutorials cover [mask operations](examples/masks.ipynb) and [MegaDescriptor-T-224 inference and evaluation](examples/cfr.ipynb), including Recall@k, random Recall@k, CFR and SSI.
-
-Do you know about any animal re-identification dataset which is not included? Post it to the [discussion forum](https://github.com/WildlifeDatasets/wildlife-datasets/discussions/6) please.
-
-## Changelog
-[04/12/2026] Added [FinID20](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#finid20) (killer whales).  
-[20/10/2026] Supporting animal mask loading using either already provided masks or newly masks by [Upadhyay et al. 2026](https://arxiv.org/abs/2611.06864)  
-[26/08/2026] Added GorillaWatchWild, GorillaZooBerlin (primates).  
-[14/07/2026] Added BrownBearHeads (bears), CHIRP (birds), HulaPaintedFrogs (frogs), LeopardID102 (leopards), Melops (fish), RedBeeReID (bees), RotwildID_Faces (deer) and SpottedHyenaID109, SpottedHyenaID415 (hyenas).  
-[30/01/2026] Added AnimalCLEF2026 (unifications of multiple datasets), BalearicLizards (lizards) and TurtlesOfSMSRC (sea turtles).  
-[18/08/2025] Reached **50 datasets** by adding BristolGorillas2020 (primates), CattleMuzzle, CoBRAReIdentificationYoungstock, HolsteinCattleRecognition (cows), CzechLynx (lynxes) and WildRaptorID (eagles).  
-[14/04/2025] Added AnimalCLEF2025, WildlifeReID-10k (unifications of multiple datasets), MultiCamCows2024 (cows) and PrimFace (primates).  
-[31/10/2024] Added AmvrakikosTurtles, ReunionTurtles, SouthernProvinceTurtles, ZakynthosTurtles (sea turtles), ELPephants (elephants) and Chicks4FreeID (chickens).  
-[09/05/2024] Added CatIndividualImages (cats), CowDataset (cows) and DogFaceNet (dogs).  
-[28/02/2024] Added MPDD (dogs), PolarBearVidID (polar bears) and SeaStarReID2023 (sea stars).  
-[04/01/2024] Received **Best paper award** at WACV 2024.
-
-## Summary of datasets
-
-An overview of the provided datasets is available in the [documentation](https://wildlifedatasets.github.io/wildlife-datasets/summary/). It includes basic characteristics such as publication years, number of images, number of individuals, dataset time spans (difference between the last and first image taken) and additional information such as source, number of poses, inclusion of timestamps, whether the animals were captured in the wild and whether the dataset contains multiple species.
-
-## Installation
-
-The installation of the package is simple by
-```
+```bash
 pip install wildlife-datasets
 ```
 
-## Adding new datasets
+```python
+from wildlife_datasets import splits
+from wildlife_datasets.datasets import MacaqueFaces
 
-WildlifeDatasets are meant as a community effort to provide an easy access to wildlife re-identification datasets. New datasets may be easily added as described in the [documentation](https://wildlifedatasets.github.io/wildlife-datasets/adding/).
+MacaqueFaces.get_data("data/MacaqueFaces")
+dataset = MacaqueFaces("data/MacaqueFaces")
 
-## Basic functionality
+dataset.metadata.head()  # one row per image with its identity and path
+dataset[0].image  # the first image
+dataset.plot_grid()  # a grid of sample images
 
-We show an example of downloading, extracting and processing the MacaqueFaces dataset.
-
-```
-from wildlife_datasets import analysis, datasets
-
-datasets.MacaqueFaces.get_data('data/MacaqueFaces')
-dataset = datasets.MacaqueFaces('data/MacaqueFaces')
-```
-
-The class `dataset` contains the summary of the dataset. The content depends on the dataset. Each dataset contains the identity and paths to images. This particular dataset also contains information about the date taken and contrast. Other datasets store information about bounding boxes, segmentation masks, position from which the image was taken, keypoints or various other information such as age or gender.
-
-```
-dataset.metadata
+splitter = splits.ClosedSetSplit(0.8)
+idx_train, idx_test = splitter.split(dataset.metadata)[0]
 ```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_DataFrame_inverted.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_DataFrame.png">
-  <img alt="Overview of the MacaqueFaces dataset" src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_DataFrame.png">
-</picture>
+The [getting started guide](https://wildlifedatasets.github.io/wildlife-datasets/tutorial_datasets/) continues from here, and the [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples) show complete workflows.
 
-The dataset also contains basic metadata including information about the number of individuals, time span, licences or published year.
+## News
 
-```
-dataset.summary
-```
+- **01/2027** Released version 1.1.0 with rewritten documentation.
+- **12/2026** Added [FinID20](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#finid20) (killer whales).
+- **10/2026** [Segmentation masks](https://wildlifedatasets.github.io/wildlife-datasets/masks/) for most datasets, either provided by the authors or generated by [Upadhyay et al. 2026](https://arxiv.org/abs/2611.06864).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_Metadata_inverted.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_Metadata.png">
-  <img alt="Metadata of the MacaqueFaces dataset" src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_Metadata.png">
-</picture>
+## Our other projects
 
-This particular dataset already contains cropped images of faces. Other datasets may contain uncropped images with bounding boxes or even segmentation masks.
+| <a href="https://github.com/WildlifeDatasets/wildlife-tools"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/tools-logo.png" alt="Wildlife tools" width="200"></a> | <a href="https://huggingface.co/BVRA/MegaDescriptor-L-384"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/megadescriptor-logo.png" alt="MegaDescriptor" width="200"></a> | <a href="https://www.kaggle.com/datasets/wildlifedatasets/wildlifereid-10k"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/wildlifereID10k-logo.png" alt="WildlifeReID-10k" width="200"></a> |
+|:--------------:|:-----------:|:------------:|
+| Training and inference of re&#x2011;identification models, [integrated](https://wildlifedatasets.github.io/wildlife-datasets/methods/) with this package | Model for individual re&#x2011;identification trained on these datasets | Dataset for identification of individual animals |
 
-```
-dataset.plot_grid()
-```
+## Contributing
 
-![](https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/MacaqueFaces_Grid.png)
-
-## Additional functionality
-
-For additional functionality including mask loading, datasets splitting or evaluation metrics we refer to the [documentation](https://wildlifedatasets.github.io/wildlife-datasets/) or the [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples).
-
-## Additional datasets
-
-For a list of additional datasets not included in WidlifeDatasets, see [this webpage](https://github.com/DariaKern/IndividualAnimalRe-IDDatasets).
+WildlifeDatasets is a community effort. Do you know about a dataset which is not included? Post it to the [discussion forum](https://github.com/WildlifeDatasets/wildlife-datasets/discussions/6) or add it yourself as described in [adding datasets to the package](https://wildlifedatasets.github.io/wildlife-datasets/adding/).
 
 ## License
 
@@ -134,7 +88,9 @@ This project is freely available under the [GNU Affero General Public License v3
 
 This license covers the code in this repository only. It does not supersede the individual licenses of the datasets it can load or reference. If you use any dataset, you must separately comply with that dataset's own license and terms of use.
 
-If you use our package, please cite the [paper](https://openaccess.thecvf.com/content/WACV2024/html/Cermak_WildlifeDatasets_An_Open-Source_Toolkit_for_Animal_Re-Identification_WACV_2024_paper.html).
+## Citation
+
+If you use our package, please cite the [paper](https://openaccess.thecvf.com/content/WACV2024/html/Cermak_WildlifeDatasets_An_Open-Source_Toolkit_for_Animal_Re-Identification_WACV_2024_paper.html), which received the Best paper award at WACV 2024.
 
 ```
 @InProceedings{Cermak_2024_WACV,
