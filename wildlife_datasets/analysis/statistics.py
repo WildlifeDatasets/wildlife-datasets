@@ -4,7 +4,7 @@ import pandas as pd
 
 def display_statistics(
     df: pd.DataFrame,
-    unknown_name: str = "",
+    unknown_name: str = "unknown",
     col_label: str = "identity",
 ) -> None:
     """Prints statistics about the dataframe.
@@ -21,9 +21,9 @@ def display_statistics(
 
     # Compute the total number of identities
     if unknown_name in list(df[col_label].unique()):
-        n_identity = len(df.identity.unique()) - 1
+        n_identity = len(df[col_label].unique()) - 1
     else:
-        n_identity = len(df.identity.unique())
+        n_identity = len(df[col_label].unique())
     n_one = len(df.groupby(col_label).filter(lambda x: len(x) == 1))
     n_unidentified = sum(df[col_label] == unknown_name)
 

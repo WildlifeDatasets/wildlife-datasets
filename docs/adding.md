@@ -7,8 +7,6 @@ Datasets in the package are subclasses of `WildlifeDataset` written as described
 The class attribute `summary` describes the dataset. Its fields are described in [dataset-level summary](dataframe.md#dataset-level-summary). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](recommended.md).
 
 ```python exec="true" source="above" session="run2"
-import pandas as pd
-
 from wildlife_datasets.datasets import WildlifeDataset
 
 
@@ -18,21 +16,13 @@ class Test(WildlifeDataset):
         "n_images_identified": 4,
         "n_individuals": 2,
     }
-
-    def create_catalogue(self) -> pd.DataFrame:
-        df = pd.DataFrame(
-            {
-                "image_id": [1, 2, 3, 4],
-                "identity": ["Lukas", "Vojta", "Lukas", "Vojta"],
-                "path": ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"],
-            }
-        )
-        return df
 ```
 
+Since `summary` is a class attribute, it is available without creating the dataset:
+
 ```python exec="true" source="above" result="console" session="run2"
-Test(".").summary
-print(Test(".").summary)  # markdown-exec: hide
+Test.summary
+print(Test.summary)  # markdown-exec: hide
 ```
 
 The easiest way is to copy the `summary` of a similar existing dataset and modify it.
