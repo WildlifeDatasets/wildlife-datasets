@@ -366,13 +366,17 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: FINISHED.\n")
 
     @classmethod
+    def has_generated_masks(cls) -> bool:
+        return cls.masks_url is not None
+
+    @classmethod
     def download_masks(cls) -> None:
         """Downloads the generated masks into the Hugging Face cache.
 
         The masks were generated automatically and were not all manually verified.
         """
 
-        if cls.masks_url is None:
+        if not cls.has_generated_masks():
             raise ValueError(f"No generated masks are available for {cls.__name__}.")
         MaskReader.from_hub(cls.masks_url)
 

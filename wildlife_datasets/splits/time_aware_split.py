@@ -59,7 +59,7 @@ class TimeProportionSplit(TimeAwareSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
@@ -125,7 +125,7 @@ class TimeProportionOpenSetSplit(TimeAwareSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
@@ -220,7 +220,7 @@ class TimeCutoffSplit(TimeAwareSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
@@ -258,7 +258,7 @@ class TimeCutoffSplitAll(TimeAwareSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.

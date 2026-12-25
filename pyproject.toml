@@ -60,8 +60,6 @@ dev = [
 docs = [
     "mkdocs>=1.6,<2.0",
     "mkdocs-material>=9.0",
-    "mkdocstrings",
-    "mkdocstrings-python",
     "markdown-exec",
 ]
 

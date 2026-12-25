@@ -1,7 +1,43 @@
-This website contains the documentation for the [WildlifeDatasets](https://github.com/WildlifeDatasets/wildlife-datasets) project. 
+# 
+![WildlifeDatasets overview](banner/banner.png)
 
-The aim of the project is to provide comprehensive overview of datasets for wildlife individual re-identification and an easy-to-use package for developers of machine learning methods. The core functionality includes:
+WildlifeDatasets is an open-source toolkit for animal re-identification, the task of recognizing individual animals in images. It gives access to publicly available re-identification datasets through one unified interface, so that machine learning methods can be developed and evaluated on many datasets at once. Its highlights include:
 
-- overview of 61 publicly available wildlife re-identification datasets and 3 metadatasets.
-- utilities to mass download and convert them into a unified format and fix some wrong labels.
-- used in synergy with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools) to train our models [MegaDescriptor](https://wildlifedatasets.github.io/wildlife-tools/megadescriptor/) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/).
+- **65 datasets and 3 metadatasets** downloaded by one line and converted into a [unified format](dataframe.md), including corrections of known labelling errors.
+- **Bounding boxes, [segmentation masks](masks.md) and [keypoints](keypoints.md)** through the same interface for all datasets, including masks generated for datasets which do not provide them.
+- **Integration with [WildlifeTools](methods.md)** to train and evaluate models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/), and to check with [CFR and SSI](cfr.md) whether they identify the animal or its background.
+- **[Your own data](creating.md)** loaded from folders or a CSV file into the same format.
+
+
+## Quick example
+
+```python
+from wildlife_datasets import datasets
+
+datasets.MacaqueFaces.get_data("data/MacaqueFaces")
+dataset = datasets.MacaqueFaces("data/MacaqueFaces")
+
+dataset.metadata  # dataframe with one row per image
+dataset[0].image  # first image
+dataset[0].label  # its identity
+dataset.plot_grid()  # grid of sample images
+```
+
+The [getting started](tutorial_datasets.md) page walks through this example in detail.
+
+## Citation
+
+If you use the package, please cite the [paper](https://openaccess.thecvf.com/content/WACV2024/html/Cermak_WildlifeDatasets_An_Open-Source_Toolkit_for_Animal_Re-Identification_WACV_2024_paper.html):
+
+```
+@InProceedings{Cermak_2024_WACV,
+    author    = {{\v{C}}erm{\'a}k, Vojt{\v{e}}ch and Picek, Lukas and Adam, Luk{\'a}{\v{s}} and Papafitsoros, Kostas},
+    title     = {{WildlifeDatasets: An open-source toolkit for animal re-identification}},
+    booktitle = {2024 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+    pages     = {5941--5951},
+    year      = {2024},
+    organization={IEEE}
+}
+```
+
+The datasets have their own licenses and publications, which are listed in the [dataset descriptions](datasets.md). You must cite the datasets you use.

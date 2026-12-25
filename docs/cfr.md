@@ -29,7 +29,18 @@ Conversely, **high CFR and high SSI** indicate that both the animal and shortcut
 ## Computing CFR and SSI
 
 To compute CFR and SSI, you need to infer your model on each image view and compute its Recall@k. 
-The different views are available through `dataset[i].cfr_views` (see the [mask guide](masks.md) for details).
+The different views are available through `dataset[i].cfr_views`. The shortcut view is the same as `.background()` from [segmentation masks](masks.md#removing-the-background). Since the views would be the same as the full image, images without a mask raise an error:
+
+```python
+views = dataset[i].cfr_views
+
+full = views["full"]
+foreground = views["foreground"]
+shortcut = views["shortcut"]
+silhouette = views["silhouette"]
+```
+
+Removing the animal leaves its outline visible in the shortcut view. The silhouette view allows this shape information to be evaluated separately.
 
 Once you have the Recall@k values, both metrics can be computed using the `wildlife_datasets.metrics` module:
 
@@ -57,5 +68,5 @@ Both metrics range from 0 to 1. They are `NaN` when undefined, for example SSI w
 
 ## Example Notebook
 
-For an example evaluation pipeline, please refere to the [CFR evaluation notebook](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb). 
+For an example evaluation pipeline, please refer to the [CFR evaluation notebook](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb). 
 It demonstrates how to generate predictions using MegaDescriptor-T-224 and compute Recall@k, random Recall@k, CFR, and SSI.

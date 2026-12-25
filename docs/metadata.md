@@ -15,6 +15,7 @@ footnotes = {
     ("Melops", "bbox"): 2,
 }
 
+
 def format_cell(dataset, column, value):
     if pd.isna(value):
         return ""
@@ -22,6 +23,7 @@ def format_cell(dataset, column, value):
     if (dataset, column) in footnotes:
         text += f"<sup>{footnotes[dataset, column]}</sup>"
     return text
+
 
 print("| Dataset | " + " | ".join(df.columns) + " |")
 print("|:--|" + "|".join(":-:" for _ in df.columns) + "|")
