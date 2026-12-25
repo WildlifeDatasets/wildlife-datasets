@@ -4,6 +4,7 @@ import numpy as np
 import torchvision.transforms as T
 from timm import create_model
 from transformers import AutoModel
+from wildlife_tools.data import ImageDataset
 from wildlife_tools.features import DeepFeatures
 
 from wildlife_datasets import datasets
@@ -40,8 +41,9 @@ for name, df_dataset in d.df.groupby("dataset"):
     file_names = os.path.join(root_output, f"names_{name}.npy")
 
     if not os.path.exists(file_features):
-        dataset = datasets.WildlifeDataset(df=df_dataset, root=d.root, transform=transform)
-        features = extractor(dataset)
+        dataset = datasets.WildlifeDataset(df=df_dataset, root=d.root)
+        dataset_tensor = ImageDataset(dataset, transform=transform)
+        features = extractor(dataset_tensor)
         if not isinstance(features, np.ndarray):
             features = np.array([f[0] for f in features])
         np.save(file_features, features)
