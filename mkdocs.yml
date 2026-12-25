@@ -51,11 +51,10 @@ nav:
     - Segmentation masks: masks.md
     - Keypoints: keypoints.md
   - Evaluation:
-    - Splits: tutorial_splits.md
-    - Default splits: default_splits.md
+    - Integration with WildlifeTools: methods.md
     - Evaluation metrics: metrics.md
     - CFR and SSI: cfr.md
-    - Integration with WildlifeTools: methods.md
+    - Splits: tutorial_splits.md
   - Your own data:
     - Creating a dataset: creating.md
     - Adding datasets to the package: adding.md

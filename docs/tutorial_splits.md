@@ -21,10 +21,10 @@ import pandas as pd
 
 from wildlife_datasets import datasets, splits
 
-df = pd.read_csv("docs/csv/MacaqueFaces.csv")
-df = df.drop("Unnamed: 0", axis=1)
-dataset = datasets.MacaqueFaces(".", df)
-df = dataset.metadata
+metadata = pd.read_csv("docs/csv/MacaqueFaces.csv")
+metadata = metadata.drop("Unnamed: 0", axis=1)
+dataset = datasets.MacaqueFaces(".", metadata)
+metadata = dataset.metadata
 ```
 
 
@@ -36,15 +36,13 @@ The crucial part of machine learning is training a method on a training set and 
 - **open-set split**. The split where the testing set contains new individuals. For each sample from the testing set, the goal is to assign some individual from the training set or predict that the sample contain a new individual. The name follows from the fact that the population is open.
 - **disjoint-set split**. The split where there are no individuals in both the training and testing sets. For each sample from the testing set, the goal is to assign some individual from the testing set. The name follows from the fact that the two populations are disjoint.
 
-The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. Due to our own random number generator, the splits are the same on every machine and system for the same `seed`. We followed the presentation from [this paper](https://arxiv.org/abs/2211.10307). The recommended settings for comparable results are listed in [default splits](default_splits.md).
-
-We assume that we have already [downloaded](./tutorial_datasets.md#downloading-a-dataset) the MacaqueFaces dataset. Then we load the dataset and the dataframe.
+The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. Due to our own random number generator, the splits are the same on every machine and system for the same `seed`.
 
 ```python
 from wildlife_datasets import datasets, splits
 
 dataset = datasets.MacaqueFaces("data/MacaqueFaces")
-df = dataset.metadata
+metadata = dataset.metadata
 ```
 
 ## Predefined splits
@@ -52,8 +50,8 @@ df = dataset.metadata
 Splits published with the datasets are stored in the `split` column of the dataframe, and additional ones in columns starting with `split_`. The [metadata table](metadata.md) shows which datasets have them. They are used directly:
 
 ```python
-df_train = df[df["split"] == "train"]
-df_test = df[df["split"] == "test"]
+metadata_train = metadata[metadata["split"] == "train"]
+metadata_test = metadata[metadata["split"] == "test"]
 ```
 
 The values of the column depend on the dataset, typically `train`, `val` and `test`, or `query` and `gallery`.
@@ -64,21 +62,22 @@ All splitters have the method `split`, which returns a list of splits. Most spli
 
 ```python
 splitter = splits.ClosedSetSplit(0.8)
-idx_train, idx_test = splitter.split(df)[0]
-df_train, df_test = df.loc[idx_train], df.loc[idx_test]
+idx_train, idx_test = splitter.split(metadata)[0]
+metadata_train = metadata.loc[idx_train]
+metadata_test = metadata.loc[idx_test]
 ```
 
 All splitters accept the following arguments:
 
-- `seed` sets the random seed (default 666). Different seeds create different splits.
+- `seed` sets the random seed.
 - `identity_skip` is the identity which is ignored, by default `unknown`. Images of unknown individuals are therefore in neither set.
 - `col_label` is the name of the column with identities.
 
-The function `splits.analyze_split(df, idx_train, idx_test)` prints the type of the split and the numbers of images and individuals in both sets. It is used in the examples below.
+The function `splits.analyze_split(metadata, idx_train, idx_test)` prints the type of the split and the numbers of images and individuals in both sets. It is used in the examples below.
 
 ## Splits based on identities
 
-Splits on identities perform the split for each individual separately. All these splits are random.
+Splits on identities perform the split for each individual separately.
 
 ### Closed-set split
 
@@ -87,16 +86,12 @@ The most common split is the closed-set split, where each individual has samples
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.ClosedSetSplit(0.8)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
-This code generates a split, where the training set contains approximately 80% of all samples. Even though this split contains precisely 80%, since the split is done separately for each individual, the real ratio of the training set may be different. The outputs of the splitter are labels of the dataframe index, not positions, and, therefore, we access the training and testing sets by
-
-```python
-df_train, df_test = df.loc[idx_train], df.loc[idx_test]
-```
+This code generates a split, where the training set contains approximately 80% of all samples. Even though this split contains precisely 80%, since the split is done separately for each individual, the real ratio of the training set may be different. 
 
 ### Open-set split
 
@@ -105,8 +100,8 @@ In the open-set split, there are some individuals with all their samples only in
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.OpenSetSplit(0.8, 0.1)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -115,8 +110,8 @@ This code generates a split, where approximately 10% of samples are put directly
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.OpenSetSplit(0.8, n_class_test=5)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -127,8 +122,8 @@ For the disjoint-set split, each individual has all samples either in the traini
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.DisjointSetSplit(0.2)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -137,8 +132,8 @@ or
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.DisjointSetSplit(n_class_test=10)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -156,8 +151,8 @@ Time-proportion split counts on how many days was each individual observed. Then
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.TimeProportionSplit()
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -176,8 +171,8 @@ While the time-proportion split selects a different cutoff day for each individu
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.TimeCutoffSplit(2015)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -186,8 +181,8 @@ It is also possible to place all samples taken during or after the cutoff year t
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.TimeCutoffSplit(2015, test_one_year_only=False)
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -196,8 +191,8 @@ It is also possible to create all possible time-cutoff splits for different year
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
 splitter = splits.TimeCutoffSplitAll()
-for idx_train, idx_test in splitter.split(df):
-    splits.analyze_split(df, idx_train, idx_test)
+for idx_train, idx_test in splitter.split(metadata):
+    splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
@@ -207,26 +202,11 @@ Since the splits based on time are not random, it is also possible to create sim
 
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
-idx_train, idx_test = splitter.resplit_random(df, idx_train, idx_test)
-splits.analyze_split(df, idx_train, idx_test)
+idx_train, idx_test = splitter.resplit_random(metadata, idx_train, idx_test)
+splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
 For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all.
 
 The splitters also contain `resplit_by_features`, which creates a similarity-aware split from image features. Similar images, for example consecutive frames of a video, are then kept in the same set. This method was used to create the splits of WildlifeReID-10k.
-
-## Visualizing time-aware splits
-
-For datasets with dates, `splits.visualize_split(df_train, df_test)` plots the dates of the training and testing images of each individual. The argument `selection` limits the plot to some individuals, for example `selection=10` plots the first ten. The following figure shows a time-proportion split of SeaTurtleID2022:
-
-```python
-df = dataset.metadata.copy()
-df["date"] = pd.to_datetime(df["date"])
-idx_train, idx_test = splits.TimeProportionSplit().split(df)[0]
-splits.visualize_split(df.loc[idx_train], df.loc[idx_test], selection=10)
-```
-
-![](images/split_time.png)
-
-Each row is one individual. For each individual, its older images are in the training set and its newer images in the testing set.

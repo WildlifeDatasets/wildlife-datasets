@@ -1,138 +1,41 @@
-```python exec="true" session="run"
-import pandas as pd
-
-from wildlife_datasets import datasets, loader, metrics
-
-df = pd.read_csv("docs/csv/MacaqueFaces.csv")
-df = df.drop("Unnamed: 0", axis=1)
-ds1 = datasets.MacaqueFaces(".", df)
-ds1.metadata.drop(["category"], axis=1, inplace=True)
-
-df = pd.read_csv("docs/csv/IPanda50.csv")
-df = df.drop("Unnamed: 0", axis=1)
-ds2 = datasets.IPanda50(".", df)
-
-dataset = ds1
-dataset_list = [ds1, ds2]
-```
-
 # Integration with WildlifeTools
 
-The main goal of the package is to provide a simple way of testing machine learning methods on multiple wildlife re-identification datasets. This page combines loading, splitting and evaluation into one workflow and shows how to train models with [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools).
+WildlifeDatasets loads, splits and evaluates the data, but it does not train or run models. This is done by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which works directly with the datasets of this package. This page identifies nyalas by the pretrained model [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384): it extracts features of all images, matches the query images with a database of known images and evaluates the predictions.
 
-```python
-from wildlife_datasets import datasets, loader, metrics, splits
+WildlifeTools is installed by
+
+```bash
+pip install wildlife-tools
 ```
 
-## Data preparation
+## Splitting the dataset
 
-The datasets need to be [downloaded first](tutorial_datasets.md#downloading-a-dataset). Assume that we have already downloaded the MacaqueFaces dataset into `data/MacaqueFaces`. Then we [load it](wildlife_dataset.md#loading-multiple-datasets) and save its dataframe for faster loading next time:
+The dataset and its [segmentation masks](masks.md) are downloaded, loaded and [split](tutorial_splits.md) into the database of known images and the query images. The closed-set split puts every individual into both sets:
 
 ```python
-dataset = loader.load_dataset(datasets.MacaqueFaces, "data", "dataframes")
-```
+from wildlife_datasets import metrics, splits
+from wildlife_datasets.datasets import NyalaData
 
-Next, we [split](tutorial_splits.md) it into the training and testing sets. The following code creates a closed-set split, where the training and testing sets contain the same individuals, with 80% of images in the training set:
-
-```python exec="true" source="above" result="console" session="run"
-from wildlife_datasets import splits
+root = "data/NyalaData"
+NyalaData.get_data(root)
+NyalaData.download_masks()
+dataset = NyalaData(root)
 
 splitter = splits.ClosedSetSplit(0.8)
-idx_train, idx_test = splitter.split(dataset.metadata)[0]
-df_train = dataset.metadata.loc[idx_train]
-print(df_train)  # markdown-exec: hide
+idx_database, idx_query = splitter.split(dataset.metadata)[0]
+dataset_database = dataset.get_subset(idx_database)
+dataset_query = dataset.get_subset(idx_query)
 ```
 
-and similarly the testing set
+Images of unknown individuals are not included in the split.
 
-```python exec="true" source="above" result="console" session="run"
-df_test = dataset.metadata.loc[idx_test]
-print(df_test)  # markdown-exec: hide
-```
+## Preparing the images
 
-Images of unknown individuals are not included in the split. Therefore, the union of the training and testing sets may be smaller than the whole dataset. For subsets of the dataset, which load images, use `dataset.get_subset(idx_train)`.
-
-## Write your ML method
-
-Now write your method. We create a trivial method which always predicts the most frequent individual of the training set.
-
-```python exec="true" source="above" session="run"
-most_frequent = df_train["identity"].value_counts().index[0]
-y_pred = [most_frequent] * len(df_test)
-```
-
-## Evaluate the method
-
-The [metrics](metrics.md) have the same interface as in scikit-learn. We compute the accuracy and the balanced accuracy, which gives the same weight to all individuals:
-
-```python exec="true" source="above" result="console" session="run"
-y_true = df_test["identity"]
-print(metrics.accuracy(y_true, y_pred))
-print(metrics.balanced_accuracy(y_true, y_pred))
-```
-
-## Mass evaluation
-
-For evaluation on multiple datasets, we first load them
+Models need tensors instead of PIL images. The class `ImageDataset` from WildlifeTools wraps a dataset and applies a torchvision transform to its images:
 
 ```python
-dataset_list = loader.load_datasets(
-    [datasets.IPanda50, datasets.MacaqueFaces],
-    "data",
-    "dataframes",
-)
-```
-
-and then run the same code in a loop
-
-```python exec="true" source="above" result="console" session="run"
-for dataset in dataset_list:
-    idx_train, idx_test = splitter.split(dataset.metadata)[0]
-    df_train = dataset.metadata.loc[idx_train]
-    df_test = dataset.metadata.loc[idx_test]
-
-    most_frequent = df_train["identity"].value_counts().index[0]
-    y_pred = [most_frequent] * len(df_test)
-    y_true = df_test["identity"]
-
-    print(dataset.display_name(), metrics.balanced_accuracy(y_true, y_pred))
-```
-
-To evaluate on all datasets with some property, select the classes from `datasets.names_all` or use the groups described in [choosing datasets](recommended.md).
-
-## Training models
-
-WildlifeDatasets loads and describes the data. It does not train models: datasets return PIL images with their annotations, and transformations such as resizing, normalization, augmentation or conversion to tensors are not part of the package. Training is done by [WildlifeTools](https://github.com/WildlifeDatasets/wildlife-tools), which provides feature extraction, similarity matching and training of re-identification models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384).
-
-!!! note
-
-    Datasets now return an item with the image, mask and identity instead of a tuple, and the arguments `transform`, `load_label` and `factorize_label` were removed. WildlifeTools is being updated to support this format. Until then, the datasets can be used with PyTorch as shown below.
-
-### Using datasets with PyTorch
-
-A PyTorch dataset needs images converted to tensors and numerical labels. The following wrapper creates them from any dataset:
-
-```python
-import pandas as pd
 import torchvision.transforms as T
-from torch.utils.data import Dataset
-
-from wildlife_datasets import datasets
-
-
-class TorchDataset(Dataset):
-    def __init__(self, dataset, transform):
-        self.dataset = dataset
-        self.transform = transform
-        self.labels, self.label_names = pd.factorize(dataset.metadata["identity"])
-
-    def __len__(self) -> int:
-        return len(self.dataset)
-
-    def __getitem__(self, idx: int):
-        image = self.dataset[idx].image
-        return self.transform(image), self.labels[idx]
-
+from wildlife_tools.data import ImageDataset
 
 transform = T.Compose(
     [
@@ -141,26 +44,72 @@ transform = T.Compose(
         T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
     ]
 )
-dataset = datasets.MacaqueFaces("data/MacaqueFaces", view="auto", remove_unknown=True)
-torch_dataset = TorchDataset(dataset, transform)
+database = ImageDataset(dataset_database, transform=transform)
+query = ImageDataset(dataset_query, transform=transform)
 ```
 
-The [view](views.md) of the dataset, here `"auto"`, crops the images to the animal before the transformation is applied. Images of unknown individuals are removed by `remove_unknown=True`, because they would otherwise form one class of different animals.
+## Identifying individuals
 
-For training and testing sets, create the wrapper from [subsets](wildlife_dataset.md#selecting-a-subset) of the dataset. Factorize the labels on the whole dataset first if the same label must mean the same individual in both sets.
-
-### Pretrained models
-
-[MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) is a model pretrained on many datasets of this package. It is loaded by `timm`:
+MegaDescriptor computes a feature vector for each image. Each query image is then assigned the identity of the most similar database image:
 
 ```python
 import timm
+from wildlife_tools.features import DeepFeatures
+from wildlife_tools.inference import KnnClassifier
+from wildlife_tools.similarity import CosineSimilarity
 
-model = timm.create_model("hf-hub:BVRA/MegaDescriptor-L-384", num_classes=0, pretrained=True)
+backbone = timm.create_model("hf-hub:BVRA/MegaDescriptor-L-384", num_classes=0, pretrained=True)
+extractor = DeepFeatures(backbone, device="cuda")
+features_database = extractor(database)
+features_query = extractor(query)
+
+similarity = CosineSimilarity()(features_query, features_database)
+classifier = KnnClassifier(database_labels=database.labels_string, k=1)
+y_pred = classifier(similarity)
 ```
 
-The model returns a feature vector for each image. Individuals are then identified by comparing the features of query images with the features of a database of known images. The notebook [cfr](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/cfr.ipynb) shows a full example of feature extraction and evaluation with MegaDescriptor-T-224. For training and fine-tuning, see the [WildlifeTools documentation](https://wildlifedatasets.github.io/wildlife-tools/).
+## Evaluating the predictions
 
-!!! warning
+The [metrics](metrics.md) of WildlifeDatasets compare the predictions with the true identities. The balanced accuracy gives the same weight to all individuals:
 
-    MegaDescriptor was trained on many datasets of this package. Evaluating it on these datasets may overestimate its performance on new data.
+```python
+y_true = query.labels_string
+print(round(metrics.accuracy(y_true, y_pred), 3))
+print(round(metrics.balanced_accuracy(y_true, y_pred), 3))
+```
+
+```
+0.395
+0.314
+```
+
+## Using views
+
+The images of NyalaData are not cropped, and the animals often cover only a part of the image. The [view](views.md) of the dataset is applied before the transform of `ImageDataset`, so the images can be cropped to the animal by `view="auto"`, which also removes the background. The following function repeats all steps above for any dataset:
+
+```python
+def evaluate(dataset) -> float:
+    idx_database, idx_query = splitter.split(dataset.metadata)[0]
+    database = ImageDataset(dataset.get_subset(idx_database), transform=transform)
+    query = ImageDataset(dataset.get_subset(idx_query), transform=transform)
+
+    similarity = CosineSimilarity()(extractor(query), extractor(database))
+    classifier = KnnClassifier(database_labels=database.labels_string, k=1)
+    y_pred = classifier(similarity)
+    return metrics.balanced_accuracy(query.labels_string, y_pred)
+
+
+print(round(evaluate(NyalaData(root)), 3))
+print(round(evaluate(NyalaData(root, view="auto")), 3))
+```
+
+```
+0.314
+0.224
+```
+
+Removing the background decreases the balanced accuracy. The closed-set split is random, so query images often share the background with database images of the same individual, and the model partially identifies the background instead of the animal. Without the background, the model must rely on the animal itself. The evidence used by the model is measured by [CFR and SSI](cfr.md).
+
+## Training and other methods
+
+WildlifeTools also fine-tunes models, extracts local features, matches images by them and caches computed features, so that repeated runs compute only what is missing. These are described in the [WildlifeTools documentation](https://wildlifedatasets.github.io/wildlife-tools/).

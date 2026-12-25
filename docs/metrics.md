@@ -2,10 +2,6 @@
 
 The module `wildlife_datasets.metrics` contains metrics for evaluating re-identification methods. They follow the interface of [scikit-learn](https://scikit-learn.org/stable/modules/model_evaluation.html): they take the true labels and the predictions and return a number.
 
-```python
-from wildlife_datasets import metrics
-```
-
 ## Closed-set metrics
 
 In the closed-set setting, every testing image shows an individual from the training set. The prediction is the identity of one of these individuals.
@@ -20,16 +16,19 @@ print(metrics.accuracy(y_true, y_pred))
 print(metrics.balanced_accuracy(y_true, y_pred))
 ```
 
-| Function | Description |
-|---|---|
-| `accuracy` | Fraction of correct predictions. |
-| `balanced_accuracy` | Accuracy computed for each individual and then averaged, so that each individual has the same weight. |
-| `precision` | Macro-averaged precision. |
-| `recall` | Macro-averaged recall. |
-| `f1` | Macro-averaged F1 score. |
-| `class_average_accuracy` | Average of one-vs-rest accuracies of all individuals. |
-
 Re-identification datasets are usually highly imbalanced: some individuals have hundreds of images, others only a few. Accuracy is then dominated by the most frequent individuals. In the example above, predicting always the most frequent individual gives accuracy 0.67 but balanced accuracy only 0.33. We therefore recommend reporting balanced accuracy together with accuracy.
+
+??? note "List of additional metrics"
+
+    | Function | Description |
+    |---|---|
+    | `accuracy` | Fraction of correct predictions. |
+    | `balanced_accuracy` | Accuracy computed for each individual and then averaged, so that each individual has the same weight. |
+    | `precision` | Macro-averaged precision. |
+    | `recall` | Macro-averaged recall. |
+    | `f1` | Macro-averaged F1 score. |
+    | `class_average_accuracy` | Average of one-vs-rest accuracies of all individuals. |
+
 
 ## Open-set metrics
 
@@ -44,14 +43,16 @@ print(metrics.accuracy_unknown_samples(y_true, y_pred, new_class="new"))
 print(metrics.normalized_accuracy(y_true, y_pred, new_class="new", mu=0.5))
 ```
 
-| Function | Description |
-|---|---|
-| `accuracy_known_samples` | Accuracy on images of known individuals. |
-| `accuracy_unknown_samples` | Accuracy on images of new individuals, i.e. how often they are predicted as new. |
-| `normalized_accuracy` | `mu * known + (1 - mu) * unknown` combination of the two previous metrics. |
-| `auc_roc_new_class` | Area under the ROC curve for detecting new individuals from a score, where a high score means a known individual. |
-
 The closed-set metrics also accept `new_class`, which is then handled as an additional class.
+
+??? note "List of additional metrics"
+
+    | Function | Description |
+    |---|---|
+    | `accuracy_known_samples` | Accuracy on images of known individuals. |
+    | `accuracy_unknown_samples` | Accuracy on images of new individuals, i.e. how often they are predicted as new. |
+    | `normalized_accuracy` | `mu * known + (1 - mu) * unknown` combination of the two previous metrics. |
+    | `auc_roc_new_class` | Area under the ROC curve for detecting new individuals from a score, where a high score means a known individual. |
 
 ### BAKS and BAUS
 
@@ -82,8 +83,6 @@ y_pred = [["A", "C", "B"], ["C", "B", "B"]]
 
 print(metrics.mean_average_precision(y_true, y_pred))
 ```
-
-`average_precision` computes the same metric for one image.
 
 ## Shortcut metrics
 
