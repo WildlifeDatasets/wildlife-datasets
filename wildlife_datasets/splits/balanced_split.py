@@ -176,11 +176,13 @@ class BalancedSplit:
             List of clusters.
         """
 
+        # The feature matrix includes rows removed by modify_df.
+        original_index = df.index
         df = self.modify_df(df)
         df["cluster"] = np.nan
 
         for _, df_identity in tqdm(df.groupby(self.col_label), disable=self.disable_tqdm):
-            f = features[df.index.get_indexer(df_identity.index)]
+            f = features[original_index.get_indexer(df_identity.index)]
             # Run DBScan with increasing eps until there are no clusters bigger than n_max_cluster
             clusters_saved = None
             for eps in np.arange(eps_min, eps_max + eps_step, eps_step):
