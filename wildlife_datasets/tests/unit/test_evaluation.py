@@ -364,6 +364,14 @@ class TestEvaluation(unittest.TestCase):
                 metric(y_true, y_pred, "a", mu), mu * expected_value1 + (1 - mu) * expected_value2, delta=tol
             )
 
+    def test_auc_roc_new_class_integer_scores(self):
+        y_true = ["new", "new", "a", "b"]
+        for scores in (np.array([0, 0, 1, 2], dtype=np.uint8), np.array([-128, -128, 0, 1], dtype=np.int8)):
+            with self.subTest(dtype=scores.dtype):
+                self.assertEqual(metrics.auc_roc_new_class(y_true, scores, "new"), 1.0)
+
+        self.assertEqual(metrics.auc_roc_new_class(y_true, [0.0, 0.5, 0.5, 1.0], "new"), 0.875)
+
     def test_average_precision1(self):
         expected_value = 1
         metric = metrics.average_precision
