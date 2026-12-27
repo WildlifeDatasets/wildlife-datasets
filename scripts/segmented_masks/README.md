@@ -43,7 +43,7 @@ nohup bash scripts/segmented_masks/run.sh > masks_run.log 2>&1 &
 - Optional environment variables:
   - `DATA`: folder with the datasets, default `/data/wildlife_datasets/data`.
   - `OUTPUT`: output folder, default `masks`.
-  - `WORKERS`: number of processes, default 8. Each uses one OpenCV thread.
+  - `WORKERS`: number of threads, default 8. Each uses one OpenCV thread.
 - Logs go to `$OUTPUT/logs`.
 
 ## Results
