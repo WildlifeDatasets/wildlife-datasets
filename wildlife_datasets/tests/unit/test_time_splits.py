@@ -115,6 +115,22 @@ class TestTimeSplits(unittest.TestCase):
                     for id in set(df_test1[dataset.col_label]):
                         self.assertEqual(len(df_test1[dataset.col_label] == id), len(df_test2[dataset.col_label] == id))
 
+    def test_clusters_use_features_from_original_rows(self):
+        df = pd.DataFrame(
+            {
+                "identity": ["unknown", "A", "A", "A", "A", "A"],
+                "date": ["2020-01-01", "2020-01-02", None, "2020-01-03", "2020-01-04", "2020-01-05"],
+            },
+            index=[21, 14, 8, 6, 3, 29],
+        )
+        # Ignore the unknown individual and the missing date along with their features.
+        features = np.array([[100.0], [0.0], [99.0], [0.01], [10.0], [10.01]])
+        splitter = splits.TimeProportionSplit(0.5)
+
+        clusters = splitter.compute_clusters(df, features, eps_min=0.1, eps_max=0.1)
+
+        np.testing.assert_array_equal(clusters, [0, 0, 1, 1])
+
     def test_resplit_features(self):
         n_features = 5
         for dataset in datasets:
