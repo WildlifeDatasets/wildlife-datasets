@@ -10,7 +10,7 @@ import pandas as pd
 import pycocotools.mask as mask_coco
 from PIL import Image
 
-from wildlife_datasets.datasets import WildlifeDataset
+from wildlife_datasets.datasets import Melops, WildlifeDataset
 from wildlife_datasets.datasets.core.masks import MaskReader
 
 IMG_SIZE = (12, 8)  # (width, height)
@@ -52,15 +52,16 @@ def make_record(
     }
 
 
-def make_reader(root: str, records: list[dict]) -> MaskReader:
-    """Writes a mask release, where each mask covers its whole input, and loads it."""
+def make_reader(root: str, records: list[dict], mask: np.ndarray | None = None) -> MaskReader:
+    """Writes and loads a mask release. By default each mask covers its whole input."""
 
     annotations = []
     for record in records:
         segmentation = None
         if record["accepted"]:
             w, h = record["input_size_wh"]
-            segmentation = mask_coco.encode(np.ones((h, w), dtype=np.uint8, order="F"))
+            pixels = np.ones((h, w), dtype=np.uint8) if mask is None else mask
+            segmentation = mask_coco.encode(np.asfortranarray(pixels))
             segmentation["counts"] = segmentation["counts"].decode("ascii")
         annotations.append(
             {
@@ -166,6 +167,42 @@ class TestChoosingMasks(MasksTestCase):
         np.testing.assert_array_equal(subset[0].mask, box_mask(BOX_B))
 
 
+class TestMelopsMasks(MasksTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        pd.DataFrame(
+            {"filename_year": ["img0"], "ID": [1], "date": ["01.01.2020"], "year": [2020], "blurry": [0]}
+        ).to_csv(os.path.join(self.root, "Melops_metadata.txt"), sep="\t", index=False)
+        # In the 12 x 8 body image the full head box is [-3, 2, 6, 4].
+        boxes = {"filename_year": ["img0"]}
+        for part, center, size in [("body", 0.5, 0.5), ("head", 0.25, 0.25), ("headless", 0.625, 0.25)]:
+            boxes.update(zip(Melops._bbox_columns(part), [center, 0.5, size, size]))
+        pd.DataFrame(boxes).to_csv(os.path.join(self.root, "Melops_bbox_coords.txt"), sep="\t", index=False)
+
+    def test_head_mask_is_clipped_after_placement(self) -> None:
+        record = make_record("melops_ann_1", "Melops_head/img0.jpg", None, input_size=(6, 4))
+        record["source_size_wh"] = [6, 4]
+        record["source_crop_xyxy"] = [0, 0, 6, 4]
+        mask = np.zeros((4, 6), dtype=np.uint8)
+        mask[:, 3:5] = 1
+        reader = make_reader(self.root, [record], mask)
+        with mock.patch.object(MaskReader, "from_hub", return_value=reader):
+            dataset = Melops(self.root, bbox="head")
+        self.assertTrue(dataset.has_mask(0))
+        item = dataset[0]
+        self.assertEqual(item.bbox, [0, 2, 3, 4])
+        np.testing.assert_array_equal(item.mask, box_mask([0, 2, 2, 4]))
+        np.testing.assert_array_equal(item.crop_bbox().mask, mask[:, 3:])
+
+    def test_other_parts_do_not_load_head_masks(self) -> None:
+        with mock.patch.object(MaskReader, "from_hub") as from_hub:
+            for part in (None, "body", "headless"):
+                dataset = Melops(self.root, bbox=part)
+                self.assertFalse(dataset.has_mask(0))
+                self.assertIsNone(dataset[0].mask)
+            from_hub.assert_not_called()
+
+
 class TestPlacingMasks(MasksTestCase):
     def check_two_animals(self, known_crop: bool) -> None:
         df = self.make_df(path=["img0.png", "img0.png"], bbox=[BOX_A, BOX_B])
@@ -194,6 +231,13 @@ class TestPlacingMasks(MasksTestCase):
         records = [make_record("a", "img0.png", BOX_A, known_crop=False, input_size=(8, 8))]
         dataset = self.build(df, records)
         np.testing.assert_array_equal(dataset[0].mask, box_mask(BOX_A))
+
+    def test_wrong_source_size_without_a_crop_raises(self) -> None:
+        record = make_record("a", "img0.png", None)
+        record["source_size_wh"] = [6, 4]
+        dataset = self.build(self.make_df(), [record])
+        with self.assertRaisesRegex(ValueError, "Source image size"):
+            dataset[0]
 
     def test_bbox_with_different_shape_raises(self) -> None:
         df = self.make_df(bbox=[BOX_A, BOX_B])

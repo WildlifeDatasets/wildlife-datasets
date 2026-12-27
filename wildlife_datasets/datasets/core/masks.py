@@ -164,7 +164,12 @@ class MaskReader(Mapping):
         return ids
 
     def _source_mask(
-        self, key: str, image_size: tuple[int, int], bbox: Sequence[float] | str | None = None
+        self,
+        key: str,
+        image_size: tuple[int, int],
+        bbox: Sequence[float] | str | None = None,
+        *,
+        source_bbox: Sequence[float] | str | None = None,
     ) -> np.ndarray | None:
         """Restores a segmentation mask to the original image coordinates.
 
@@ -173,6 +178,8 @@ class MaskReader(Mapping):
             image_size (tuple): Original image dimensions (width, height).
             bbox (list, optional): Bounding box [x, y, w, h] used when the
                 published metadata has no crop coordinates.
+            source_bbox (list, optional): Position [x, y, w, h] of the entire
+                mask source image within the loaded image, before clipping.
 
         Returns:
             np.ndarray or None: Boolean mask aligned with the original image.
@@ -185,16 +192,21 @@ class MaskReader(Mapping):
         input_size = _vector(info["input_size_wh"], 2)
         if input_size is None or tuple(input_size.astype(int)) != (mask.shape[1], mask.shape[0]):
             raise ValueError(f"Mask grid and input_size_wh differ for {key}.")
-        source_size = _vector(info["source_size_wh"], 2)
-        if source_size is not None and tuple(source_size.astype(int)) != image_size:
-            raise ValueError(f"Source image size {image_size} differs from published {tuple(source_size)} for {key}.")
-        box = _vector(info["source_crop_xyxy"], 4)
-        if box is None and info["source_transform"] == "resize_full_dataset_image":
-            box = np.array([0, 0, *image_size])
-        if box is None and info["source_transform"] == "source_bbox_crop_then_resize":
-            box = _bbox_to_xyxy(bbox)
-            if box is not None and not _same_shape(box, input_size):
-                raise ValueError(f"Bounding box and mask shapes differ for {key}; cannot safely align this mask.")
+        if source_bbox is not None:
+            box = _bbox_to_xyxy(source_bbox)
+        else:
+            source_size = _vector(info["source_size_wh"], 2)
+            if source_size is not None and tuple(source_size.astype(int)) != image_size:
+                raise ValueError(
+                    f"Source image size {image_size} differs from published {tuple(source_size)} for {key}."
+                )
+            box = _vector(info["source_crop_xyxy"], 4)
+            if box is None and info["source_transform"] == "resize_full_dataset_image":
+                box = np.array([0, 0, *image_size])
+            if box is None and info["source_transform"] == "source_bbox_crop_then_resize":
+                box = _bbox_to_xyxy(bbox)
+                if box is not None and not _same_shape(box, input_size):
+                    raise ValueError(f"Bounding box and mask shapes differ for {key}; cannot safely align this mask.")
         if box is None:
             raise ValueError(f"No source crop geometry for {key}; cannot safely align this mask.")
         x0, y0, x1, y1 = np.rint(box).astype(int)

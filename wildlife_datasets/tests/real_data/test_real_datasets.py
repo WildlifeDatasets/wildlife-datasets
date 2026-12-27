@@ -57,6 +57,8 @@ def _optional_load_kwargs(cls, load_keypoints: bool, load_segmentation: bool) ->
 
 def _load_dataset(cls, data_root, on_missing, load_keypoints: bool = True, load_segmentation: bool = True):
     extra_kwargs = _optional_load_kwargs(cls, load_keypoints, load_segmentation)
+    if cls is datasets.Melops and load_segmentation:
+        extra_kwargs["bbox"] = "head"
     if cls.saved_to_system_folder:
         if not _hf_dataset_cached(cls.hf_url):
             on_missing(f"HuggingFace dataset not cached locally: {cls.hf_url}")

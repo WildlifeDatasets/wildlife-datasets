@@ -188,6 +188,9 @@ class WildlifeDataset:
         key = self._generated_mask_id(row)
         if key is None:
             return None
+        return self._load_generated_mask(key, row, image_size)
+
+    def _load_generated_mask(self, key: str, row: pd.Series, image_size: tuple[int, int]) -> np.ndarray | None:
         return self._mask_reader._source_mask(key, image_size, bbox=row.get("bbox"))
 
     def _generated_mask_id(self, row: pd.Series) -> str | None:

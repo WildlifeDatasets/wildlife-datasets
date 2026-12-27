@@ -31,6 +31,11 @@ class Melops(DownloadURL, WildlifeDataset):
         >>> heads = datasets.Melops(root, bbox="head", view="bbox")
         >>> img = heads[0]
 
+        Use the generated head masks with the body images:
+
+        >>> datasets.Melops.download_masks()
+        >>> heads = datasets.Melops(root, bbox="head", view="foreground_crop")
+
         Load headless body crops on the fly:
 
         >>> headless = datasets.Melops(root, bbox="headless", view="bbox")
@@ -43,7 +48,8 @@ class Melops(DownloadURL, WildlifeDataset):
     Args:
         bbox: Optional part name used for the standard ``bbox`` column. Use
             ``"body"``, ``"head"``, or ``"headless"``. The bounding box is given
-            in pixels of the body crop.
+            in pixels of the body crop. Generated masks are available only
+            with ``bbox="head"`` because they cover just the head.
         drop_missing: The Zenodo body archive is missing one metadata image
             (``P8316190_2020``). When ``True``, missing body-image rows are
             dropped with a warning. When ``False``, loading fails on missing
@@ -79,9 +85,7 @@ class Melops(DownloadURL, WildlifeDataset):
         "description": "Melops dataset features wild corkwing wrasse (Symphodus melops) photographed during a seven-year capture-mark-recapture study in Norway from 2018 to 2024. The dataset includes 24,578 images of 9,861 PIT-tagged individuals, providing reliable ground-truth identities for individual re-identification. It contains cropped head and body images from both left and right sides, capturing the species’ distinctive and asymmetric facial color patterns.",
         "modifications": "Body crops and anotations only. One datapoint with missing body image is removed.",
     }
-    # TODO: The published masks are for head crops, but the dataset contains body crops.
-    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
-    masks_url = None
+    masks_url = "imageomics/cfr-wildlife-masks/data/Melops"
     bbox_parts = ("body", "head", "headless")
     head_keypoint_names = (
         "snout",
@@ -115,6 +119,17 @@ class Melops(DownloadURL, WildlifeDataset):
             "Image manipulation and management.zip",
         ),
     ]
+
+    def _match_generated_masks(self, rows: pd.DataFrame) -> bool:
+        if "bbox_head_unclipped" not in rows:
+            self.masks_url = None
+            return False
+        # The head and body directories differ, but the filename stem is the image ID.
+        heads = rows.assign(**{self.col_path: rows["image_id"] + ".jpg"})
+        return super()._match_generated_masks(heads)
+
+    def _load_generated_mask(self, key: str, row: pd.Series, image_size: tuple[int, int]) -> np.ndarray | None:
+        return self._mask_reader._source_mask(key, image_size, source_bbox=row["bbox_head_unclipped"])
 
     @staticmethod
     def _find_file(root: str, file_name: str) -> str | None:
@@ -177,7 +192,7 @@ class Melops(DownloadURL, WildlifeDataset):
         return np.asarray(sizes, dtype=int).reshape(-1, 2)
 
     @classmethod
-    def _bbox_to_body_crop(cls, df: pd.DataFrame, part: str, crop_size: np.ndarray) -> np.ndarray:
+    def _unclipped_bbox_to_body_crop(cls, df: pd.DataFrame, part: str, crop_size: np.ndarray) -> np.ndarray:
         if part == "body":
             return np.column_stack([np.zeros_like(crop_size), crop_size])
 
@@ -190,9 +205,7 @@ class Melops(DownloadURL, WildlifeDataset):
         top_left = (box_top_left - body_top_left) * source_scale
         size = boxes[:, 2:] * source_scale
 
-        bottom_right = np.clip(top_left + size, 0, crop_size)
-        top_left = np.clip(top_left, 0, crop_size)
-        return np.column_stack([top_left, bottom_right - top_left])
+        return np.column_stack([top_left, size])
 
     def _check_bbox_columns(self, df: pd.DataFrame) -> None:
         missing = [col for part in self.bbox_parts for col in self._bbox_columns(part) if col not in df]
@@ -273,6 +286,7 @@ class Melops(DownloadURL, WildlifeDataset):
                 - identity (str): Individual identity label (PIT tag ID).
                 - path (str): Relative path to the body-crop image file.
                 - bbox (list[float]): Bounding box of the `bbox` part in body-crop pixels [x, y, w, h]. Only when `bbox` is given.
+                - bbox_head_unclipped (list[float]): Full head box for mask placement, including any part outside the body crop. Only for `bbox="head"`.
                 - date (str): Capture date (YYYY-MM-DD).
                 - keypoints (dict[str, tuple[float, float]]): Same as `keypoints_head`. Only when `load_keypoints=True`.
                 - orientation (str): Side of the fish (left, right).
@@ -324,7 +338,12 @@ class Melops(DownloadURL, WildlifeDataset):
             self._check_bbox_columns(df)
             crop_size = self._read_body_crop_sizes(df["path"])
             if bbox is not None:
-                df["bbox"] = self._array_series(self._bbox_to_body_crop(df, bbox, crop_size), df.index)
+                boxes = self._unclipped_bbox_to_body_crop(df, bbox, crop_size)
+                if bbox == "head":
+                    df["bbox_head_unclipped"] = self._array_series(boxes, df.index)
+                top_left = np.clip(boxes[:, :2], 0, crop_size)
+                bottom_right = np.clip(boxes[:, :2] + boxes[:, 2:], 0, crop_size)
+                df["bbox"] = self._array_series(np.column_stack([top_left, bottom_right - top_left]), df.index)
             if load_keypoints:
                 df = self._add_keypoints(df, crop_size)
         bbox_columns = [col for part in self.bbox_parts for col in self._bbox_columns(part)]
