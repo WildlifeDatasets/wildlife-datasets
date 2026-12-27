@@ -497,6 +497,71 @@ class TestEvaluation(unittest.TestCase):
                 id_test_only = encode(id_test_only, encoder1)
                 self.assertAlmostEqual(metric(y_true, y_pred, id_test_only, new_class), expected_value, delta=tol)
 
+    def test_identity_test_only_set(self):
+        y_true = ["a", "a", "b", "c", "d"]
+        y_pred = ["a", "b", "b", "new", "a"]
+
+        self.assertAlmostEqual(metrics.BAKS(y_true, y_pred, {"c", "d"}), 3 / 4, delta=tol)
+        self.assertAlmostEqual(metrics.BAUS(y_true, y_pred, {"c", "d"}, "new"), 1 / 2, delta=tol)
+
+    def test_identity_test_only_string(self):
+        y_true = ["a", "a", "b", "c1"]
+        y_pred = ["a", "b", "b", "new"]
+
+        with self.assertRaisesRegex(TypeError, "not a string"):
+            metrics.BAKS(y_true, y_pred, "c1")
+        with self.assertRaisesRegex(TypeError, "not a string"):
+            metrics.BAUS(y_true, y_pred, "c1", "new")
+
+    def test_baks_new_class(self):
+        y_true = [1, 1, 2, 3]
+        y_pred = [1, "new", 2, "new"]
+        self.assertRaises(ValueError, metrics.BAKS, y_true, y_pred, [3])
+        self.assertAlmostEqual(metrics.BAKS(y_true, y_pred, [3], new_class="new"), 3 / 4, delta=tol)
+
+        y_true = ["a", "a", "b", "c"]
+        y_pred = ["a", -1, "b", -1]
+        self.assertRaises(ValueError, metrics.BAKS, y_true, y_pred, ["c"])
+        self.assertAlmostEqual(metrics.BAKS(y_true, y_pred, ["c"], new_class=-1), 3 / 4, delta=tol)
+
+    def test_numpy_integer_new_class(self):
+        y_true = ["a", "b", "c", -1, -1]
+        y_pred = ["a", "b", -1, -1, "a"]
+        y_score = [0.9, 0.8, 0.7, 0.1, 0.2]
+
+        for new_class in (-1, np.int64(-1), np.int32(-1)):
+            with self.subTest(type=type(new_class)):
+                self.assertAlmostEqual(metrics.accuracy_known_samples(y_true, y_pred, new_class), 2 / 3, delta=tol)
+                self.assertAlmostEqual(metrics.accuracy_unknown_samples(y_true, y_pred, new_class), 1 / 2, delta=tol)
+                self.assertAlmostEqual(metrics.auc_roc_new_class(y_true, y_score, new_class), 1, delta=tol)
+
+    def test_different_lengths(self):
+        y_long = ["a", "b", "a", "new"]
+        y_short = ["a"]
+        rank_long = [["a", "b"], ["b", "a"], ["a", "b"], ["a", "b"]]
+        rank_short = [["a", "b"]]
+        message = "same length"
+
+        for y_true, y_pred in ((y_long, y_short), (y_short, y_long)):
+            with self.subTest(n_true=len(y_true), n_pred=len(y_pred)):
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.accuracy(y_true, y_pred)
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.accuracy_known_samples(y_true, y_pred, "new")
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.accuracy_unknown_samples(y_true, y_pred, "new")
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.normalized_accuracy(y_true, y_pred, "new", 0.5)
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.BAKS(y_true, y_pred, ["b"])
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.BAUS(y_true, y_pred, ["b"], "new")
+
+        for y_true, y_pred in ((y_long, rank_short), (y_short, rank_long)):
+            with self.subTest(n_true=len(y_true), n_rankings=len(y_pred)):
+                with self.assertRaisesRegex(ValueError, message):
+                    metrics.mean_average_precision(y_true, y_pred)
+
 
 if __name__ == "__main__":
     unittest.main()
