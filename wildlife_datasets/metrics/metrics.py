@@ -328,9 +328,9 @@ def auc_roc_new_class(
     """
 
     y_true, _, new_class = unify_types(y_true, [], new_class)
-    a = np.array(y_true) == new_class
-    b = -np.array(y_score)
-    return skm.roc_auc_score(a, b)
+    # Higher scores indicate known individuals. Negating integer scores can overflow.
+    known = np.array(y_true) != new_class
+    return skm.roc_auc_score(known, y_score)
 
 
 def BAKS(
