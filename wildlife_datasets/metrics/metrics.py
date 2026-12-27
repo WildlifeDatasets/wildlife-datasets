@@ -38,7 +38,7 @@ def unify_types(
         y_true = [encoder[y] for y in y_true]
         y_pred = [encoder[y] for y in y_pred]
     if is_integer and isinstance(new_class, str):
-        encoder = {new_class: np.min(y_all) - 1}
+        encoder = {new_class: int(np.min(y_all)) - 1}
         for i, y in enumerate(y_all):
             encoder[y] = y
         y_true = [encoder[y] for y in y_true]
@@ -371,6 +371,8 @@ def BAKS(
     """
 
     check_lengths(y_true, y_pred)
+    if isinstance(identity_test_only, str):
+        raise TypeError("identity_test_only must be a list of identities, not a string.")
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)
@@ -410,6 +412,8 @@ def BAUS(y_true: list, y_pred: list, identity_test_only: list, new_class: int | 
     """
 
     check_lengths(y_true, y_pred)
+    if isinstance(identity_test_only, str):
+        raise TypeError("identity_test_only must be a list of identities, not a string.")
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)

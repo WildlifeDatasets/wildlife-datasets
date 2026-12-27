@@ -504,6 +504,15 @@ class TestEvaluation(unittest.TestCase):
         self.assertAlmostEqual(metrics.BAKS(y_true, y_pred, {"c", "d"}), 3 / 4, delta=tol)
         self.assertAlmostEqual(metrics.BAUS(y_true, y_pred, {"c", "d"}, "new"), 1 / 2, delta=tol)
 
+    def test_identity_test_only_string(self):
+        y_true = ["a", "a", "b", "c1"]
+        y_pred = ["a", "b", "b", "new"]
+
+        with self.assertRaisesRegex(TypeError, "not a string"):
+            metrics.BAKS(y_true, y_pred, "c1")
+        with self.assertRaisesRegex(TypeError, "not a string"):
+            metrics.BAUS(y_true, y_pred, "c1", "new")
+
     def test_baks_new_class(self):
         y_true = [1, 1, 2, 3]
         y_pred = [1, "new", 2, "new"]
