@@ -31,7 +31,7 @@ def unify_types(
     is_string = pd.api.types.is_string_dtype(pd.Series(y_all))
     if not is_integer and not is_string:
         raise ValueError("Labels have mixed types. Convert all to int or str.")
-    if is_string and isinstance(new_class, int):
+    if is_string and isinstance(new_class, (int, np.integer)):
         encoder = {new_class: new_class}
         for i, y in enumerate(y_all):
             encoder[y] = new_class + 1 + i
@@ -45,6 +45,18 @@ def unify_types(
         y_pred = [encoder[y] for y in y_pred]
         new_class = encoder[new_class]
     return y_true, y_pred, new_class
+
+
+def check_lengths(y_true: list, y_pred: list) -> None:
+    """Checks that there is one prediction for each true label.
+
+    Args:
+        y_true (List): List of true labels.
+        y_pred (List): List of predictions.
+    """
+
+    if len(y_true) != len(y_pred):
+        raise ValueError("y_true and y_pred must have the same length.")
 
 
 def accuracy(
@@ -65,6 +77,7 @@ def accuracy(
         Computed accuracy.
     """
 
+    check_lengths(y_true, y_pred)
     y_true, y_pred, new_class = unify_types(y_true, y_pred, new_class)
     return np.mean(np.array(y_pred) == np.array(y_true))
 
@@ -206,6 +219,7 @@ def accuracy_known_samples(
         Computed accuracy on known samples.
     """
 
+    check_lengths(y_true, y_pred)
     y_true, y_pred, new_class = unify_types(y_true, y_pred, new_class)
     y_true = np.array(y_true)
     y_pred = np.array(y_pred)
@@ -235,6 +249,7 @@ def accuracy_unknown_samples(
         Computed accuracy on unknown samples.
     """
 
+    check_lengths(y_true, y_pred)
     y_true, y_pred, new_class = unify_types(y_true, y_pred, new_class)
     y_true = np.array(y_true)
     y_pred = np.array(y_pred)
@@ -301,6 +316,7 @@ def mean_average_precision(y_true: list, y_pred: list[list]) -> float:
         Computed mean average precision.
     """
 
+    check_lengths(y_true, y_pred)
     y_true = np.array(y_true)
     y_pred = np.array(y_pred)
     return np.mean([average_precision(y_t, y_p) for y_t, y_p in zip(y_true, y_pred)])
@@ -337,6 +353,7 @@ def BAKS(
     y_true: list,
     y_pred: list,
     identity_test_only: list,
+    new_class: int | str | None = None,
 ) -> float:
     """Computes BAKS (balanced accuracy on known samples).
 
@@ -346,15 +363,18 @@ def BAKS(
         y_true (List): List of true labels.
         y_pred (List): List of predictions.
         identity_test_only (List): List of new identities (only in the testing set).
+        new_class (Optional[Union[int, str]], optional): Name of the new class.
+            Needed when its type differs from the type of the identities.
 
     Returns:
         Computed BAKS.
     """
 
+    check_lengths(y_true, y_pred)
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)
-    identity_test_only = np.array(identity_test_only, dtype=object)
+    identity_test_only = np.array(list(identity_test_only), dtype=object)
 
     # Remove data in identity_test_only
     idx = np.where(~np.isin(y_true, identity_test_only))[0]
@@ -364,7 +384,7 @@ def BAKS(
         return np.nan
 
     # Check if the remaining types are compatible
-    unify_types(y_true_idx, y_pred_idx)
+    y_true_idx, y_pred_idx, new_class = unify_types(y_true_idx, y_pred_idx, new_class)
     df = pd.DataFrame({"y_true": y_true_idx, "y_pred": y_pred_idx})
 
     # Compute the balanced accuracy
@@ -389,10 +409,11 @@ def BAUS(y_true: list, y_pred: list, identity_test_only: list, new_class: int | 
         Computed BAUS.
     """
 
+    check_lengths(y_true, y_pred)
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)
-    identity_test_only = np.array(identity_test_only, dtype=object)
+    identity_test_only = np.array(list(identity_test_only), dtype=object)
 
     # Remove data not in identity_test_only
     idx = np.where(np.isin(y_true, identity_test_only))[0]
