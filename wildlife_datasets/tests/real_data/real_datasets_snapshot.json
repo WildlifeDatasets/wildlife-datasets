@@ -645,7 +645,7 @@
     ],
     "generated_masks": null,
     "length": 1012,
-    "original_masks": 1012
+    "original_masks": 1000
   },
   "SMALST": {
     "first_image_ids": [
