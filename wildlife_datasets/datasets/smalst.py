@@ -11,8 +11,8 @@ from .core.wildlife_dataset import WildlifeDataset
 class SMALST(WildlifeDataset):
     download_mode = "manual"
     summary = {
-        "licenses": "MIT License",
-        "licenses_url": "https://github.com/silviazuffi/smalst/blob/master/LICENSE.txt",
+        "licenses": "Other",
+        "licenses_url": "https://github.com/silviazuffi/smalst/blob/master/LICENSE_SMAL_MODEL.txt",
         "url": "https://github.com/silviazuffi/smalst",
         "publication_url": "https://openaccess.thecvf.com/content_ICCV_2019/html/Zuffi_Three-D_Safari_Learning_to_Estimate_Zebra_Pose_Shape_and_Texture_ICCV_2019_paper.html",
         "cite": "zuffi2019three",

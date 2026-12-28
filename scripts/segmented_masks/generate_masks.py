@@ -2,15 +2,17 @@ import argparse
 import gzip
 import json
 import os
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 import cv2
 import numpy as np
 import pandas as pd
+from PIL import Image
 from pycocotools import mask as mask_utils
 from tqdm import tqdm
 
-from wildlife_datasets.datasets import BalearicLizard, BirdIndividualID, SealID
+from wildlife_datasets.datasets import BalearicLizard, BirdIndividualID, SealID, WildlifeDataset
 
 PROCEDURE = "segmented-image-v1"
 MIN_SCORE = 0.7
@@ -39,17 +41,8 @@ def segmented_path(path: str, replacements: list[tuple[str, str]], suffix: str) 
     return path
 
 
-def load(path: str) -> np.ndarray | None:
-    image = cv2.imread(path, cv2.IMREAD_UNCHANGED)
-    if image is None:
-        return None
-    if image.ndim == 2:
-        return cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
-    return image
-
-
 def gray(image: np.ndarray) -> np.ndarray:
-    return cv2.cvtColor(image[:, :, :3], cv2.COLOR_BGR2GRAY)
+    return cv2.cvtColor(image[:, :, :3], cv2.COLOR_RGB2GRAY)
 
 
 def clean(mask: np.ndarray) -> np.ndarray:
@@ -125,9 +118,17 @@ def source_mask(original: np.ndarray, crop: np.ndarray, mask: np.ndarray, x: int
     return clean(support & ~(black & brighter))
 
 
-def process(image_id: str, path: str, path_segmented: str) -> tuple[dict, dict]:
-    original = load(path)[:, :, :3]
-    crop = load(path_segmented)
+def process(dataset: WildlifeDataset, idx: int, path_segmented: str) -> tuple[dict, dict]:
+    image_id = str(dataset.df["image_id"].iloc[idx])
+    path = dataset.df["path"].iloc[idx].replace(os.path.sep, "/")
+
+    original = np.asarray(dataset.get_image(idx).convert("RGB"))
+    crop = None
+    if os.path.exists(path_segmented):
+        # WildlifeDataset would remove the alpha channel, which contains the mask.
+        image = Image.open(path_segmented)
+        mode = "RGBA" if image.has_transparency_data else "RGB"
+        crop = np.asarray(image.convert(mode))
     height, width = original.shape[:2]
 
     mask = None
@@ -186,19 +187,17 @@ def process(image_id: str, path: str, path_segmented: str) -> tuple[dict, dict]:
 
 def main(dataset_name: str, root: str, output: str, workers: int) -> None:
     dataset_cls, replacements, suffix = DATASETS[dataset_name]
-    df = dataset_cls(root, check_files=False).df
-    image_ids = df["image_id"].astype(str).tolist()
-    paths = [os.path.join(root, path) for path in df["path"]]
-    paths_segmented = [os.path.join(root, segmented_path(path, replacements, suffix)) for path in df["path"]]
+    dataset = dataset_cls(root, check_files=False)
+    paths_segmented = [os.path.join(root, segmented_path(path, replacements, suffix)) for path in dataset.df["path"]]
 
-    with ProcessPoolExecutor(max_workers=workers) as executor:
-        results = list(tqdm(executor.map(process, image_ids, paths, paths_segmented, chunksize=8), total=len(df)))
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        mapped = executor.map(partial(process, dataset), range(len(dataset)), paths_segmented)
+        results = list(tqdm(mapped, total=len(dataset)))
 
     annotations = []
     for i, (annotation, _) in enumerate(results):
         annotations.append({"id": i, **annotation})
     metadata = pd.DataFrame([row for _, row in results])
-    metadata["source_image"] = df["path"].str.replace(os.path.sep, "/").to_numpy()
 
     payload = {
         "format": "cfr-mask-rle-v1",

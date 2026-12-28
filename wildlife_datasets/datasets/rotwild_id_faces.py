@@ -37,12 +37,12 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
     kaggle_type = "datasets"
     keypoint_names = ("right_eye", "left_eye", "nose")
 
-    def create_catalogue(self, image_type: str = "mask") -> pd.DataFrame:
+    def create_catalogue(self, image_type: str = "landmark_crop") -> pd.DataFrame:
         """
         Create the catalogue DataFrame for the RotwildID_Faces dataset.
 
-        `image_type` must be in `("landmark_affine", "landmark_crop", "mask")`,
-        it is recommended to use mask. See the documentation at the Kaggle website.
+        `image_type` must be in `("landmark_crop", "landmark_affine")`, where the latter
+        contains aligned photos. See the documentation at the Kaggle website.
 
         The dataset contains keypoints for right eye, left eye and nose.
 
@@ -61,7 +61,7 @@ class RotwildID_Faces(DownloadKaggle, WildlifeDataset):
 
         root = self.get_root()
 
-        allowed_types = ("landmark_affine", "landmark_crop", "mask")
+        allowed_types = ("landmark_crop", "landmark_affine")
         if image_type not in allowed_types:
             raise ValueError(f"image_type must by in {allowed_types}")
 

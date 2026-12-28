@@ -79,9 +79,7 @@ class Melops(DownloadURL, WildlifeDataset):
         "description": "Melops dataset features wild corkwing wrasse (Symphodus melops) photographed during a seven-year capture-mark-recapture study in Norway from 2018 to 2024. The dataset includes 24,578 images of 9,861 PIT-tagged individuals, providing reliable ground-truth identities for individual re-identification. It contains cropped head and body images from both left and right sides, capturing the species’ distinctive and asymmetric facial color patterns.",
         "modifications": "Body crops and anotations only. One datapoint with missing body image is removed.",
     }
-    # TODO: The published masks are for head crops, but the dataset contains body crops.
-    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
-    masks_url = None
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/Melops"
     bbox_parts = ("body", "head", "headless")
     head_keypoint_names = (
         "snout",
@@ -115,6 +113,22 @@ class Melops(DownloadURL, WildlifeDataset):
             "Image manipulation and management.zip",
         ),
     ]
+
+    def _get_mask(self, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
+        """Loads the mask of the part selected by `bbox`.
+
+        The published masks contain the whole fish. Without restricting them to the bounding box,
+        views cropping to the mask (`foreground_crop`, `auto`) would return the whole fish
+        even for `bbox="head"` or `bbox="headless"`.
+        """
+        mask = super()._get_mask(idx, image_size)
+        bbox = self._get_bbox(idx)
+        if mask is None or bbox is None:
+            return mask
+        x_start, y_start, x_end, y_end = [int(round(x)) for x in utils.xywh_to_xyxy(bbox)]
+        part = np.zeros_like(mask)
+        part[y_start:y_end, x_start:x_end] = mask[y_start:y_end, x_start:x_end]
+        return part
 
     @staticmethod
     def _find_file(root: str, file_name: str) -> str | None:

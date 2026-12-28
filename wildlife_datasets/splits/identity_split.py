@@ -11,7 +11,7 @@ class FullSplit(BalancedSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -113,7 +113,7 @@ class ClosedSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -170,7 +170,7 @@ class OpenSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -240,7 +240,7 @@ class DisjointSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.

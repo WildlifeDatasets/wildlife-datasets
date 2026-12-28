@@ -366,6 +366,10 @@ class WildlifeDataset:
             print(f"DATASET {dataset_name}: FINISHED.\n")
 
     @classmethod
+    def has_generated_masks(cls) -> bool:
+        return cls.masks_url is not None
+
+    @classmethod
     def download_masks(cls, revision: str = "main") -> None:
         """Downloads the generated masks into the Hugging Face cache.
 
@@ -376,7 +380,7 @@ class WildlifeDataset:
             revision (str, optional): Branch, tag or commit hash of the repository with the masks.
         """
 
-        if cls.masks_url is None:
+        if not cls.has_generated_masks():
             raise ValueError(f"No generated masks are available for {cls.__name__}.")
         MaskReader.download(cls.masks_url, revision=revision)
 

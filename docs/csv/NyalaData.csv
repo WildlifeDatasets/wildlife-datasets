@@ -1,0 +1,2 @@
+image_id,identity,path,orientation,split,segmentation
+0059ff52cecc36e9,19,wildlife_reidentification-main/Nyala_Data_Zero/test/19/844_leftphoto.jpg,left,test,masks/0059ff52cecc36e9.png

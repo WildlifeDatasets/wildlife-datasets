@@ -37,7 +37,7 @@ class Dataset_FolderStructured(WildlifeDataset):
 
         Args:
             levels (tuple[str | None, ...]): Column name for each folder level.
-              Levels with None are ignored.
+                Levels with None are ignored.
 
         Returns:
             pd.DataFrame: A dataframe containing one row per image.

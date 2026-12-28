@@ -1,8 +1,8 @@
 data/
-baselines/AnimalCLEF2025/results*/
-baselines/WildlifeReID-10k/features*/
-baselines/WildlifeReID-10k/results*/
-baselines/WildlifeReID-10k/clusters*/
+scripts/AnimalCLEF2025/results*/
+scripts/WildlifeReID-10k/features*/
+scripts/WildlifeReID-10k/results*/
+scripts/WildlifeReID-10k/clusters*/
 .tmp/
 .claude
 
@@ -239,4 +239,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-baselines/AnimalCLEF2026/maps/
+scripts/AnimalCLEF2026/maps/
