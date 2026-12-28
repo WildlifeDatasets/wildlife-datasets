@@ -59,3 +59,12 @@ nohup bash scripts/segmented_masks/run.sh > masks_run.log 2>&1 &
 - `BirdIndividualID`: 302 images have no mask.
   - 300 `no_match` (252 sociable weavers, 48 zebra finches): the crop does not match the original image, typically because it was cut from a neighbouring frame of the same burst or from a resized copy.
   - 2 `not_segmented`: the crop has no black background.
+
+## Melops
+
+`Melops` does not ship segmented images. Its masks of the whole fish are predicted by SAM3 (`facebook/sam3`) with the prompt "fish". From the predictions containing the image centre, the largest one is kept.
+
+```bash
+python scripts/segmented_masks/generate_masks_melops.py --root PATH_TO_DATASETS/Melops --output masks.jsonl
+python scripts/segmented_masks/convert_masks_melops.py --input masks.jsonl --output masks/Melops
+```

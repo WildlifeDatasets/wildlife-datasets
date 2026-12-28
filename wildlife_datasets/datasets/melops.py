@@ -79,9 +79,7 @@ class Melops(DownloadURL, WildlifeDataset):
         "description": "Melops dataset features wild corkwing wrasse (Symphodus melops) photographed during a seven-year capture-mark-recapture study in Norway from 2018 to 2024. The dataset includes 24,578 images of 9,861 PIT-tagged individuals, providing reliable ground-truth identities for individual re-identification. It contains cropped head and body images from both left and right sides, capturing the species’ distinctive and asymmetric facial color patterns.",
         "modifications": "Body crops and anotations only. One datapoint with missing body image is removed.",
     }
-    # TODO: The published masks are for head crops, but the dataset contains body crops.
-    # They could be placed into the head bounding box when Melops is loaded with bbox="head".
-    masks_url = None
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/Melops"
     bbox_parts = ("body", "head", "headless")
     head_keypoint_names = (
         "snout",
