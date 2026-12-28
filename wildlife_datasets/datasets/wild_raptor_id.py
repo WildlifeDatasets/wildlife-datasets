@@ -49,6 +49,7 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
                 - date (str): Capture date and time parsed from the file name.
                 - video (str): Identifier of the video.
                 - frame_number (int): Index of the frame in the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         root = self.get_root()
         data = utils.find_images(root)
@@ -82,4 +83,5 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
         data["image_id"] = data["identity"] + "_" + file
         data["path"] = data["path"] + os.path.sep + data["file"]
         data = data.drop(["file", "file_size"], axis=1)
+        data["encounter_id"] = utils.get_encounter_id(data["identity"], data["video"], self.unknown_name)
         return self.finalize_catalogue(data)

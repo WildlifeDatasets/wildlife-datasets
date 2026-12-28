@@ -512,6 +512,24 @@ def get_persistent_id(paths: pd.Series) -> pd.Series:
     return create_id(paths.str.split(os.path.sep).apply(lambda x: "/".join(x[idx:])))
 
 
+def get_encounter_id(identity: pd.Series, video: pd.Series, unknown_name: str = "unknown") -> pd.Series:
+    """Creates encounter ids, one for each combination of identity and video.
+
+    Args:
+        identity (pd.Series): Identities of the individuals.
+        video (pd.Series): Video identifiers with the same index as `identity`.
+        unknown_name (str, optional): Name of the unknown class.
+
+    Returns:
+        Integer encounter ids, missing for unknown identities and missing videos.
+    """
+
+    df = pd.DataFrame({"identity": identity, "video": video})
+    known = df["identity"].notnull() & (df["identity"] != unknown_name) & df["video"].notnull()
+    encounter_id = df[known].groupby(["identity", "video"]).ngroup()
+    return encounter_id.reindex(df.index).astype("Int64")
+
+
 def find_corrupted_images(root: str) -> list[str]:
     images = find_images(root)
     names = images["path"].str.cat(images["file"], sep=os.path.sep)

@@ -1,8 +1,8 @@
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadURL
 from .core.general import Dataset_Metadata
-from .core.utils import get_persistent_id
 
 
 class SideViewCows2026(DownloadURL, Dataset_Metadata):
@@ -61,6 +61,7 @@ class SideViewCows2026(DownloadURL, Dataset_Metadata):
                 - split (str): train1 (parlor), train2 (barn) or test (snapshots).
                 - video (int): Index of the video recording, missing for snapshots.
                 - frame_number (int): Index of the frame in the video, missing for snapshots.
+                - encounter_id (int): Identifier of the individual within the video, missing for snapshots.
                 - time_offset_s (int): Capture time in seconds relative to the earliest image.
         """
 
@@ -76,13 +77,14 @@ class SideViewCows2026(DownloadURL, Dataset_Metadata):
             },
             axis=1,
         )
-        metadata["image_id"] = get_persistent_id(metadata["path"])
+        metadata["image_id"] = utils.get_persistent_id(metadata["path"])
         videos = metadata[metadata["subset"] != "snapshots"]
         videos = videos.sort_values(["subset", "identity", "time_offset_s", "path"])
         gap = videos.groupby(["subset", "identity"])["time_offset_s"].diff()
         video = (gap.isnull() | (gap > self.max_gap)).cumsum() - 1
         metadata["video"] = video.astype("Int64")
         metadata["frame_number"] = videos.groupby(video).cumcount().astype("Int64") + 1
+        metadata["encounter_id"] = utils.get_encounter_id(metadata["identity"], metadata["video"], self.unknown_name)
         metadata["split"] = metadata["subset"].map({"parlor": "train1", "barn": "train2", "snapshots": "test"})
         metadata = metadata.drop(["width", "height", "sha256"], axis=1)
         return metadata

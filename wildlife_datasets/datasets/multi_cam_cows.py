@@ -49,6 +49,7 @@ class MultiCamCows2024(DownloadURL, WildlifeDataset):
                 - date (str): Capture date (YYYY-MM-DD).
                 - video (str): Identifier of the video (capture day and cow).
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
                 - capture_device (str): Camera identifier (1, 2, 3).
         """
         data = utils.find_images(self.get_root())
@@ -69,4 +70,5 @@ class MultiCamCows2024(DownloadURL, WildlifeDataset):
                 "capture_device": data["file"].str.split("_").str[1].str.split(".").str[0],
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

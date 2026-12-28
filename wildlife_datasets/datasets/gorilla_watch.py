@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 from datasets import load_dataset
 
+from .core import utils
 from .core.downloads import DownloadHuggingFace
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -59,6 +60,7 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
                 - capture_device (str): Camera which captured the image.
                 - video (str): Video identifier.
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         dataset = load_dataset(self.hf_url, config)
 
@@ -81,6 +83,7 @@ class GorillaWatchWild(DownloadHuggingFace, WildlifeDataset):
 
         df = pd.concat(dfs, ignore_index=True)
         df["image_id"] = range(len(df))
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
 
         self.dataset = dataset
         self.config = config
@@ -123,6 +126,7 @@ class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
                 - time (str): Capture time.
                 - video (str): Video identifier.
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         dataset = load_dataset(self.hf_url, config)
 
@@ -141,6 +145,7 @@ class GorillaZooBerlin(DownloadHuggingFace, WildlifeDataset):
                 "frame_number": dataset["test"]["frame_number"],
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
 
         self.dataset = dataset
         self.config = config
