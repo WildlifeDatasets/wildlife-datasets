@@ -114,6 +114,22 @@ class Melops(DownloadURL, WildlifeDataset):
         ),
     ]
 
+    def _get_mask(self, idx: int, image_size: tuple[int, int]) -> np.ndarray | None:
+        """Loads the mask of the part selected by `bbox`.
+
+        The published masks contain the whole fish. Without restricting them to the bounding box,
+        views cropping to the mask (`foreground_crop`, `auto`) would return the whole fish
+        even for `bbox="head"` or `bbox="headless"`.
+        """
+        mask = super()._get_mask(idx, image_size)
+        bbox = self._get_bbox(idx)
+        if mask is None or bbox is None:
+            return mask
+        x_start, y_start, x_end, y_end = [int(round(x)) for x in utils.xywh_to_xyxy(bbox)]
+        part = np.zeros_like(mask)
+        part[y_start:y_end, x_start:x_end] = mask[y_start:y_end, x_start:x_end]
+        return part
+
     @staticmethod
     def _find_file(root: str, file_name: str) -> str | None:
         for path, _, files in os.walk(root):
