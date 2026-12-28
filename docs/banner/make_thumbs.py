@@ -25,6 +25,7 @@ SHARK_IDX = 2656
 ZEBRA_SIZE = (240, 224)
 MASK_COLOR = np.array([76, 195, 138])
 
+
 def square(im: Image.Image, cx: float, cy: float, frac: float) -> Image.Image:
     w, h = im.size
     side = int(min(w, h) * frac)

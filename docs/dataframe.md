@@ -58,7 +58,7 @@ Some datasets contain images of animals whose individual identity is unknown. Th
 
 ```python exec="true" source="above" result="console" session="format"
 MacaqueFaces.unknown_name
-print(MacaqueFaces.unknown_name) # markdown-exec: hide
+print(MacaqueFaces.unknown_name)  # markdown-exec: hide
 ```
 
 Samples with an unknown identity should not be treated as belonging to the same individual. They may depict different individuals, including individuals already represented in the dataset. To select samples with known identities run:
