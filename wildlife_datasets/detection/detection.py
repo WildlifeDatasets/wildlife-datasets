@@ -10,8 +10,13 @@ from ..datasets import WildlifeDataset, utils
 
 
 def load_segmentation(metadata: pd.DataFrame, file_name: str) -> pd.DataFrame:
-    # Load segmentation
-    segmentation = pd.read_csv(file_name)
+    # Keep leading zeros in string IDs. If pandas treated an ID like "NA" as missing,
+    # read that column literally without changing how missing boxes and masks are parsed.
+    string_ids = pd.api.types.is_string_dtype(metadata["image_id"])
+    segmentation = pd.read_csv(file_name, dtype={"image_id": str} if string_ids else None)
+    if string_ids and segmentation["image_id"].isna().any():
+        ids = pd.read_csv(file_name, usecols=["image_id"], dtype=str, keep_default_na=False)
+        segmentation["image_id"] = ids["image_id"]
 
     # Fix segmentation as a dict
     if "segmentation" in segmentation.columns:
@@ -28,11 +33,13 @@ def load_segmentation(metadata: pd.DataFrame, file_name: str) -> pd.DataFrame:
     if max_n_image_id > 1:
         raise ValueError("There is image_id with multiple nan bounding boxes")
 
-    # Generate new image_id
-    cols_enhanced = ["image_id"] + cols
-    new_image_id = metadata.loc[~mask, cols_enhanced].round(2).astype(str).agg("_".join, axis=1)
-    new_image_id = utils.get_persistent_id(new_image_id)
-    metadata.loc[~mask, "image_id"] = metadata.loc[~mask, "image_id"].astype(str) + "_" + new_image_id
+    # Generate new image IDs only for detections with a bounding box.
+    if not mask.all():
+        cols_enhanced = ["image_id"] + cols
+        new_image_id = metadata.loc[~mask, cols_enhanced].round(2).astype(str).agg("_".join, axis=1)
+        new_image_id = utils.get_persistent_id(new_image_id)
+        metadata["image_id"] = metadata["image_id"].astype(str)
+        metadata.loc[~mask, "image_id"] = metadata.loc[~mask, "image_id"] + "_" + new_image_id
 
     # Finalize the dataframe
     metadata = metadata.drop(cols, axis=1)
