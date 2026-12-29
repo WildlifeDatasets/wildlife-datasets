@@ -88,6 +88,8 @@ class BalancedSplit:
         """
 
         df = self.modify_df(df)
+        # A time cutoff can leave later years out. Shuffle only the samples in the original split.
+        df = df[df.index.isin(idx_train) | df.index.isin(idx_test)]
 
         # Initialize the random number generator
         lcg = self.initialize_lcg()
