@@ -24,13 +24,14 @@ def load_segmentation(metadata: pd.DataFrame, file_name: str) -> pd.DataFrame:
 
     # Merge metadata and segmentation (may result in nans in segmentations)
     cols = ["bbox_x", "bbox_y", "bbox_w", "bbox_h"]
+    if metadata.empty:
+        segmentation = segmentation.iloc[:0].astype({"image_id": metadata["image_id"].dtype})
     metadata = pd.merge(metadata, segmentation, on="image_id", how="left")
     metadata["bbox"] = metadata[cols].to_numpy().tolist()
 
     # Check that there is no image_id with two nans
     mask = metadata[cols].isnull().all(axis=1)
-    max_n_image_id = metadata.loc[mask, "image_id"].value_counts().max()
-    if max_n_image_id > 1:
+    if metadata.loc[mask, "image_id"].dropna().duplicated().any():
         raise ValueError("There is image_id with multiple nan bounding boxes")
 
     # Generate new image IDs only for detections with a bounding box.

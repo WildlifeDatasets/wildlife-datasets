@@ -38,6 +38,16 @@ class TestLoadSegmentation(unittest.TestCase):
         self.assertEqual(result["image_id"].tolist(), ["a", "b"])
         self.assertTrue(np.isnan(result["bbox"].tolist()).all())
 
+    def test_empty_subset_and_duplicate_empty_rows(self):
+        metadata = self.metadata.astype({"image_id": "string"})
+        cols = ["image_id", "bbox_x", "bbox_y", "bbox_w", "bbox_h"]
+        metadata.iloc[[0, 0]].reindex(columns=cols).to_csv(self.file_name, index=False)
+        result = load_segmentation(metadata.iloc[:0], self.file_name)
+        self.assertTrue(result.empty)
+        self.assertIn("bbox", result)
+        with self.assertRaisesRegex(ValueError, "multiple nan bounding boxes"):
+            load_segmentation(metadata, self.file_name)
+
     def test_image_ids_with_and_without_boxes(self):
         for ids in (["001", "1"], ["NA", "a"], [1, 2]):
             with self.subTest(ids=ids):
