@@ -194,7 +194,7 @@ class OpenSetSplit(IdentitySplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 
@@ -264,7 +264,7 @@ class DisjointSetSplit(IdentitySplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 
