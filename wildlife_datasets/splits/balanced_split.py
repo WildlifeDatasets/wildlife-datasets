@@ -126,6 +126,7 @@ class BalancedSplit:
         features: np.ndarray,
         idx_train: np.ndarray,
         save_clusters_prefix: str | None = None,
+        idx_test: np.ndarray | None = None,
         **kwargs,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Creates a random re-split of an already existing split.
@@ -139,16 +140,23 @@ class BalancedSplit:
             features (np.ndarray): An array of features with the same length as `df`.
             idx_train (np.ndarray): Labels of the training set.
             save_clusters_prefix (Optional[bool], optional): File name prefix for saving clusters.
+            idx_test (Optional[np.ndarray], optional): Labels of the testing set. See `resplit_by_clusters`.
             **kwargs (type, optional): See kwargs in `compute_clusters`.
 
         Returns:
             List of labels of the training and testing sets.
         """
 
+        # Ignore samples outside of the original split
+        if idx_test is not None:
+            mask = df.index.isin(idx_train) | df.index.isin(idx_test)
+            df = df[mask]
+            features = features[mask]
+
         clusters = self.compute_clusters(df, features, **kwargs)
         if save_clusters_prefix is not None:
             np.save(f"{save_clusters_prefix}.npy", clusters)
-        return self.resplit_by_clusters(df, clusters, idx_train)
+        return self.resplit_by_clusters(df, clusters, idx_train, idx_test=idx_test)
 
     def compute_clusters(
         self,
@@ -215,6 +223,7 @@ class BalancedSplit:
         df: pd.DataFrame,
         clusters: np.ndarray,
         idx_train: np.ndarray,
+        idx_test: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Creates a random re-split of an already existing split.
 
@@ -227,19 +236,34 @@ class BalancedSplit:
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
-            clusters (np.ndarray): An array of clusters with the same length as `df`.
+            clusters (np.ndarray): An array of clusters with the same length as `df` or `self.modify_df(df)`.
             idx_train (np.ndarray): Labels of the training set.
+            idx_test (Optional[np.ndarray], optional): Labels of the testing set.
+                If provided, samples outside of the original split are ignored.
+                Otherwise, all samples not in the training set are put into the testing set.
 
         Returns:
             List of labels of the training and testing sets.
         """
 
+        original_index = df.index
         df = self.modify_df(df)
 
-        # Replace clusters appearing just ones with np.nan
-        clusters_unique, clusters_count = np.unique(clusters, return_counts=True)
-        clusters[np.isin(clusters, clusters_unique[clusters_count == 1])] = np.nan
+        # Clusters may include rows removed by modify_df
+        clusters = np.array(clusters)
+        if len(clusters) == len(original_index):
+            clusters = clusters[original_index.isin(df.index)]
+        elif len(clusters) != len(df):
+            raise ValueError(f"Expected {len(original_index)} or {len(df)} clusters, got {len(clusters)}.")
         df["cluster"] = clusters
+
+        # Ignore samples outside of the original split
+        if idx_test is not None:
+            df = df[df.index.isin(idx_train) | df.index.isin(idx_test)].copy()
+
+        # Replace clusters appearing just once within an identity with np.nan
+        clusters_count = df.groupby([self.col_label, "cluster"])["cluster"].transform("size")
+        df["cluster"] = df["cluster"].where(clusters_count > 1)
 
         # Initialize the random number generator
         lcg = self.initialize_lcg()
