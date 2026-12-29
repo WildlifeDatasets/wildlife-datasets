@@ -115,6 +115,18 @@ class TestTimeSplits(unittest.TestCase):
                     for id in set(df_test1[dataset.col_label]):
                         self.assertEqual(len(df_test1[dataset.col_label] == id), len(df_test2[dataset.col_label] == id))
 
+    def test_resplit_random_keeps_cutoff_samples(self):
+        df = pd.DataFrame(
+            {"identity": ["A", "A", "A"], "date": ["2022-01-01", "2020-01-01", "2021-01-01"]},
+            index=[12, 5, 8],
+        )
+        splitter = splits.TimeCutoffSplit(2021)
+        idx_train, idx_test = splitter.split(df)[0]
+
+        train, test = splitter.resplit_random(df, idx_train, idx_test)
+
+        self.assertCountEqual([*train, *test], [5, 8])
+
     def test_clusters_use_features_from_original_rows(self):
         df = pd.DataFrame(
             {
