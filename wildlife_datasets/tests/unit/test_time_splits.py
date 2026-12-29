@@ -1,4 +1,5 @@
 import unittest
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -142,6 +143,45 @@ class TestTimeSplits(unittest.TestCase):
         clusters = splitter.compute_clusters(df, features, eps_min=0.1, eps_max=0.1)
 
         np.testing.assert_array_equal(clusters, [0, 0, 1, 1])
+
+    def test_reload_clusters_from_cutoff_split(self):
+        df = pd.DataFrame(
+            {
+                "identity": ["A", "A", "A", "unknown", "A", "A", "A", "A"],
+                "date": [
+                    "2019-01-01",
+                    "2020-01-01",
+                    "2018-01-01",
+                    "2018-01-02",
+                    "2018-01-03",
+                    None,
+                    "2019-01-02",
+                    "2019-01-03",
+                ],
+            },
+            index=[33, 8, 15, 49, 5, 86, 41, 12],
+        )
+        features = np.array([[0.0], [0.02], [3.0], [0.03], [6.0], [0.01], [0.05], [10.0]])
+        splitter = splits.TimeCutoffSplit(2019)
+        train, test = splitter.split(df)[0]
+        with TemporaryDirectory() as folder:
+            prefix = f"{folder}/clusters"
+            expected = splitter.resplit_by_features(
+                df, features, train, prefix, idx_test=test, eps_min=0.1, eps_max=0.1
+            )
+            clusters = np.load(f"{prefix}.npy")
+
+        # Only 33 and 41 form a cluster within the original split.
+        np.testing.assert_array_equal(expected[0], [33, 41])
+        full = np.array([0, 0, np.nan, 0, np.nan, 0, 0, np.nan])
+        filtered = full[(df["identity"] != "unknown") & df["date"].notna()]
+        for labels in (clusters, filtered, full):
+            with self.subTest(length=len(labels)):
+                actual = splitter.resplit_by_clusters(df, labels, train, idx_test=test)
+                np.testing.assert_array_equal(actual[0], expected[0])
+                np.testing.assert_array_equal(actual[1], expected[1])
+        with self.assertRaises(ValueError):
+            splitter.resplit_by_clusters(df, clusters[:-1], train, idx_test=test)
 
     def test_resplit_features(self):
         n_features = 5

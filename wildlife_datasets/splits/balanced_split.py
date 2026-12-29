@@ -139,7 +139,8 @@ class BalancedSplit:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
             features (np.ndarray): An array of features with the same length as `df`.
             idx_train (np.ndarray): Labels of the training set.
-            save_clusters_prefix (Optional[bool], optional): File name prefix for saving clusters.
+            save_clusters_prefix (Optional[str], optional): File name prefix for saving clusters as a .npy file.
+                Use the same dataframe and split indices when reloading it with `resplit_by_clusters`.
             idx_test (Optional[np.ndarray], optional): Labels of the testing set. See `resplit_by_clusters`.
             **kwargs (type, optional): See kwargs in `compute_clusters`.
 
@@ -236,7 +237,8 @@ class BalancedSplit:
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
-            clusters (np.ndarray): An array of clusters with the same length as `df` or `self.modify_df(df)`.
+            clusters (np.ndarray): Cluster labels in dataframe order, for all rows or the rows kept by `modify_df`.
+                With `idx_test`, also accepts labels saved by `resplit_by_features` for just the rows in this split.
             idx_train (np.ndarray): Labels of the training set.
             idx_test (Optional[np.ndarray], optional): Labels of the testing set.
                 If provided, samples outside of the original split are ignored.
@@ -248,18 +250,22 @@ class BalancedSplit:
 
         original_index = df.index
         df = self.modify_df(df)
-
-        # Clusters may include rows removed by modify_df
-        clusters = np.array(clusters)
-        if len(clusters) == len(original_index):
-            clusters = clusters[original_index.isin(df.index)]
-        elif len(clusters) != len(df):
-            raise ValueError(f"Expected {len(original_index)} or {len(df)} clusters, got {len(clusters)}.")
-        df["cluster"] = clusters
-
-        # Ignore samples outside of the original split
+        filtered_index = df.index
         if idx_test is not None:
             df = df[df.index.isin(idx_train) | df.index.isin(idx_test)].copy()
+
+        # Saved clusters may already be restricted to the original split.
+        clusters = np.array(clusters)
+        if len(clusters) != len(df):
+            if len(clusters) == len(original_index):
+                clusters = clusters[original_index.isin(df.index)]
+            elif len(clusters) == len(filtered_index):
+                clusters = clusters[filtered_index.isin(df.index)]
+            else:
+                sizes = sorted({len(original_index), len(filtered_index), len(df)}, reverse=True)
+                expected = " or ".join(map(str, sizes))
+                raise ValueError(f"Expected {expected} clusters, got {len(clusters)}.")
+        df["cluster"] = clusters
 
         # Replace clusters appearing just once within an identity with np.nan
         clusters_count = df.groupby([self.col_label, "cluster"])["cluster"].transform("size")
