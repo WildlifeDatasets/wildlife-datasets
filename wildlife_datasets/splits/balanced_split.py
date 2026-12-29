@@ -147,6 +147,12 @@ class BalancedSplit:
             List of labels of the training and testing sets.
         """
 
+        # Ignore samples outside of the original split
+        if idx_test is not None:
+            mask = df.index.isin(idx_train) | df.index.isin(idx_test)
+            df = df[mask]
+            features = features[mask]
+
         clusters = self.compute_clusters(df, features, **kwargs)
         if save_clusters_prefix is not None:
             np.save(f"{save_clusters_prefix}.npy", clusters)
@@ -255,8 +261,8 @@ class BalancedSplit:
         if idx_test is not None:
             df = df[df.index.isin(idx_train) | df.index.isin(idx_test)].copy()
 
-        # Replace clusters appearing just once with np.nan
-        clusters_count = df["cluster"].map(df["cluster"].value_counts())
+        # Replace clusters appearing just once within an identity with np.nan
+        clusters_count = df.groupby([self.col_label, "cluster"])["cluster"].transform("size")
         df["cluster"] = df["cluster"].where(clusters_count > 1)
 
         # Initialize the random number generator
