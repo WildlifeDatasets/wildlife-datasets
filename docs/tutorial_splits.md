@@ -210,3 +210,9 @@ print(_quiet_stop())  # markdown-exec: hide
 For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all.
 
 The splitters also contain `resplit_by_features`, which creates a similarity-aware split from image features. Similar images, for example consecutive frames of a video, are then kept in the same set. This method was used to create the splits of WildlifeReID-10k.
+
+If the original split does not use all samples, pass `idx_test` as well. For example, `TimeCutoffSplit` ignores later years by default. Without `idx_test`, the ignored samples are added to the testing set.
+
+```python
+idx_train, idx_test = splitter.resplit_by_features(metadata, features, idx_train, idx_test=idx_test)
+```

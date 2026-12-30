@@ -89,10 +89,9 @@ def balanced_accuracy(
 ) -> float:
     """Computes the balanced accuracy.
 
-    If `new_class` is specified, it handles it as a additional class.
-    Each class has the same weight irregardless of the number of samples.
-    If equals to macro recall unless there are predictions
-    contain classes not in the true labels.
+    Each class in the true labels has the same weight regardless of the number of samples.
+    This is macro recall with classes that appear only in the predictions excluded.
+    If `new_class` is specified, it is handled as an additional class.
 
     Args:
         y_true (List): List of true labels.
@@ -103,11 +102,7 @@ def balanced_accuracy(
         Computed balanced accuracy.
     """
 
-    y_true, y_pred, new_class = unify_types(y_true, y_pred, new_class)
-    C = skm.confusion_matrix(y_true, y_pred)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        per_class = np.diag(C) / C.sum(axis=1)
-    return np.mean(per_class[~np.isnan(per_class)])
+    return recall(y_true, y_pred, new_class, ignore_empty=True)
 
 
 def class_average_accuracy(
@@ -376,10 +371,9 @@ def BAKS(
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)
-    identity_test_only = np.array(list(identity_test_only), dtype=object)
 
     # Remove data in identity_test_only
-    idx = np.where(~np.isin(y_true, identity_test_only))[0]
+    idx = ~pd.Index(y_true, dtype=object).isin(identity_test_only)
     y_true_idx = y_true[idx]
     y_pred_idx = y_pred[idx]
     if len(y_true_idx) == 0:
@@ -389,11 +383,8 @@ def BAKS(
     y_true_idx, y_pred_idx, new_class = unify_types(y_true_idx, y_pred_idx, new_class)
     df = pd.DataFrame({"y_true": y_true_idx, "y_pred": y_pred_idx})
 
-    # Compute the balanced accuracy
-    accuracy = 0
-    for _, df_identity in df.groupby("y_true"):
-        accuracy += 1 / df["y_true"].nunique() * np.mean(df_identity["y_pred"] == df_identity["y_true"])
-    return accuracy
+    correct = df["y_pred"] == df["y_true"]
+    return correct.groupby(df["y_true"], sort=False).mean().mean()
 
 
 def BAUS(y_true: list, y_pred: list, identity_test_only: list, new_class: int | str) -> float:
@@ -417,10 +408,9 @@ def BAUS(y_true: list, y_pred: list, identity_test_only: list, new_class: int | 
     # Need to keep the object type due to mixed arrays
     y_true = np.array(y_true, dtype=object)
     y_pred = np.array(y_pred, dtype=object)
-    identity_test_only = np.array(list(identity_test_only), dtype=object)
 
     # Remove data not in identity_test_only
-    idx = np.where(np.isin(y_true, identity_test_only))[0]
+    idx = pd.Index(y_true, dtype=object).isin(identity_test_only)
     y_true_idx = y_true[idx]
     y_pred_idx = y_pred[idx]
     if len(y_true_idx) == 0:
@@ -430,11 +420,8 @@ def BAUS(y_true: list, y_pred: list, identity_test_only: list, new_class: int | 
     y_true_idx, y_pred_idx, new_class = unify_types(y_true_idx, y_pred_idx, new_class)
     df = pd.DataFrame({"y_true": y_true_idx, "y_pred": y_pred_idx})
 
-    # Compute the balanced accuracy
-    accuracy = 0
-    for _, df_identity in df.groupby("y_true"):
-        accuracy += 1 / df["y_true"].nunique() * np.mean(df_identity["y_pred"] == new_class)
-    return accuracy
+    correct = df["y_pred"] == new_class
+    return correct.groupby(df["y_true"], sort=False).mean().mean()
 
 
 # Counterfactual foreground retrieval scores.

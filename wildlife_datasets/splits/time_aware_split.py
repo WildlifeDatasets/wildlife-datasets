@@ -36,7 +36,11 @@ class TimeAwareSplit(BalancedSplit):
         n_missing = missing.sum()
         if n_missing > 0:
             warnings.warn(f"Removed {n_missing} of {len(df)} images without a date. They are in no set of the split.")
-        df = df[~missing]
+        df = df[~missing].copy()
+
+        # Identities with no dated images are now unused categories
+        if isinstance(df[self.col_label].dtype, pd.CategoricalDtype):
+            df[self.col_label] = df[self.col_label].cat.remove_unused_categories()
 
         # Convert date to datetime format (from possibly strings) and drop hours
         df["date"] = pd.to_datetime(df["date"]).apply(lambda x: x.date())
@@ -155,7 +159,7 @@ class TimeProportionOpenSetSplit(TimeAwareSplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 
