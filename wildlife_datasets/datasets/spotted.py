@@ -127,6 +127,9 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
             records.append(record)
 
         df = pd.DataFrame(records).sort_values("path").reset_index(drop=True)
+        # One camera did not have its clock set and shows 2014 instead of 2021
+        wrong_date = df["date"].str.startswith("2014")
+        df.loc[wrong_date, "date"] = None
         self._add_time_aware_split(df)
         df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
