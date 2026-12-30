@@ -28,7 +28,7 @@ class CowDataset(DownloadURL, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "short",
+        "span": "3.3 months",
         "size": 4150,
         "description": "The dataset does not contain any description.",
     }

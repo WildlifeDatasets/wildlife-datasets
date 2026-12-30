@@ -28,7 +28,7 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "2.5 years",
+        "span": "6 years",
         "size": 826,
         "description": "See the description in [SeaTurtleID2022](#seaturtleid2022).",
         "processing": "Kaggle required",

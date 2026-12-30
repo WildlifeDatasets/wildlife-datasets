@@ -29,7 +29,7 @@ class IPanda50(WildlifeDataset):
         "clear_photos": True,
         "pose": "multiple",
         "unique_pattern": True,
-        "from_video": False,
+        "from_video": True,
         "cropped": True,
         "span": "unknown",
         "size": 929,

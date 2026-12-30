@@ -131,7 +131,7 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": True,
-        "span": "9 years",
+        "span": "11.2 years",
         "size": 425,
     }
     kaggle_url = "wildlifedatasets/seaturtleidheads"

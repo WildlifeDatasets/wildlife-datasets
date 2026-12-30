@@ -30,7 +30,7 @@ class Giraffes(WildlifeDataset):
         "unique_pattern": True,
         "from_video": True,
         "cropped": True,
-        "span": "unknown",
+        "span": "11.6 years",
         "size": 1719,
         "description": "",
     }
