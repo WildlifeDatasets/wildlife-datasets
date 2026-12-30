@@ -3,6 +3,7 @@ import re
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -79,6 +80,7 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Observation date.
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - inferred (float): identity prediction, when the true label is missing.
         """
 
@@ -90,11 +92,12 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
         extra = pd.read_csv(f"{root}/extra.csv")
         extra["path"] = "extra" + os.path.sep + extra["rel_path"].str.replace("/", os.path.sep)
 
-        df = pd.concat((labeled, unlabeled, extra))
+        df = pd.concat((labeled, unlabeled, extra), ignore_index=True)
         df["image_id"] = range(len(df))
         df["identity"] = df["label"].apply(lambda x: self.unknown_name if pd.isnull(x) else str(int(x)))
         df["date"] = df["date"].apply(get_date)
         df = df.drop(["rel_path", "label"], axis=1)
         df = df.rename({"Inferred": "inferred"}, axis=1)
 
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

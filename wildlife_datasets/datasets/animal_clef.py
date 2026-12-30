@@ -76,10 +76,14 @@ class AnimalCLEF2026_TexasHornedLizards(DownloadURL, WildlifeDataset):
         else:
             individuals = None
 
+        path = data["path"] + os.path.sep + data["file"]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
+
         df = pd.DataFrame(
             {
                 "image_id": range(len(data)),
-                "path": data["path"] + os.path.sep + data["file"],
+                "path": path,
+                "date": date,
                 "identity": data["file"].apply(lambda x: find_individual(x, individuals=individuals)),
             }
         )
@@ -202,7 +206,10 @@ class AnimalCLEF2025_SalamanderID2025(WildlifeDataset):
         df["filename"] = df["path"].apply(lambda x: x.split("/")[-1])
         identity = pd.read_csv(os.path.join(root, "metadata.csv"))
         identity = identity[["ts", "filename", "identity"]]
-        df = pd.merge(df, identity, on="filename")
+        n_before = len(df)
+        df = pd.merge(df, identity, on="filename", validate="many_to_one")
+        if len(df) != n_before:
+            raise ValueError(f"The number of annotations changed from {n_before} to {len(df)} when adding identities.")
         df = df.drop("filename", axis=1)
 
         # There are 48 images with two bounding boxes which are actually the same.
@@ -232,7 +239,7 @@ class AnimalCLEF2025_SeaTurtleID2022(WildlifeDataset):
         data = pd.read_csv(os.path.join(root, "annotations.csv"))
         data["image_name"] = data["path"].apply(lambda x: x.split("/")[-1])
         bbox = pd.read_csv(os.path.join(root, "bbox.csv"))
-        data = pd.merge(data, bbox, on="image_name")
+        data = utils.merge_one_to_one(data, bbox, on="image_name")
 
         df = pd.DataFrame(
             {

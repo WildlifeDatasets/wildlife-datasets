@@ -50,6 +50,7 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture date.
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - orientation (str): Side of the turtle (left or right).
         """
         root = self.get_root()
@@ -69,4 +70,5 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
                 "bbox": data[["bbox_x", "bbox_y", "bbox_width", "bbox_height"]].values.tolist(),
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

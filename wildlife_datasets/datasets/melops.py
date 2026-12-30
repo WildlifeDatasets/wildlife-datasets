@@ -288,6 +288,7 @@ class Melops(DownloadURL, WildlifeDataset):
                 - path (str): Relative path to the body-crop image file.
                 - bbox (list[float]): Bounding box of the `bbox` part in body-crop pixels [x, y, w, h]. Only when `bbox` is given.
                 - date (str): Capture date (YYYY-MM-DD).
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - keypoints (dict[str, tuple[float, float]]): Same as `keypoints_head`. Only when `load_keypoints=True`.
                 - orientation (str): Side of the fish (left, right).
                 - species (str): Species name (corkwing wrasse).
@@ -363,4 +364,5 @@ class Melops(DownloadURL, WildlifeDataset):
             }
         )
 
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
