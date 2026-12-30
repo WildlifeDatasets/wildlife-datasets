@@ -79,7 +79,7 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
                 - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Observation date.
+                - date (str): Observation month. The day is artificial (no letter -> 01, a -> 02, b -> 03).
                 - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - inferred (float): identity prediction, when the true label is missing.
         """
