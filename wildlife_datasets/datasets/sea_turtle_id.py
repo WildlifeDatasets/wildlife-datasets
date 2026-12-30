@@ -145,7 +145,7 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
                 - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date.
+                - date (str): Capture date and time.
                 - orientation (str): Position of the head (left, right, top, topleft, topright, front or below).
         """
         root = self.get_root()
@@ -178,7 +178,11 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         df = pd.merge(df_annotation, df_images, on="image_id")
         df["path"] = "images" + os.path.sep + df["identity"] + os.path.sep + df["file_name"]
         df = df.drop(["image_id", "file_name"], axis=1)
-        df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
+        # Some images have only the day, their time is set to 00:00:00
+        only_day = df["date"].str.len() == 10
+        df.loc[only_day, "date"] = df.loc[only_day, "date"] + " 00:00:00"
+        date = pd.to_datetime(df["date"], format="%Y:%m:%d %H:%M:%S")
+        df["date"] = date.dt.strftime("%Y-%m-%d %H:%M:%S")
 
         # Finalize the dataframe
         df.rename({"id": "image_id"}, axis=1, inplace=True)
