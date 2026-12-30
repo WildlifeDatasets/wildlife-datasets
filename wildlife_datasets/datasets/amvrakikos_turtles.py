@@ -50,6 +50,7 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture date and time extracted from the image metadata.
+                - encounter_id (int): Identifier of the individual within one day.
                 - orientation (str): Side of the turtle visible in the image (left or right).
         """
         root = self.get_root()
@@ -75,4 +76,5 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
         )
         df = df[df["orientation"] != "top"]
         df["image_id"] = range(len(df))
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"].str[:10], self.unknown_name)
         return self.finalize_catalogue(df)

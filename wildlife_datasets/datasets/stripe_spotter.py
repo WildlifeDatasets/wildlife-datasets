@@ -84,6 +84,7 @@ class StripeSpotter(WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Sighting date and time (precise to minutes).
+                - encounter_id (int): Identifier of the individual within one day.
                 - orientation (str): Flank of the zebra (left or right).
                 - image_quality (int): Quality of the image (1 = best, 4 = bad).
         """
@@ -112,4 +113,5 @@ class StripeSpotter(WildlifeDataset):
                 "date": data["sighting_date"] + " " + data["sighting_time"] + ":00",
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"].str[:10], self.unknown_name)
         return self.finalize_catalogue(df)
