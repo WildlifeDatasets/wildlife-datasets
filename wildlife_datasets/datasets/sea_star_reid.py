@@ -47,7 +47,7 @@ class SeaStarReID2023(DownloadURL, WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date read from the image metadata.
+                - date (str): Capture date and time read from the image metadata.
                 - species (str): Species (Anthenea australiae or Asteria rubens).
         """
         root = self.get_root()
@@ -55,7 +55,7 @@ class SeaStarReID2023(DownloadURL, WildlifeDataset):
         folders = data["path"].str.split(os.path.sep, expand=True)
         species = folders[1].str[:4].replace({"Anau": "Anthenea australiae", "Asru": "Asteria rubens"})
         path = data["path"] + os.path.sep + data["file"]
-        date = [utils.get_image_date(os.path.join(root, p)) for p in path]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
 
         # Finalize the dataframe
         df = pd.DataFrame(

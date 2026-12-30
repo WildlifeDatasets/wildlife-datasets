@@ -11,6 +11,7 @@ import urllib.request
 import warnings
 from collections.abc import Sequence
 from contextlib import contextmanager
+from datetime import datetime
 
 import cv2
 import numpy as np
@@ -429,25 +430,37 @@ def get_split(x, data_train, data_test):
         return np.nan
 
 
-def get_image_date(path, shorten=True):
+def get_image_date(path: str, shorten: bool = True) -> str | None:
+    """Reads the capture time of an image from its EXIF.
+
+    The modification time (tag 306) is ignored because it changes when the image is edited.
+
+    Args:
+        path (str): Path to the image.
+        shorten (bool, optional): Whether to return only the day.
+
+    Returns:
+        Date as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`. None if there is no valid capture time.
+    """
     try:
-        exif = Image.open(path).getexif()
+        exif = Image.open(path).getexif().get_ifd(0x8769)
     except Exception:
-        return -1
+        return None
 
-    def clean_date(d):
-        if isinstance(d, bytes):
-            d = d.decode(errors="ignore")
-        if len(d) >= 10 and shorten:
-            d = d[:10].replace(":", "-")
-        return d
-
-    if exif:
-        for tag in (36867, 36868, 306):
-            date = exif.get(tag)
-            if date:
-                return clean_date(date)
-    return np.nan
+    for tag in (36867, 36868):
+        value = exif.get(tag)
+        if isinstance(value, bytes):
+            value = value.decode(errors="ignore")
+        if not isinstance(value, str):
+            continue
+        try:
+            date = datetime.strptime(value.strip("\x00 "), "%Y:%m:%d %H:%M:%S")
+        except ValueError:
+            continue
+        if shorten:
+            return date.strftime("%Y-%m-%d")
+        return date.strftime("%Y-%m-%d %H:%M:%S")
+    return None
 
 
 def yolo_to_pascalvoc(x_c, y_c, w, h, W, H):

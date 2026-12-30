@@ -49,7 +49,7 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
                 - identity (int): Individual turtle identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
-                - date (str): Capture date extracted from the image metadata.
+                - date (str): Capture date and time extracted from the image metadata.
                 - orientation (str): Side of the turtle visible in the image (left or right).
         """
         root = self.get_root()
@@ -60,7 +60,7 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
         bbox = data[columns_bbox].to_numpy()
         bbox = pd.Series(list(bbox))
         path = "images" + os.path.sep + data["image_name"]
-        date = [utils.get_image_date(os.path.join(root, p)) for p in path]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
 
         # Finalize the dataframe
         df = pd.DataFrame(
