@@ -497,6 +497,15 @@ class TestEvaluation(unittest.TestCase):
                 id_test_only = encode(id_test_only, encoder1)
                 self.assertAlmostEqual(metric(y_true, y_pred, id_test_only, new_class), expected_value, delta=tol)
 
+    def test_balanced_accuracies_weight_each_identity_equally(self):
+        y_true = [1, 1, 1, 2, 3, 4, 4, 4]
+        y_pred = [1, 1, 5, 5, "new", 1, 1, "new"]
+        unknown = {3, 4}
+
+        self.assertAlmostEqual(metrics.balanced_accuracy(y_true, y_pred, "new"), (2 / 3 + 0 + 0 + 0) / 4)
+        self.assertAlmostEqual(metrics.BAKS(y_true, y_pred, unknown, "new"), (2 / 3 + 0) / 2)
+        self.assertAlmostEqual(metrics.BAUS(y_true, y_pred, unknown, "new"), (1 + 1 / 3) / 2)
+
     def test_identity_test_only_set(self):
         y_true = ["a", "a", "b", "c", "d"]
         y_pred = ["a", "b", "b", "new", "a"]
