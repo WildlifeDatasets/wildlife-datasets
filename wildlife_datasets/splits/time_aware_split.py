@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -30,7 +32,11 @@ class TimeAwareSplit(BalancedSplit):
         df = df[df[self.col_label] != self.identity_skip]
 
         # Removes entries without dates
-        df = df[~df["date"].isnull()]
+        missing = df["date"].isnull()
+        n_missing = missing.sum()
+        if n_missing > 0:
+            warnings.warn(f"Removed {n_missing} of {len(df)} images without a date. They are in no set of the split.")
+        df = df[~missing]
 
         # Convert date to datetime format (from possibly strings) and drop hours
         df["date"] = pd.to_datetime(df["date"]).apply(lambda x: x.date())
