@@ -3,7 +3,7 @@ import os
 import pandas as pd
 
 from .core.downloads import DownloadURL
-from .core.utils import find_images, parse_bbox_mask, xyxy_to_xywh
+from .core.utils import find_images, get_image_date, parse_bbox_mask, xyxy_to_xywh
 from .core.wildlife_dataset import WildlifeDataset
 
 
@@ -71,6 +71,7 @@ class GCN_ID(DownloadURL, WildlifeDataset):
                 - segmentation (dict): Segmentation mask in the RLE format.
                 - encounter_id (int): Identifier of a single encounter (capture).
                 - survey (int): Survey number.
+                - date (str): Capture date and time extracted from the image metadata.
         """
 
         root = self.get_root()
@@ -98,5 +99,6 @@ class GCN_ID(DownloadURL, WildlifeDataset):
         df = df.drop(["file_name", "code"], axis=1)
         df["bbox"] = df["bbox"].apply(convert_bbox)
         df["segmentation"] = df["segmentation"].apply(convert_rle)
+        df["date"] = [get_image_date(os.path.join(root, p), shorten=False) for p in df["path"]]
 
         return self.finalize_catalogue(df)

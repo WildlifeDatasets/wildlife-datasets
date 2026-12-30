@@ -1,7 +1,6 @@
 import ftplib
 import os
 
-import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
@@ -79,7 +78,7 @@ class Giraffes(WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date extracted from the file name.
+                - date (str): Capture date and time extracted from the file name.
         """
         # Find all images in root
         root = self.get_root()
@@ -101,9 +100,10 @@ class Giraffes(WildlifeDataset):
         )
         return self.finalize_catalogue(df)
 
-    def extract_date(self, x):
-        date = x.split("_")[1]
+    def extract_date(self, x: str) -> str | None:
+        parts = x.split("_")
+        date = parts[1]
         if date == "None":
-            return np.nan
-        else:
-            return f"{date[:4]}-{date[4:6]}-{date[6:]}"
+            return None
+        time = parts[2]
+        return f"{date[:4]}-{date[4:6]}-{date[6:]} {time[:2]}:{time[2:4]}:{time[4:]}"

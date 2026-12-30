@@ -57,7 +57,8 @@ class ELPephants(WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (int): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date extracted from the file name (day set to 01).
+                - date (str): Capture date and time extracted from the image metadata. If they do not
+                    agree with the month in the file name, it is the first day of that month at 00:00:00.
                 - orientation (str): Side of the elephant (left, right, front).
                 - split (str): Original split (train, test).
         """
@@ -65,13 +66,18 @@ class ELPephants(WildlifeDataset):
         root = self.get_root()
         data = utils.find_images(root)
 
+        path = data["path"] + os.path.sep + data["file"]
+        date_file = data["file"].apply(self.extract_date)
+        date_exif = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
+        date = [self.combine_dates(x, y) for x, y in zip(date_file, date_exif)]
+
         # Create the dataframe
         df = pd.DataFrame(
             {
                 "image_id": utils.create_id(data["file"]),
-                "path": data["path"] + os.path.sep + data["file"],
+                "path": path,
                 "identity": data["file"].apply(self.extract_identity),
-                "date": data["file"].apply(self.extract_date),
+                "date": date,
                 "orientation": data["file"].apply(self.extract_orientation),
             }
         )
@@ -97,14 +103,24 @@ class ELPephants(WildlifeDataset):
     def extract_identity(self, x):
         return int(x.strip().split("_")[0])
 
-    def extract_date(self, x):
+    def combine_dates(self, date_file: str | None, date_exif: str | None) -> str | None:
+        # Some cameras did not have their clock set and started from 1980
+        if isinstance(date_exif, str) and date_exif.startswith("1980"):
+            date_exif = None
+        if not isinstance(date_file, str):
+            return date_exif
+        if isinstance(date_exif, str) and date_exif[:7] == date_file[:7]:
+            return date_exif
+        return f"{date_file} 00:00:00"
+
+    def extract_date(self, x: str) -> str | None:
         for y in x.lower().split("_")[::-1]:
             date = self.extract_date_part(y)
             if isinstance(date, str):
                 return date
-        return np.nan
+        return None
 
-    def extract_date_part(self, x):
+    def extract_date_part(self, x: str) -> str | None:
         i_end = -np.inf
         conversion = {
             "january": 1,
@@ -131,7 +147,7 @@ class ELPephants(WildlifeDataset):
         matches = [(x.find(name), name, number) for name, number in conversion.items()]
         i_last_match = np.argmax([i for i, _, _ in matches])
         if matches[i_last_match][0] == -1:
-            return np.nan
+            return None
         i_end, month, _ = matches[i_last_match]
         # Extract string after month and remove extension
         year = x[i_end + len(month) :]
@@ -143,7 +159,7 @@ class ELPephants(WildlifeDataset):
                 return f"{int(year[:4])}-{conversion[month]:02d}-01"
             elif represents_int(year[-4:]):
                 return f"{int(year[-4:])}-{conversion[month]:02d}-01"
-        return np.nan
+        return None
 
     def extract_orientation(self, x):
         x = x.lower()
