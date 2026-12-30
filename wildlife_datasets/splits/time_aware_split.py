@@ -13,6 +13,7 @@ class TimeAwareSplit(BalancedSplit):
         """Prepares dataframe for splits.
 
         Removes identities specified in `self.identity_skip` (usually unknown identities).
+        Removes missing identities and missing dates.
         Convert the `date` column into a unified format.
         Add the `year` column.
 
@@ -27,9 +28,8 @@ class TimeAwareSplit(BalancedSplit):
         if "date" not in df.columns:
             raise ValueError("Dataframe df does not contain column date.")
 
-        # Remove identities to be skipped
-        df = df.copy()
-        df = df[df[self.col_label] != self.identity_skip]
+        # Remove missing identities and identities to be skipped
+        df = super().modify_df(df)
 
         # Removes entries without dates
         missing = df["date"].isnull()

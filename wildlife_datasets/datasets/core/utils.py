@@ -525,6 +525,24 @@ def get_persistent_id(paths: pd.Series) -> pd.Series:
     return create_id(paths.str.split(os.path.sep).apply(lambda x: "/".join(x[idx:])))
 
 
+def merge_one_to_one(left: pd.DataFrame, right: pd.DataFrame, **kwargs) -> pd.DataFrame:
+    """Merges two dataframes and checks that no row was lost or repeated.
+
+    Args:
+        left (pd.DataFrame): The first dataframe.
+        right (pd.DataFrame): The second dataframe.
+        **kwargs: Arguments of `pd.merge` such as `on`.
+
+    Returns:
+        Merged dataframe with the same number of rows as both inputs.
+    """
+
+    df = pd.merge(left, right, how="inner", validate="one_to_one", **kwargs)
+    if len(df) != len(left) or len(df) != len(right):
+        raise ValueError(f"Rows were lost in a merge. Sizes: left {len(left)}, right {len(right)}, merged {len(df)}.")
+    return df
+
+
 def get_encounter_id(identity: pd.Series, video: pd.Series, unknown_name: str = "unknown") -> pd.Series:
     """Creates encounter ids, one for each combination of identity and video.
 

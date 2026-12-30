@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 from sklearn.cluster import DBSCAN
@@ -34,6 +36,7 @@ class BalancedSplit:
         """Prepares dataframe for splits.
 
         Removes identities specified in `self.identity_skip` (usually unknown identities).
+        Removes missing identities.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
@@ -44,7 +47,15 @@ class BalancedSplit:
 
         df = df.copy()
         df = df[df[self.col_label] != self.identity_skip]
-        return df
+
+        # Removes entries without identities
+        missing = df[self.col_label].isnull()
+        n_missing = missing.sum()
+        if n_missing > 0:
+            warnings.warn(
+                f"Removed {n_missing} of {len(df)} images with missing {self.col_label}. They are in no set of the split."
+            )
+        return df[~missing]
 
     def initialize_lcg(self) -> Lcg:
         """Returns the random number generator.

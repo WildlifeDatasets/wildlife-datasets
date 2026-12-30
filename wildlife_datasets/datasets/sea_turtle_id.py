@@ -179,7 +179,7 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         df_images = pd.DataFrame([create_dict2(i) for i in data["images"]])
 
         # Merge the information from the JSON file
-        df = pd.merge(df_annotation, df_images, on="image_id")
+        df = utils.merge_one_to_one(df_annotation, df_images, on="image_id")
         df["path"] = "images" + os.path.sep + df["identity"] + os.path.sep + df["file_name"]
         df = df.drop(["image_id", "file_name"], axis=1)
         # Some images have only the day, their time is set to 00:00:00

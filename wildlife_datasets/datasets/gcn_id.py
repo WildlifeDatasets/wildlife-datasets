@@ -3,7 +3,7 @@ import os
 import pandas as pd
 
 from .core.downloads import DownloadURL
-from .core.utils import find_images, get_image_date, parse_bbox_mask, xyxy_to_xywh
+from .core.utils import find_images, get_image_date, merge_one_to_one, parse_bbox_mask, xyxy_to_xywh
 from .core.wildlife_dataset import WildlifeDataset
 
 
@@ -86,7 +86,7 @@ class GCN_ID(DownloadURL, WildlifeDataset):
 
         df = pd.read_csv(os.path.join(root, "metadata.csv"))
         df["code"] = df["identity"].astype(str) + df["file_name"]
-        df = pd.merge(df, df_images, on="code")
+        df = merge_one_to_one(df, df_images, on="code")
         df = df.rename(
             {
                 "Unnamed: 0": "image_id",
