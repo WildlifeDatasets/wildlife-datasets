@@ -71,7 +71,7 @@ class PolarBearVidID(DownloadURL, WildlifeDataset):
             }
         )
         df = pd.merge(df, metadata, on="id", how="left")
-        df.rename({"name": "identity", "sex": "gender", "zoo": "location"}, axis=1, inplace=True)
+        df = df.rename({"name": "identity", "sex": "gender", "zoo": "location"}, axis=1)
         df = df.drop(["id", "tracklets", "type"], axis=1)
         df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

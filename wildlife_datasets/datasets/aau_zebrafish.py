@@ -74,14 +74,14 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
 
         # Split additional data into a separate structure
         attributes = data["Right,Turning,Occlusion,Glitch"].str.split(",", expand=True)
-        attributes.drop([0], axis=1, inplace=True)
+        attributes = attributes.drop([0], axis=1)
         attributes.columns = ["turning", "occlusion", "glitch"]
         attributes = attributes.astype(int).astype(bool)
 
         # Split additional data into a separate structure
         orientation = data["Right,Turning,Occlusion,Glitch"].str.split(",", expand=True)[0]
-        orientation.replace("1", "right", inplace=True)
-        orientation.replace("0", "left", inplace=True)
+        orientation = orientation.replace("1", "right")
+        orientation = orientation.replace("0", "left")
 
         # Modify information about video sources
         video = data["Filename"].str.split("_", expand=True)[0]
@@ -100,6 +100,6 @@ class AAUZebraFish(DownloadKaggle, WildlifeDataset):
             }
         )
         df = df.join(attributes)
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
         df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

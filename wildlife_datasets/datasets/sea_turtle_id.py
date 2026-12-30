@@ -97,13 +97,13 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         df_annotation = pd.DataFrame([create_dict(i) for i in data["annotations"] if i["category_id"] == category_id])
         idx_bbox = ~df_annotation["bbox"].isnull()
         df_annotation.loc[idx_bbox, "bbox"] = df_annotation.loc[idx_bbox, "bbox"].apply(parse_bbox_mask)
-        df_images.rename({"id": "image_id"}, axis=1, inplace=True)
+        df_images = df_images.rename({"id": "image_id"}, axis=1)
 
         # Merge the information from the JSON file
         df = pd.merge(df_images, df_annotation, on="image_id", how="outer")
         df["path"] = "turtles-data" + os.path.sep + "data" + os.path.sep + df["file_name"].str.replace("/", os.path.sep)
         df = df.drop(["id", "file_name", "date", "width", "height", "year"], axis=1)
-        df.rename({"split_closed": "split", "clarity": "image_quality", "timestamp": "date"}, axis=1, inplace=True)
+        df = df.rename({"split_closed": "split", "clarity": "image_quality", "timestamp": "date"}, axis=1)
 
         df["image_id"] = range(1, len(df) + 1)
         df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
@@ -189,6 +189,6 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         df["date"] = date.dt.strftime("%Y-%m-%d %H:%M:%S")
 
         # Finalize the dataframe
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
         df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

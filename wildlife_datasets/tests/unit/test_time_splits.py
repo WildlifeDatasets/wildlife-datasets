@@ -127,7 +127,8 @@ class TestTimeSplits(unittest.TestCase):
         features = np.array([[100.0], [0.0], [99.0], [0.01], [10.0], [10.01]])
         splitter = splits.TimeProportionSplit(0.5)
 
-        clusters = splitter.compute_clusters(df, features, eps_min=0.1, eps_max=0.1)
+        with self.assertWarnsRegex(UserWarning, "images without a date"):
+            clusters = splitter.compute_clusters(df, features, eps_min=0.1, eps_max=0.1)
 
         np.testing.assert_array_equal(clusters, [0, 0, 1, 1])
 

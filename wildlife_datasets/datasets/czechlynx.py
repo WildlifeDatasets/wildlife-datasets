@@ -87,7 +87,7 @@ class CzechLynx(DownloadKaggle, WildlifeDataset):
         df["identity"] = df["unique_name"]
         idx = ~df["date"].isnull()
         df.loc[idx, "date"] = df.loc[idx, "date"].apply(lambda x: str(x)[6:10] + "-" + str(x)[3:5] + "-" + str(x)[:2])
-        df.drop(columns=["unique_name"], inplace=True)
+        df = df.drop(columns=["unique_name"])
 
         # Use the selected split as the default split and keep all splits
         split_columns = {
@@ -209,14 +209,7 @@ class CzechLynxv2(CzechLynx):
         df["split"] = df[split]
         df["segmentation"] = df["mask"].apply(parse_bbox_mask)
         df["keypoints"] = df["pose"].apply(parse_bbox_mask)
-        df.drop(
-            columns=[
-                "unique_name",
-                "mask",
-                "pose",
-            ],
-            inplace=True,
-        )
+        df = df.drop(columns=["unique_name", "mask", "pose"])
         df = df.rename(columns=split_columns)
         df = df.rename(columns={"encounter": "encounter_id", "trap_id": "capture_device"})
 

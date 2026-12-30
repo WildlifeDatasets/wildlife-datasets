@@ -102,7 +102,7 @@ class WildlifeDatasetWildMe(WildlifeDataset):
 
         # Remove superficial columns
         df = df.drop(["image_id", "file_name", "supercategory", "category_id"], axis=1)
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
         if "date" in df.columns:
             df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
