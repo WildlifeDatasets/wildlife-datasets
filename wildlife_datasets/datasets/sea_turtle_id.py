@@ -53,7 +53,7 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Bounding box of the selected category.
-                - date (str): Capture date.
+                - date (str): Capture date and time.
                 - orientation (str): Orientation of the head or turtle (left, right, top, topleft, topright, front or below); location of the flipper for `category_name="flipper"`.
                 - segmentation (dict): Segmentation mask in the RLE format.
                 - split (str): Closed-set split (train, valid or test).
@@ -100,9 +100,8 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         # Merge the information from the JSON file
         df = pd.merge(df_images, df_annotation, on="image_id", how="outer")
         df["path"] = "turtles-data" + os.path.sep + "data" + os.path.sep + df["file_name"].str.replace("/", os.path.sep)
-        df = df.drop(["id", "file_name", "timestamp", "width", "height", "year"], axis=1)
-        df.rename({"split_closed": "split", "clarity": "image_quality"}, axis=1, inplace=True)
-        df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
+        df = df.drop(["id", "file_name", "date", "width", "height", "year"], axis=1)
+        df.rename({"split_closed": "split", "clarity": "image_quality", "timestamp": "date"}, axis=1, inplace=True)
 
         df["image_id"] = range(1, len(df) + 1)
         return self.finalize_catalogue(df)

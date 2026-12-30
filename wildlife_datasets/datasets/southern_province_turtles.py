@@ -47,6 +47,7 @@ class SouthernProvinceTurtles(DownloadKaggle, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - orientation (str): Side of the turtle (left or right).
+                - date (str): Capture date.
                 - daytime (str): Time of the capture (day or night).
                 - bbox (list[float]): Bounding box, only if present in the annotation file.
         """
@@ -54,12 +55,15 @@ class SouthernProvinceTurtles(DownloadKaggle, WildlifeDataset):
         file_name = os.path.join(root, "annotations.csv")
         data = pd.read_csv(file_name)
 
+        date = pd.to_datetime(data["date"], format="%Y-%m-%d")
+
         df = pd.DataFrame(
             {
                 "image_id": range(len(data)),
                 "path": "data" + os.path.sep + data["image_name"],
                 "identity": data["identity"],
                 "orientation": data["orientation"],
+                "date": date.dt.strftime("%Y-%m-%d"),
                 "daytime": data["daytime"],
             }
         )

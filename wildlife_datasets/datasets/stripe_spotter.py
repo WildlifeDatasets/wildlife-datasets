@@ -83,7 +83,7 @@ class StripeSpotter(WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
-                - date (str): Sighting date.
+                - date (str): Sighting date and time (precise to minutes).
                 - orientation (str): Flank of the zebra (left or right).
                 - image_quality (int): Quality of the image (1 = best, 4 = bad).
         """
@@ -109,7 +109,7 @@ class StripeSpotter(WildlifeDataset):
                 "bbox": pd.Series([[int(a) for a in b.split(" ")] for b in data["roi"]]),
                 "orientation": data["flank"],
                 "image_quality": data["photo_quality"].map({"best": 1, "good": 2, "ok": 3, "bad": 4}),
-                "date": data["sighting_date"],
+                "date": data["sighting_date"] + " " + data["sighting_time"] + ":00",
             }
         )
         return self.finalize_catalogue(df)
