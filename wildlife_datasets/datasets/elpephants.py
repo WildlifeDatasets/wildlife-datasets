@@ -59,6 +59,7 @@ class ELPephants(WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - date (str): Capture date and time extracted from the image metadata. If they do not
                     agree with the month in the file name, it is the first day of that month at 00:00:00.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Side of the elephant (left, right, front).
                 - split (str): Original split (train, test).
         """
@@ -98,6 +99,7 @@ class ELPephants(WildlifeDataset):
             df["split"] = data["file"].apply(lambda x: utils.get_split(x, data_train, data_test))
 
         # Finalize the dataframe
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
     def extract_identity(self, x):

@@ -543,6 +543,41 @@ def get_encounter_id(identity: pd.Series, video: pd.Series, unknown_name: str = 
     return encounter_id.reindex(df.index).astype("Int64")
 
 
+def get_encounter_id_from_date(
+    identity: pd.Series,
+    date: pd.Series,
+    unknown_name: str = "unknown",
+    max_gap: str = "30min",
+) -> pd.Series:
+    """Creates encounter ids based on the time between images of the same individual.
+
+    A new encounter starts when the previous image of the individual is older than `max_gap`.
+    The time 00:00:00 is understood as an unknown time.
+
+    Args:
+        identity (pd.Series): Identities of the individuals.
+        date (pd.Series): Capture dates and times with the same index as `identity`.
+        unknown_name (str, optional): Name of the unknown class.
+        max_gap (str, optional): Maximal time between two consecutive images of one encounter.
+
+    Returns:
+        Integer encounter ids, missing for unknown identities and missing times.
+    """
+
+    df = pd.DataFrame({"identity": identity.to_numpy(), "date": pd.to_datetime(date).to_numpy()})
+    has_time = df["date"].notnull() & (df["date"] != df["date"].dt.normalize())
+    known = df["identity"].notnull() & (df["identity"] != unknown_name)
+    df_known = df[known & has_time].sort_values(["identity", "date"])
+
+    new_identity = df_known["identity"] != df_known["identity"].shift()
+    long_gap = df_known["date"].diff() > pd.Timedelta(max_gap)
+    encounter_id = (new_identity | long_gap).cumsum() - 1
+
+    encounter_id = encounter_id.reindex(df.index).astype("Int64")
+    encounter_id.index = identity.index
+    return encounter_id
+
+
 def find_corrupted_images(root: str) -> list[str]:
     images = find_images(root)
     names = images["path"].str.cat(images["file"], sep=os.path.sep)

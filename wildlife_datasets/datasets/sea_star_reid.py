@@ -48,7 +48,7 @@ class SeaStarReID2023(DownloadURL, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture date and time read from the image metadata.
-                - encounter_id (int): Identifier of the individual within one day.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - species (str): Species (Anthenea australiae or Asteria rubens).
         """
         root = self.get_root()
@@ -68,5 +68,5 @@ class SeaStarReID2023(DownloadURL, WildlifeDataset):
                 "date": date,
             }
         )
-        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"].str[:10], self.unknown_name)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

@@ -51,7 +51,7 @@ class Cows2021(DownloadURL, WildlifeDataset):
                 - identity (int): Individual cow identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture timestamp extracted from the file name.
-                - encounter_id (int): Identifier of the individual within one day.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
         """
         # Find all images in root
         root = self.get_root()
@@ -72,7 +72,7 @@ class Cows2021(DownloadURL, WildlifeDataset):
             }
         )
         df["date"] = df["path"].apply(lambda x: self.extract_date(x))
-        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"].str[:10], self.unknown_name)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
     def extract_date(self, x):
@@ -98,5 +98,5 @@ class Cows2021v2(Cows2021):
         df = self.fix_labels_replace_images(df, replace_identity2)
 
         # The encounters depend on the identities
-        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"].str[:10], self.unknown_name)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return df

@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.utils import parse_bbox_mask
 from .core.wildlife_dataset import WildlifeDataset
@@ -54,6 +55,7 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Bounding box of the selected category.
                 - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Orientation of the head or turtle (left, right, top, topleft, topright, front or below); location of the flipper for `category_name="flipper"`.
                 - segmentation (dict): Segmentation mask in the RLE format.
                 - split (str): Closed-set split (train, valid or test).
@@ -104,6 +106,7 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         df.rename({"split_closed": "split", "clarity": "image_quality", "timestamp": "date"}, axis=1, inplace=True)
 
         df["image_id"] = range(1, len(df) + 1)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
 
@@ -146,6 +149,7 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Position of the head (left, right, top, topleft, topright, front or below).
         """
         root = self.get_root()
@@ -186,4 +190,5 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
 
         # Finalize the dataframe
         df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

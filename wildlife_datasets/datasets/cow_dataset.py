@@ -56,6 +56,7 @@ class CowDataset(DownloadURL, WildlifeDataset):
                 - identity (int): Individual cow identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture date and time extracted from the image metadata.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
         """
         # Find all images in root
         root = self.get_root()
@@ -73,4 +74,5 @@ class CowDataset(DownloadURL, WildlifeDataset):
                 "date": date,
             }
         )
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
