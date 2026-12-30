@@ -197,7 +197,7 @@ def add_keypoint_annotations(data: pd.DataFrame, root: str) -> pd.DataFrame:
     data = data.copy()
     data["basename"] = data["image"].apply(normalize_basename)
     data = data.merge(annotations, on="basename", how="left")
-    data.drop(columns=["basename"], inplace=True)
+    data = data.drop(columns=["basename"])
 
     has_keypoints_5 = data["keypoints_5"].apply(lambda value: isinstance(value, list))
     has_keypoints_13 = data["keypoints_13"].apply(lambda value: isinstance(value, list))
