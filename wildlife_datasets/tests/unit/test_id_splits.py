@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from wildlife_datasets import splits
 from wildlife_datasets.datasets import IPanda50, MacaqueFaces
@@ -107,6 +108,36 @@ class TestIdSplits(unittest.TestCase):
 
                 expected_value = (1 - ratio_train) * len(df_red)
                 self.assertAlmostEqual(len(df_test), expected_value, delta=expected_value * tol)
+
+    def test_unused_categories_are_not_held_out(self):
+        df = pd.DataFrame(
+            {
+                "identity": pd.Categorical(["A", "A", "B", "B", "unknown", "C"]),
+                "date": ["2020-01-01", "2020-01-02"] * 2 + ["2020-01-03", None],
+            }
+        )
+        for splitter in (
+            splits.OpenSetSplit(0.5, n_class_test=1),
+            splits.DisjointSetSplit(n_class_test=1),
+            splits.TimeProportionOpenSetSplit(0.5, n_class_test=1, seed=9),
+        ):
+            with self.subTest(splitter=type(splitter).__name__):
+                train, test = splitter.split(df)[0]
+                held_out = set(df.loc[test, "identity"]) - set(df.loc[train, "identity"])
+                self.assertEqual(len(held_out), 1)
+                self.assertNotIn("unknown", held_out)
+        self.assertEqual(len(df["identity"].cat.categories), 4)
+
+    def test_no_identities_after_filtering(self):
+        df = pd.DataFrame({"identity": pd.Categorical(["unknown"]), "date": ["2020-01-01"]})
+        for splitter in (
+            splits.OpenSetSplit(0.5, ratio_class_test=0.2),
+            splits.DisjointSetSplit(ratio_class_test=0.2),
+            splits.TimeProportionOpenSetSplit(0.5, ratio_class_test=0.2),
+        ):
+            with self.subTest(splitter=type(splitter).__name__):
+                train, test = splitter.split(df)[0]
+                self.assertEqual(len(train) + len(test), 0)
 
     def test_open_set1(self):
         ratio_train = 0.5

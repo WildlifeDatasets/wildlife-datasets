@@ -42,8 +42,10 @@ class BalancedSplit:
             Modified dataframe of the data.
         """
 
-        df = df.copy()
-        df = df[df[self.col_label] != self.identity_skip]
+        df = df[df[self.col_label] != self.identity_skip].copy()
+        # value_counts includes unused categories, which could be selected as test-only identities.
+        if isinstance(df[self.col_label].dtype, pd.CategoricalDtype):
+            df[self.col_label] = df[self.col_label].cat.remove_unused_categories()
         return df
 
     def initialize_lcg(self) -> Lcg:

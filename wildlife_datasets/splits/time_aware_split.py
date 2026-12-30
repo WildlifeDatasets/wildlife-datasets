@@ -25,12 +25,8 @@ class TimeAwareSplit(BalancedSplit):
         if "date" not in df.columns:
             raise ValueError("Dataframe df does not contain column date.")
 
-        # Remove identities to be skipped
-        df = df.copy()
-        df = df[df[self.col_label] != self.identity_skip]
-
-        # Removes entries without dates
-        df = df[~df["date"].isnull()]
+        # Drop missing dates first so identities with no dated observations are also removed.
+        df = super().modify_df(df.dropna(subset=["date"]))
 
         # Convert date to datetime format (from possibly strings) and drop hours
         df["date"] = pd.to_datetime(df["date"]).apply(lambda x: x.date())
@@ -149,7 +145,7 @@ class TimeProportionOpenSetSplit(TimeAwareSplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 
