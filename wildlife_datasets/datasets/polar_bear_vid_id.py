@@ -49,6 +49,7 @@ class PolarBearVidID(DownloadURL, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - video (str): Identifier of the video.
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
                 - capture_device (str): Camera identifier (C01, C02, C03).
                 - gender (str): Sex of the individual (female, male).
                 - birth (int): Year of birth of the individual.
@@ -70,6 +71,7 @@ class PolarBearVidID(DownloadURL, WildlifeDataset):
             }
         )
         df = pd.merge(df, metadata, on="id", how="left")
-        df.rename({"name": "identity", "sex": "gender", "zoo": "location"}, axis=1, inplace=True)
+        df = df.rename({"name": "identity", "sex": "gender", "zoo": "location"}, axis=1)
         df = df.drop(["id", "tracklets", "type"], axis=1)
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

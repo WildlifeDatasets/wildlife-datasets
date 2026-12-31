@@ -3,6 +3,7 @@ import os
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -54,6 +55,7 @@ class MacaqueFaces(DownloadURL, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Date when the image was taken (YYYY-MM-DD).
+                - encounter_id (int): Encounter identifier, one for each identity and date.
                 - category (str): Image category from the original metadata (Contrast, Expression, Good, Obscured, Random, Rotated).
         """
         # Load information about the dataset
@@ -76,4 +78,5 @@ class MacaqueFaces(DownloadURL, WildlifeDataset):
                 "category": data["Category"],
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

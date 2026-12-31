@@ -630,8 +630,8 @@ class WildlifeDataset:
         df = self.df if df is None else df
         if self.update_wrong_labels:
             df = self.fix_labels(df)
-        self.rename_column(df, "path", self.col_path)
-        self.rename_column(df, "identity", self.col_label)
+        df = self.rename_column(df, "path", self.col_path)
+        df = self.rename_column(df, "identity", self.col_label)
         self.check_required_columns(df)
         self.check_types_columns(df)
         df = self.reorder_df(df)
@@ -646,14 +646,15 @@ class WildlifeDataset:
             self.check_files_names(df[self.col_path])
         return df
 
-    def rename_column(self, df: pd.DataFrame, name_old, name_new):
+    def rename_column(self, df: pd.DataFrame, name_old: str, name_new: str) -> pd.DataFrame:
         if name_old != name_new:
             if name_new in df.columns:
                 raise ValueError(f"Column {name_old} already present in dataframe. Cannot rename {name_old} to it.")
             elif name_old not in df.columns:
                 raise ValueError(f"Column {name_new} not present in dataframe. Cannot rename it.")
             else:
-                return df.rename({name_old: name_new}, axis=1, inplace=True)
+                df = df.rename({name_old: name_new}, axis=1)
+        return df
 
     def check_required_columns(self, df: pd.DataFrame | None = None) -> None:
         """Check if all required columns are present.

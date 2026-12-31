@@ -125,7 +125,7 @@ Other columns describe the animal, the image, and the acquisition conditions.
     | `longitude` | `float` | Longitude of the acquisition location. |
     | `video` | `int` or `str` | Identifier of the source video. |
     | `frame_number` | `int` | Index of the frame within the source video. |
-    | `encounter_id` | `int` or `str` | Identifier of a sighting, encounter, or tracklet involving one individual. |
+    | `encounter_id` | `int` or `str` | Identifier of a sighting, encounter, or tracklet involving one individual. For some datasets with videos, it is generated as a unique combination of `identity` and `video`. |
 
 ## Dataset-level summary
 

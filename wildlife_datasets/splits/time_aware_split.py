@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -11,6 +13,7 @@ class TimeAwareSplit(BalancedSplit):
         """Prepares dataframe for splits.
 
         Removes identities specified in `self.identity_skip` (usually unknown identities).
+        Removes missing identities and missing dates.
         Convert the `date` column into a unified format.
         Add the `year` column.
 
@@ -25,8 +28,19 @@ class TimeAwareSplit(BalancedSplit):
         if "date" not in df.columns:
             raise ValueError("Dataframe df does not contain column date.")
 
-        # Drop missing dates first so identities with no dated observations are also removed.
-        df = super().modify_df(df.dropna(subset=["date"]))
+        # Remove missing identities and identities to be skipped
+        df = super().modify_df(df)
+
+        # Removes entries without dates
+        missing = df["date"].isnull()
+        n_missing = missing.sum()
+        if n_missing > 0:
+            warnings.warn(f"Removed {n_missing} of {len(df)} images without a date. They are in no set of the split.")
+        df = df[~missing].copy()
+
+        # Identities with no dated images are now unused categories
+        if isinstance(df[self.col_label].dtype, pd.CategoricalDtype):
+            df[self.col_label] = df[self.col_label].cat.remove_unused_categories()
 
         # Convert date to datetime format (from possibly strings) and drop hours
         df["date"] = pd.to_datetime(df["date"]).apply(lambda x: x.date())

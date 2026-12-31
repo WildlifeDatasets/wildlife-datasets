@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.utils import parse_bbox_mask
 from .core.wildlife_dataset import WildlifeDataset
@@ -53,7 +54,8 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Bounding box of the selected category.
-                - date (str): Capture date.
+                - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Orientation of the head or turtle (left, right, top, topleft, topright, front or below); location of the flipper for `category_name="flipper"`.
                 - segmentation (dict): Segmentation mask in the RLE format.
                 - split (str): Closed-set split (train, valid or test).
@@ -95,16 +97,16 @@ class SeaTurtleID2022(DownloadKaggle, WildlifeDataset):
         df_annotation = pd.DataFrame([create_dict(i) for i in data["annotations"] if i["category_id"] == category_id])
         idx_bbox = ~df_annotation["bbox"].isnull()
         df_annotation.loc[idx_bbox, "bbox"] = df_annotation.loc[idx_bbox, "bbox"].apply(parse_bbox_mask)
-        df_images.rename({"id": "image_id"}, axis=1, inplace=True)
+        df_images = df_images.rename({"id": "image_id"}, axis=1)
 
         # Merge the information from the JSON file
         df = pd.merge(df_images, df_annotation, on="image_id", how="outer")
         df["path"] = "turtles-data" + os.path.sep + "data" + os.path.sep + df["file_name"].str.replace("/", os.path.sep)
-        df = df.drop(["id", "file_name", "timestamp", "width", "height", "year"], axis=1)
-        df.rename({"split_closed": "split", "clarity": "image_quality"}, axis=1, inplace=True)
-        df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
+        df = df.drop(["id", "file_name", "date", "width", "height", "year"], axis=1)
+        df = df.rename({"split_closed": "split", "clarity": "image_quality", "timestamp": "date"}, axis=1)
 
         df["image_id"] = range(1, len(df) + 1)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
 
@@ -129,7 +131,7 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": True,
-        "span": "9 years",
+        "span": "11.2 years",
         "size": 425,
     }
     kaggle_url = "wildlifedatasets/seaturtleidheads"
@@ -146,7 +148,8 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
                 - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date.
+                - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Position of the head (left, right, top, topleft, topright, front or below).
         """
         root = self.get_root()
@@ -176,11 +179,16 @@ class SeaTurtleIDHeads(DownloadKaggle, WildlifeDataset):
         df_images = pd.DataFrame([create_dict2(i) for i in data["images"]])
 
         # Merge the information from the JSON file
-        df = pd.merge(df_annotation, df_images, on="image_id")
+        df = utils.merge_one_to_one(df_annotation, df_images, on="image_id")
         df["path"] = "images" + os.path.sep + df["identity"] + os.path.sep + df["file_name"]
         df = df.drop(["image_id", "file_name"], axis=1)
-        df["date"] = df["date"].apply(lambda x: x[:4] + "-" + x[5:7] + "-" + x[8:10])
+        # Some images have only the day, their time is set to 00:00:00
+        only_day = df["date"].str.len() == 10
+        df.loc[only_day, "date"] = df.loc[only_day, "date"] + " 00:00:00"
+        date = pd.to_datetime(df["date"], format="%Y:%m:%d %H:%M:%S")
+        df["date"] = date.dt.strftime("%Y-%m-%d %H:%M:%S")
 
         # Finalize the dataframe
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

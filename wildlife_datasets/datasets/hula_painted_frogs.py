@@ -3,6 +3,7 @@ import re
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -47,7 +48,7 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": True,
-        "span": "8 years",
+        "span": "11.6 years",
         "size": 7000,
         "description": "This dataset contains labeled and unlabeled images of the Hula painted frog (Latonia nigriventer), a critically endangered amphibian endemic to the Hula Valley, Israel, collected in the field across multiple observation dates to support automatic photo-identification and long-term population monitoring of the species. A subset of images was manually annotated with individual identities by domain experts, while a second subset has identities inferred using the method described in the associated publication, with individual numbering kept consistent between the two. In total, the dataset comprises 1,232 expert-labeled images, 1,691 images with inferred identities, and an additional 717 images not used in the paper's analyses, of which 314 carry expert-annotated identities and the remainder are unlabeled.",
     }
@@ -78,7 +79,8 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
                 - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Observation date.
+                - date (str): Observation month. The day is artificial (no letter -> 01, a -> 02, b -> 03).
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - inferred (float): identity prediction, when the true label is missing.
         """
 
@@ -90,11 +92,12 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
         extra = pd.read_csv(f"{root}/extra.csv")
         extra["path"] = "extra" + os.path.sep + extra["rel_path"].str.replace("/", os.path.sep)
 
-        df = pd.concat((labeled, unlabeled, extra))
+        df = pd.concat((labeled, unlabeled, extra), ignore_index=True)
         df["image_id"] = range(len(df))
         df["identity"] = df["label"].apply(lambda x: self.unknown_name if pd.isnull(x) else str(int(x)))
         df["date"] = df["date"].apply(get_date)
         df = df.drop(["rel_path", "label"], axis=1)
         df = df.rename({"Inferred": "inferred"}, axis=1)
 
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

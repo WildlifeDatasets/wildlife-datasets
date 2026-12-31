@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 from sklearn.cluster import DBSCAN
@@ -34,6 +36,7 @@ class BalancedSplit:
         """Prepares dataframe for splits.
 
         Removes identities specified in `self.identity_skip` (usually unknown identities).
+        Removes missing identities.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
@@ -42,7 +45,17 @@ class BalancedSplit:
             Modified dataframe of the data.
         """
 
-        df = df[df[self.col_label] != self.identity_skip].copy()
+        df = df[df[self.col_label] != self.identity_skip]
+
+        # Removes entries without identities
+        missing = df[self.col_label].isnull()
+        n_missing = missing.sum()
+        if n_missing > 0:
+            warnings.warn(
+                f"Removed {n_missing} of {len(df)} images with missing {self.col_label}. They are in no set of the split."
+            )
+        df = df[~missing].copy()
+
         # value_counts includes unused categories, which could be selected as test-only identities.
         if isinstance(df[self.col_label].dtype, pd.CategoricalDtype):
             df[self.col_label] = df[self.col_label].cat.remove_unused_categories()

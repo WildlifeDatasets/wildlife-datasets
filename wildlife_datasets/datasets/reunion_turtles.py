@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -28,7 +29,7 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": True,
-        "span": "4.2 years",
+        "span": "17 years",
         "size": 32,
         "description": "This dataset consists of photographs taken between 2007 and 2024 on Reunion Island, a French territory in the Indian Ocean (21°0'S, 55°30'E), whose shallow waters are known to be a development and foraging ground for green and hawksbill turtles. Photographs were taken by recreational divers as part of a citizen science programme with no specific associated protocols (no specific viewing angle or distance). Citizens shared their photographs whenever they wished with scientists for further analysis. All photographs are turtle head profiles taken during the same encounter and are stored in the TORSOOI database.",
         "processing": "Kaggle required",
@@ -49,6 +50,7 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture date (YYYY-MM-DD).
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - orientation (str): Side of the head (left, right).
                 - species (str): Species (Green, Hawksbill).
                 - id_code (np.ndarray): Flattened ID code of the scale pattern from the original metadata.
@@ -96,4 +98,5 @@ class ReunionTurtles(DownloadKaggle, WildlifeDataset):
                 "id_code": list(code),
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

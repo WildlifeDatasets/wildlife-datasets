@@ -11,6 +11,7 @@ import urllib.request
 import warnings
 from collections.abc import Sequence
 from contextlib import contextmanager
+from datetime import datetime
 
 import cv2
 import numpy as np
@@ -429,25 +430,37 @@ def get_split(x, data_train, data_test):
         return np.nan
 
 
-def get_image_date(path, shorten=True):
+def get_image_date(path: str, shorten: bool = True) -> str | None:
+    """Reads the capture time of an image from its EXIF.
+
+    The modification time (tag 306) is ignored because it changes when the image is edited.
+
+    Args:
+        path (str): Path to the image.
+        shorten (bool, optional): Whether to return only the day.
+
+    Returns:
+        Date as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`. None if there is no valid capture time.
+    """
     try:
-        exif = Image.open(path).getexif()
+        exif = Image.open(path).getexif().get_ifd(0x8769)
     except Exception:
-        return -1
+        return None
 
-    def clean_date(d):
-        if isinstance(d, bytes):
-            d = d.decode(errors="ignore")
-        if len(d) >= 10 and shorten:
-            d = d[:10].replace(":", "-")
-        return d
-
-    if exif:
-        for tag in (36867, 36868, 306):
-            date = exif.get(tag)
-            if date:
-                return clean_date(date)
-    return np.nan
+    for tag in (36867, 36868):
+        value = exif.get(tag)
+        if isinstance(value, bytes):
+            value = value.decode(errors="ignore")
+        if not isinstance(value, str):
+            continue
+        try:
+            date = datetime.strptime(value.strip("\x00 "), "%Y:%m:%d %H:%M:%S")
+        except ValueError:
+            continue
+        if shorten:
+            return date.strftime("%Y-%m-%d")
+        return date.strftime("%Y-%m-%d %H:%M:%S")
+    return None
 
 
 def yolo_to_pascalvoc(x_c, y_c, w, h, W, H):
@@ -510,6 +523,77 @@ def get_persistent_id(paths: pd.Series) -> pd.Series:
         raise ValueError("All entries are the same")
     idx = varying.index.min()
     return create_id(paths.str.split(os.path.sep).apply(lambda x: "/".join(x[idx:])))
+
+
+def merge_one_to_one(left: pd.DataFrame, right: pd.DataFrame, **kwargs) -> pd.DataFrame:
+    """Merges two dataframes and checks that no row was lost or repeated.
+
+    Args:
+        left (pd.DataFrame): The first dataframe.
+        right (pd.DataFrame): The second dataframe.
+        **kwargs: Arguments of `pd.merge` such as `on`.
+
+    Returns:
+        Merged dataframe with the same number of rows as both inputs.
+    """
+
+    df = pd.merge(left, right, how="inner", validate="one_to_one", **kwargs)
+    if len(df) != len(left) or len(df) != len(right):
+        raise ValueError(f"Rows were lost in a merge. Sizes: left {len(left)}, right {len(right)}, merged {len(df)}.")
+    return df
+
+
+def get_encounter_id(identity: pd.Series, video: pd.Series, unknown_name: str = "unknown") -> pd.Series:
+    """Creates encounter ids, one for each combination of identity and video.
+
+    Args:
+        identity (pd.Series): Identities of the individuals.
+        video (pd.Series): Video identifiers with the same index as `identity`.
+        unknown_name (str, optional): Name of the unknown class.
+
+    Returns:
+        Integer encounter ids, missing for unknown identities and missing videos.
+    """
+
+    df = pd.DataFrame({"identity": identity, "video": video})
+    known = df["identity"].notnull() & (df["identity"] != unknown_name) & df["video"].notnull()
+    encounter_id = df[known].groupby(["identity", "video"]).ngroup()
+    return encounter_id.reindex(df.index).astype("Int64")
+
+
+def get_encounter_id_from_date(
+    identity: pd.Series,
+    date: pd.Series,
+    unknown_name: str = "unknown",
+    max_gap: str = "30min",
+) -> pd.Series:
+    """Creates encounter ids based on the time between images of the same individual.
+
+    A new encounter starts when the previous image of the individual is older than `max_gap`.
+    The time 00:00:00 is understood as an unknown time.
+
+    Args:
+        identity (pd.Series): Identities of the individuals.
+        date (pd.Series): Capture dates and times with the same index as `identity`.
+        unknown_name (str, optional): Name of the unknown class.
+        max_gap (str, optional): Maximal time between two consecutive images of one encounter.
+
+    Returns:
+        Integer encounter ids, missing for unknown identities and missing times.
+    """
+
+    df = pd.DataFrame({"identity": identity.to_numpy(), "date": pd.to_datetime(date).to_numpy()})
+    has_time = df["date"].notnull() & (df["date"] != df["date"].dt.normalize())
+    known = df["identity"].notnull() & (df["identity"] != unknown_name)
+    df_known = df[known & has_time].sort_values(["identity", "date"])
+
+    new_identity = df_known["identity"] != df_known["identity"].shift()
+    long_gap = df_known["date"].diff() > pd.Timedelta(max_gap)
+    encounter_id = (new_identity | long_gap).cumsum() - 1
+
+    encounter_id = encounter_id.reindex(df.index).astype("Int64")
+    encounter_id.index = identity.index
+    return encounter_id
 
 
 def find_corrupted_images(root: str) -> list[str]:

@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -86,6 +87,7 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
                 - width_original (int): Original image width before resizing.
                 - height_original (int): Original image height before resizing.
                 - date (str): Observation timestamp.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - capture_device (str): Camera model.
                 - split_2017 ... split_2022 (str): Original yearly split roles.
                 - split_ood (str): Standardized out-of-distribution split.
@@ -112,4 +114,6 @@ class BrownBearHeads(DownloadKaggle, WildlifeDataset):
             df["species"] = "brown bear"
         df = df.drop(columns=["year"], errors="ignore").rename(columns={"camera": "capture_device"})
 
+        if "date" in df.columns:
+            df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

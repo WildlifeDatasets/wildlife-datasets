@@ -28,7 +28,7 @@ class CowDataset(DownloadURL, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "short",
+        "span": "3.3 months",
         "size": 4150,
         "description": "The dataset does not contain any description.",
     }
@@ -55,14 +55,15 @@ class CowDataset(DownloadURL, WildlifeDataset):
                 - image_id (str): Unique identifier of the image.
                 - identity (int): Individual cow identity label.
                 - path (str): Relative path to the image file.
-                - date (str): Capture date extracted from the image metadata.
+                - date (str): Capture date and time extracted from the image metadata.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
         """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
         folders = data["path"].str.split(os.path.sep, expand=True)
         path = data["path"] + os.path.sep + data["file"]
-        date = [utils.get_image_date(os.path.join(root, p)) for p in path]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
 
         # Finalize the dataframe
         df = pd.DataFrame(
@@ -73,4 +74,5 @@ class CowDataset(DownloadURL, WildlifeDataset):
                 "date": date,
             }
         )
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

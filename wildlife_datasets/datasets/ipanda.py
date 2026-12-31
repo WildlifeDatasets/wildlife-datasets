@@ -29,7 +29,7 @@ class IPanda50(WildlifeDataset):
         "clear_photos": True,
         "pose": "multiple",
         "unique_pattern": True,
-        "from_video": False,
+        "from_video": True,
         "cropped": True,
         "span": "unknown",
         "size": 929,
@@ -66,6 +66,9 @@ class IPanda50(WildlifeDataset):
                 - image_id (str): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
+                - video (str): Identifier of the video, missing if not in the file name.
+                - frame_number (int): Frame number within the video, missing if not in the file name.
+                - encounter_id (int): Identifier of the individual within the video, missing if the video is missing.
                 - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (two points per eye, e.g. left_eye_1, left_eye_2) to its (x, y) coordinates. NaN when eye labels are missing.
         """
         root = self.get_root()
@@ -132,7 +135,13 @@ class IPanda50(WildlifeDataset):
         id_changes = {}
         for _, df_row in df_changes.iterrows():
             id_changes[df_row["id_new"]] = df_row["id_old"]
-        df.replace(id_changes, inplace=True)
+        df = df.replace(id_changes)
+
+        # Extract video and frame from file names such as 30_v009_f000055.jpg, some files do not contain them
+        file_info = data["file"].str.extract(r"^(\d+_v\d+)_f(\d+)")
+        df["video"] = file_info[0]
+        df["frame_number"] = file_info[1].astype("Int64")
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
 
         # Finalize the dataframe
         return self.finalize_catalogue(df)

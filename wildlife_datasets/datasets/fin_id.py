@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -53,6 +54,7 @@ class FinID20(DownloadURL, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[float]): Fin bounding box. Automatic use via `view="bbox"`.
                 - date (str): Anonymized (shifted) date of the image.
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - keypoints (dict[str, tuple[float, float]]): Mapping from keypoint name (eye) to its (x, y) coordinates.
                 - orientation (str): Side of the fin (left or right).
                 - species (str): Species name (killer whale).
@@ -105,6 +107,7 @@ class FinID20(DownloadURL, WildlifeDataset):
 
         df = pd.merge(df, metadata, on="file_name", how="left")
         df = df.drop(columns=["file_name"])
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
     @staticmethod

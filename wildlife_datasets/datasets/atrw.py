@@ -124,7 +124,7 @@ class ATRW(WildlifeDataset):
         # Finalize the dataframe
         df = pd.concat([df_train, df_test1, df_test2])
         df["id"] = utils.create_id(df["id"].astype(str))
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
         return self.finalize_catalogue(df)
 
     def _load_train(self) -> pd.DataFrame:
@@ -169,7 +169,7 @@ class ATRW(WildlifeDataset):
         ids["split"] = "test"
         ids = pd.merge(ids, identity, left_on="id", right_on="imgid", how="left")
         ids = ids.drop(["query", "imgid"], axis=1)
-        ids.rename(columns={"entityid": "identity"}, inplace=True)
+        ids = ids.rename(columns={"entityid": "identity"})
 
         # Load keypoints for the test part of the dataset
         with open(os.path.join(root, "atrw_anno_reid_test", "reid_keypoints_test.json")) as file:
@@ -260,5 +260,5 @@ class ATRWv2(ATRW):
         # Finalize the dataframe
         df = pd.concat([df_train, df_test])
         df["id"] = utils.create_id(df["id"].astype(str))
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
         return self.finalize_catalogue(df)

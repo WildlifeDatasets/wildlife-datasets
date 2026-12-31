@@ -2,6 +2,7 @@ import os
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -27,7 +28,7 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "2.5 years",
+        "span": "6 years",
         "size": 826,
         "description": "See the description in [SeaTurtleID2022](#seaturtleid2022).",
         "processing": "Kaggle required",
@@ -49,12 +50,13 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture date.
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
                 - orientation (str): Side of the turtle (left or right).
         """
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "annotations.csv"))
         bbox = pd.read_csv(os.path.join(root, "bbox.csv"))
-        data = pd.merge(data, bbox, left_on="path", right_on="image_name")
+        data = utils.merge_one_to_one(data, bbox, left_on="path", right_on="image_name")
 
         dates = data["date"].str.split("_")
         dates = dates.apply(lambda x: x[2] + "-" + x[1] + "-" + x[0])
@@ -68,4 +70,5 @@ class ZakynthosTurtles(DownloadKaggle, WildlifeDataset):
                 "bbox": data[["bbox_x", "bbox_y", "bbox_width", "bbox_height"]].values.tolist(),
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

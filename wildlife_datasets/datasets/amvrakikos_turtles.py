@@ -28,7 +28,7 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "4.4 years",
+        "span": "8.1 years",
         "size": 1870,
         "description": "This dataset consists of photographs of Mediterranean loggerhead sea turtles taken at Amvrakikos Gulf, Greece (39°02'N, 21°06'E) which is wellknown foraging site for adult and juvenile turtles. Photographs were collected as part of a long-term capture-mark-recapture project conducted by ARCHELON, the Sea Turtle Protection Society of Greece. Turtles were captured from a boat using the sea turtle rodeo technique and among other data collected, photographs of the head sides were taken while the animal was on the boat. In all photographs, either the whole side of the head was fully shaded or fully illuminated by the sun. All photographs in this dataset were taken during the summer months (June-August) between 2014 and 2022, using a selection of different digital cameras of varying optical resolution.",
         "processing": "Kaggle required",
@@ -49,7 +49,8 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
                 - identity (int): Individual turtle identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
-                - date (str): Capture date extracted from the image metadata.
+                - date (str): Capture date and time extracted from the image metadata.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Side of the turtle visible in the image (left or right).
         """
         root = self.get_root()
@@ -60,7 +61,7 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
         bbox = data[columns_bbox].to_numpy()
         bbox = pd.Series(list(bbox))
         path = "images" + os.path.sep + data["image_name"]
-        date = [utils.get_image_date(os.path.join(root, p)) for p in path]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
 
         # Finalize the dataframe
         df = pd.DataFrame(
@@ -75,4 +76,5 @@ class AmvrakikosTurtles(DownloadKaggle, WildlifeDataset):
         )
         df = df[df["orientation"] != "top"]
         df["image_id"] = range(len(df))
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)

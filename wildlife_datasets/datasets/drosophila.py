@@ -95,6 +95,7 @@ class Drosophila(DownloadURL, WildlifeDataset):
                 - split (str): Original split (train, val).
                 - video (str): Video identifier (week, day and video number).
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         # Find all images in root
         root = self.get_root()
@@ -128,5 +129,6 @@ class Drosophila(DownloadURL, WildlifeDataset):
 
         # Finalize the dataframe
         df = data.drop(["file"], axis=1)
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

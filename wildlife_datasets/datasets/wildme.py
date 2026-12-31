@@ -36,6 +36,7 @@ class WildlifeDatasetWildMe(WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box in the [x, y, w, h] format.
                 - date (str): Capture date and time. Dropped if missing for all images.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Viewpoint of the animal (e.g. left, frontright).
                 - segmentation (list[float]): Segmentation polygon. NaN when it is equal to the bounding box. Dropped if missing for all annotations.
                 - species (str): Species name.
@@ -101,7 +102,9 @@ class WildlifeDatasetWildMe(WildlifeDataset):
 
         # Remove superficial columns
         df = df.drop(["image_id", "file_name", "supercategory", "category_id"], axis=1)
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
+        if "date" in df.columns:
+            df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
 
@@ -146,6 +149,7 @@ class BelugaID(DownloadURL, WildlifeDatasetWildMe):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture timestamp.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Viewpoint of the animal.
                 - species (str): Species of the animal.
         """
@@ -168,6 +172,7 @@ class BelugaIDv2(BelugaID):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box (only for the train part).
                 - date (str): Capture timestamp.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Viewpoint of the animal.
                 - species (str): Species of the animal.
                 - split (str): Split (train for original data, test for the new data).
@@ -203,6 +208,7 @@ class BelugaIDv2(BelugaID):
 
         # Finalize the dataframe
         df = pd.concat((df_train, df_test)).reset_index(drop=True)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
 
@@ -245,6 +251,7 @@ class GiraffeZebraID(DownloadURL, WildlifeDatasetWildMe):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box in the [x, y, w, h] format.
                 - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Viewpoint of the animal (e.g. left, frontright, back).
                 - segmentation (list[int]): Segmentation polygon. NaN when it is equal to the bounding box.
                 - species (str): Species name (giraffe_masai, zebra_plains).
@@ -357,7 +364,7 @@ class WhaleSharkID(DownloadURL, WildlifeDatasetWildMe):
         "unique_pattern": True,
         "from_video": False,
         "cropped": False,
-        "span": "5.2 years",
+        "span": "5.4 years",
         "size": 6466,
         "description": "WhaleSharkID contains images of whale sharks and represents a collaborative effort based on the data collection and population modeling efforts conducted at Ningaloo Marine Park in Western Australia from 1995 to 2008. Images are annotated with bounding boxes around each visible whale shark and viewpoints.",
     }
@@ -378,6 +385,7 @@ class WhaleSharkID(DownloadURL, WildlifeDatasetWildMe):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture date and time.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - orientation (str): Viewpoint of the animal (left, right or back).
                 - species (str): Species name.
         """

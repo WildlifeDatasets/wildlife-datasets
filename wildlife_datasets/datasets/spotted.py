@@ -106,6 +106,7 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
                 - original_identity (str): Original folder name of some unknown individuals.
                 - capture_device (str): Camera identifier parsed from the file name.
                 - date (str): Capture date and time parsed from the file name.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
                 - split (str): Time-aware 80/20 split (train or test), missing for unknown individuals.
         """
         root = self.get_root()
@@ -126,7 +127,11 @@ class _SpottedDataset(_DownloadHuggingFaceArchive, WildlifeDataset):
             records.append(record)
 
         df = pd.DataFrame(records).sort_values("path").reset_index(drop=True)
+        # One camera did not have its clock set and shows 2014 instead of 2021
+        wrong_date = df["date"].str.startswith("2014")
+        df.loc[wrong_date, "date"] = None
         self._add_time_aware_split(df)
+        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
     def _add_time_aware_split(self, df: pd.DataFrame) -> None:

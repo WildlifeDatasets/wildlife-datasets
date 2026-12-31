@@ -49,6 +49,7 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
                 - path (str): Relative path to the image file.
                 - video (str): Identifier of the source video.
                 - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         # Find all images in root
         root = self.get_root()
@@ -65,4 +66,5 @@ class AerialCattle2017(DownloadURL, WildlifeDataset):
                 "frame_number": data["file"].str.split(".", expand=True)[0].astype(int),
             }
         )
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

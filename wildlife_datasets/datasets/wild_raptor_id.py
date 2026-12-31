@@ -28,7 +28,7 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
         "unique_pattern": False,
         "from_video": True,
         "cropped": True,
-        "span": "1 month",
+        "span": "13 days",
         "size": 2600,
         "description": "The dataset was gathered using the DS-2TD91LY-AFG model PTZ camera, which can detect subjects up to 6.7 km away, making it well-suited for monitoring white-tailed eagles across wide regions. The camera provides a resolution of 1920×1080 pixels and supports multiple encoding options such as H.264, H.265, Smart264, Smart265, and MJPEG, ensuring high-quality and efficient video recording. In December 2022, a total of 131 video clips were captured, featuring 47 distinct white-tailed eagles, forming a comprehensive dataset for testing and refining the identification model. The authors proposed multiple splits based on a video-level partitioning approach.",
     }
@@ -49,6 +49,7 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
                 - date (str): Capture date and time parsed from the file name.
                 - video (str): Identifier of the video.
                 - frame_number (int): Index of the frame in the video.
+                - encounter_id (int): Identifier of the individual within the video.
         """
         root = self.get_root()
         data = utils.find_images(root)
@@ -82,4 +83,5 @@ class WildRaptorID(DownloadURL, WildlifeDataset):
         data["image_id"] = data["identity"] + "_" + file
         data["path"] = data["path"] + os.path.sep + data["file"]
         data = data.drop(["file", "file_size"], axis=1)
+        data["encounter_id"] = utils.get_encounter_id(data["identity"], data["video"], self.unknown_name)
         return self.finalize_catalogue(data)

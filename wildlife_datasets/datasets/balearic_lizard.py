@@ -3,6 +3,7 @@ import textwrap
 
 import pandas as pd
 
+from .core import utils
 from .core.downloads import DownloadKaggle
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -55,6 +56,7 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
                 - identity (str): Identity of the depicted individual animal. If unknown, standardized to the framework’s unknown label.
                 - path (str): Relative path to the image file.
                 - date (str): Observation date.
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
         """
 
         # Load metadata
@@ -66,6 +68,7 @@ class BalearicLizard(DownloadKaggle, WildlifeDataset):
         df["image_id"] = range(len(df))
         df["path"] = "images" + os.path.sep + df["path"].str[12:]  # Strip data/images/
 
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
 
 
