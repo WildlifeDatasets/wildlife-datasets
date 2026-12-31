@@ -296,7 +296,7 @@ def _vector(value: Sequence[float] | np.ndarray | str | None, length: int) -> np
     if value is None or value is pd.NA:
         return None
     if isinstance(value, str):
-        value = json.loads(value)
+        value = parse_bbox_mask(value)
     values = np.asarray(value, dtype=float)
     return values if values.shape == (length,) and np.isfinite(values).all() else None
 

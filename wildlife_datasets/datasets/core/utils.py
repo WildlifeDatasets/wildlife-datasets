@@ -2,8 +2,10 @@ import ast
 import hashlib
 import http.client
 import io
+import json
 import logging
 import os
+import re
 import shutil
 import time
 import urllib.error
@@ -500,6 +502,11 @@ def parse_bbox_mask(x):
     try:
         return ast.literal_eval(x)
     except (ValueError, SyntaxError):
+        pass
+    # Missing values are saved as nan, which only json can parse (as NaN)
+    try:
+        return json.loads(re.sub(r"\bnan\b", "NaN", x))
+    except ValueError:
         raise ValueError(f"Invalid bbox or mask value: {x}")
 
 
