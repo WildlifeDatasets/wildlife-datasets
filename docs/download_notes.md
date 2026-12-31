@@ -71,7 +71,7 @@ datasets.ELPephants.extract("data/ELPephants")
 
 Go to the [competition website](https://www.kaggle.com/competitions/happy-whale-and-dolphin), the Data tab and agree with terms.
 
-### HumpbackWhale
+### HumpbackWhaleID
 
 Go to the [competition website](https://www.kaggle.com/competitions/humpback-whale-identification), the Data tab and agree with terms.
 

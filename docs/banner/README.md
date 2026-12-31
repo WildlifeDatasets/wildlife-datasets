@@ -21,7 +21,7 @@ python docs/banner/make_thumbs.py
 
 | Thumbnail | Dataset | Licence |
 |---|---|---|
-| turtle | [SeaTurtleIDHeads](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#seaturtleidheads) | [Other](https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads) |
+| turtle | [SeaTurtleIDHeads](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#seaturtleid2022) | [Other](https://www.kaggle.com/datasets/wildlifedatasets/seaturtleidheads) |
 | tiger | [ATRW](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#atrw) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | giraffe | [GiraffeZebraID](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#giraffezebraid) | [CDLA-Permissive](https://cdla.dev/permissive-1-0/) |
 | lynx | [CzechLynx](https://wildlifedatasets.github.io/wildlife-datasets/datasets/#czechlynx) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |

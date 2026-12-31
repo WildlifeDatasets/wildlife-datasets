@@ -36,6 +36,12 @@ plugins:
       redirect_maps:
         preprocessing.md: download_notes.md
         downloads.md: download_notes.md
+        tutorial_datasets.md: getting_started.md
+        tutorial_splits.md: splits.md
+        wildlife_dataset.md: loading_datasets.md
+        dataframe.md: dataset_format.md
+        recommended.md: choosing_datasets.md
+        methods.md: wildlife_tools.md
 
 hooks:
   - docs/scripts/hooks.py
