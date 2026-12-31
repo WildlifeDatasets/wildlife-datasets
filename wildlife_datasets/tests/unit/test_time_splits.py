@@ -128,6 +128,73 @@ class TestTimeSplits(unittest.TestCase):
 
         self.assertCountEqual([*train, *test], [5, 8])
 
+    def test_encounter_proportion(self):
+        # No dates, encounters are not sorted and B has only one encounter.
+        df = pd.DataFrame(
+            {
+                "identity": ["A", "A", "A", "A", "A", "A", "B", "B"],
+                "encounter_id": [3, 1, 2, 3, 4, 1, 5, 5],
+            },
+            index=[21, 14, 8, 6, 3, 29, 40, 41],
+        )
+
+        idx_train, idx_test = splits.EncounterProportionSplit().split(df)[0]
+        self.assertCountEqual(idx_train, [14, 29, 8, 40, 41])
+        self.assertCountEqual(idx_test, [21, 6, 3])
+
+        idx_train, idx_test = splits.EncounterProportionSplit(0.75).split(df)[0]
+        self.assertCountEqual(idx_train, [14, 29, 8, 21, 6, 40, 41])
+        self.assertCountEqual(idx_test, [3])
+
+    def test_encounter_proportion_missing(self):
+        # Unknown individuals and missing encounters are ignored, C has no encounter at all.
+        df = pd.DataFrame(
+            {
+                "identity": pd.Categorical(["A", "A", "A", "unknown", "C"]),
+                "encounter_id": pd.array([0, 1, None, 2, None], dtype="Int64"),
+            },
+            index=[10, 11, 12, 13, 14],
+        )
+        splitter = splits.EncounterProportionSplit()
+        with self.assertWarnsRegex(UserWarning, "Removed 2 of 4 images without a encounter_id"):
+            idx_train, idx_test = splitter.split(df)[0]
+
+        self.assertEqual(idx_train.tolist(), [10])
+        self.assertEqual(idx_test.tolist(), [11])
+        self.assertRaises(ValueError, splitter.split, df.drop(columns="encounter_id"))
+
+    def test_encounter_proportion_same_as_time(self):
+        # Encounters numbered by days give the same split as the dates.
+        for dataset in datasets:
+            df = dataset.df
+            if "date" in df.columns:
+                days = pd.to_datetime(df["date"]).dt.normalize()
+                df_encounter = df.assign(encounter_id=days.rank(method="dense")).drop(columns="date")
+                splitter_time = splits.TimeProportionSplit(col_label=dataset.col_label)
+                splitter_encounter = splits.EncounterProportionSplit(col_label=dataset.col_label)
+
+                idx_train1, idx_test1 = splitter_time.split(df)[0]
+                idx_train2, idx_test2 = splitter_encounter.split(df_encounter)[0]
+                self.assertEqual(idx_train1.tolist(), idx_train2.tolist())
+                self.assertEqual(idx_test1.tolist(), idx_test2.tolist())
+
+    def test_encounter_proportion_resplit_random(self):
+        df = pd.DataFrame(
+            {
+                "identity": ["A"] * 6 + ["B"] * 5,
+                "encounter_id": [0, 0, 0, 0, 1, 1, 2, 3, 3, 4, 4],
+            }
+        )
+        splitter = splits.EncounterProportionSplit()
+        idx_train1, idx_test1 = splitter.split(df)[0]
+        idx_train2, idx_test2 = splitter.resplit_random(df, idx_train1, idx_test1)
+
+        self.assertCountEqual([*idx_train2, *idx_test2], df.index)
+        for idx1, idx2 in [(idx_train1, idx_train2), (idx_test1, idx_test2)]:
+            counts1 = df.loc[idx1, "identity"].value_counts().to_dict()
+            counts2 = df.loc[idx2, "identity"].value_counts().to_dict()
+            self.assertEqual(counts1, counts2)
+
     def test_clusters_use_features_from_original_rows(self):
         df = pd.DataFrame(
             {

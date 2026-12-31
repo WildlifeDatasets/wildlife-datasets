@@ -7,40 +7,58 @@ from .balanced_split import BalancedSplit
 
 
 class TimeAwareSplit(BalancedSplit):
-    """Base class for `TimeProportionSplit` and `TimeCutoffSplit`."""
+    """Base class for splits based on dates or encounters.
+
+    The column `col_group` specifies which images of an individual belong together.
+    """
+
+    col_group = "date"
 
     def modify_df(self, df: pd.DataFrame) -> pd.DataFrame:
         """Prepares dataframe for splits.
 
         Removes identities specified in `self.identity_skip` (usually unknown identities).
-        Removes missing identities and missing dates.
-        Convert the `date` column into a unified format.
-        Add the `year` column.
+        Removes missing identities and missing values of `self.col_group`.
+        Modifies the column `self.col_group` by `modify_col_group`.
 
         Args:
-            df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `date`.
+            df (pd.DataFrame): A dataframe of the data. It must contain columns `identity` and `self.col_group`.
 
         Returns:
             Modified dataframe of the data.
         """
 
-        # Check if the DataFrame contain the column date.
-        if "date" not in df.columns:
-            raise ValueError("Dataframe df does not contain column date.")
+        # Check if the DataFrame contains the grouping column
+        if self.col_group not in df.columns:
+            raise ValueError(f"Dataframe df does not contain column {self.col_group}.")
 
         # Remove missing identities and identities to be skipped
         df = super().modify_df(df)
 
-        # Removes entries without dates
-        missing = df["date"].isnull()
+        # Removes entries without the grouping column
+        missing = df[self.col_group].isnull()
         n_missing = missing.sum()
         if n_missing > 0:
-            warnings.warn(f"Removed {n_missing} of {len(df)} images without a date. They are in no set of the split.")
+            warnings.warn(
+                f"Removed {n_missing} of {len(df)} images without a {self.col_group}. They are in no set of the split."
+            )
         df = df[~missing].copy()
 
-        # Identities with no dated images are now unused categories
+        # Identities with no remaining images are now unused categories
         if isinstance(df[self.col_label].dtype, pd.CategoricalDtype):
             df[self.col_label] = df[self.col_label].cat.remove_unused_categories()
+
+        return self.modify_col_group(df)
+
+    def modify_col_group(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Converts the `date` column into a unified format and adds the `year` column.
+
+        Args:
+            df (pd.DataFrame): A dataframe of the data without missing dates.
+
+        Returns:
+            Modified dataframe of the data.
+        """
 
         # Convert date to datetime format (from possibly strings) and drop hours
         df["date"] = pd.to_datetime(df["date"]).apply(lambda x: x.date())
@@ -53,7 +71,7 @@ class TimeProportionSplit(TimeAwareSplit):
 
     For each individual, it extracts unique observation dates
     and puts half to the training to the testing set.
-    Ignores individuals with only one observation date.
+    Individuals with only one observation date go to the training set.
     Implementation of [this paper](https://arxiv.org/abs/2211.10307).
     """
 
@@ -83,7 +101,7 @@ class TimeProportionSplit(TimeAwareSplit):
         idx_test = []
         # Loop over all identities; x is a tuple (identity, df with unique identity)
         for _, df_name in df.groupby(self.col_label):
-            dates = df_name.groupby("date")
+            dates = df_name.groupby(self.col_group)
             n_dates = len(dates)
             if n_dates > 1:
                 # Loop over all dates; y is a tuple (date, df with unique date and identity)
@@ -96,6 +114,21 @@ class TimeProportionSplit(TimeAwareSplit):
             else:
                 idx_train += list(df_name.index)
         return [(np.array(idx_train), np.array(idx_test))]
+
+
+class EncounterProportionSplit(TimeProportionSplit):
+    """Counterpart of `TimeProportionSplit` which uses encounters instead of dates.
+
+    All images from one encounter are in the same set.
+    Individuals with only one encounter go to the training set.
+    """
+
+    col_group = "encounter_id"
+
+    def modify_col_group(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Keeps the encounters unchanged."""
+
+        return df
 
 
 class TimeProportionOpenSetSplit(TimeAwareSplit):
@@ -192,7 +225,7 @@ class TimeProportionOpenSetSplit(TimeAwareSplit):
                 # Check if the class does not belong to the testing set
                 idx_test += list(df_name.index)
             else:
-                dates = df_name.groupby("date")
+                dates = df_name.groupby(self.col_group)
                 n_dates = len(dates)
                 if n_dates > 1:
                     # Loop over all dates; y is a tuple (date, df with unique date and identity)
