@@ -51,6 +51,14 @@ Download it manually from its [webpage](https://data.bris.ac.uk/data/dataset/jf0
 datasets.BristolGorillas2020.extract("data/BristolGorillas2020")
 ```
 
+### CHIRP
+
+CHIRP cannot be downloaded without a browser. Go to their [download website](https://doi.org/10.17617/3.GVO4LG), download `ReID.zip` and place it into folder `data/CHIRP`. Then run
+
+```python
+datasets.CHIRP.extract("data/CHIRP")
+```
+
 ### ELPephants
 
 The dataset is stored [privately](https://inf-cv.uni-jena.de/home/research/datasets/elpephants/) and needs to acknowledge license terms before downloading. After doing so, extract it manually or run

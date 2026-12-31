@@ -12,6 +12,7 @@ from .core.wildlife_dataset import WildlifeDataset
 
 
 class CHIRP(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
     summary = {
         "licenses": "custom license",
         "licenses_url": "https://edmond.mpg.de/file.xhtml?fileId=345213&version=2.0&toolType=PREVIEW",
@@ -35,10 +36,17 @@ class CHIRP(DownloadURL, WildlifeDataset):
         "span": "3 years",
         "size": 19964,
         "description": "The CHIRP video Re-ID dataset is part of a larger dataset covering a range of computer vision tasks, including object detection, keypoint estimation and action recognition of a wild population of Siberian Jays (*Perisoreus infaustus*) in Swedish Laplands. The video Re-ID dataset contains 16,109 samples across 183 unique individuals, on average 89 samples per individuals spanning multiple years. Each sample consists of 25 frames (1 second) for video re-id. All birds in the dataset are fitted with a unique combination of 3-4 colour rings on their legs, which can aid individual identification.",
+        "processing": "Manual download",
     }
     outdated_dataset = False
     url = "https://edmond.mpg.de/api/access/datafile/345079"
     archive = "ReID.zip"
+
+    @classmethod
+    def _download(cls) -> None:
+        exception_text = """Dataset must be downloaded manually.
+            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#chirp"""
+        raise RuntimeError(exception_text)
 
     @staticmethod
     def _load_keypoints(root: str, img_paths: pd.Series) -> pd.Series:
