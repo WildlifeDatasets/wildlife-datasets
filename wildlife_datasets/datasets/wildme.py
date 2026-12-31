@@ -18,6 +18,8 @@ summary_common = {
 
 
 class WildlifeDatasetWildMe(WildlifeDataset):
+    unknown_time = "raise"
+
     def create_catalogue_wildme(self, prefix: str, year: int) -> pd.DataFrame:
         """
         Create the catalogue DataFrame for WildMe datasets in the COCO format.
@@ -104,11 +106,14 @@ class WildlifeDatasetWildMe(WildlifeDataset):
         df = df.drop(["image_id", "file_name", "supercategory", "category_id"], axis=1)
         df = df.rename({"id": "image_id"}, axis=1)
         if "date" in df.columns:
-            df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
+            df["encounter_id"] = utils.get_encounter_id_from_date(
+                df["identity"], df["date"], self.unknown_name, unknown_time=self.unknown_time
+            )
         return self.finalize_catalogue(df)
 
 
 class BelugaID(DownloadURL, WildlifeDatasetWildMe):
+    unknown_time = "one_per_day"
     outdated_dataset = True
     summary = {
         **summary_common,
@@ -149,7 +154,7 @@ class BelugaID(DownloadURL, WildlifeDatasetWildMe):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box.
                 - date (str): Capture timestamp.
-                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes, or from one day if the time is unknown).
                 - orientation (str): Viewpoint of the animal.
                 - species (str): Species of the animal.
         """
@@ -172,7 +177,7 @@ class BelugaIDv2(BelugaID):
                 - path (str): Relative path to the image file.
                 - bbox (list[int]): Bounding box (only for the train part).
                 - date (str): Capture timestamp.
-                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes, or from one day if the time is unknown).
                 - orientation (str): Viewpoint of the animal.
                 - species (str): Species of the animal.
                 - split (str): Split (train for original data, test for the new data).
@@ -208,7 +213,9 @@ class BelugaIDv2(BelugaID):
 
         # Finalize the dataframe
         df = pd.concat((df_train, df_test)).reset_index(drop=True)
-        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
+        df["encounter_id"] = utils.get_encounter_id_from_date(
+            df["identity"], df["date"], self.unknown_name, unknown_time=self.unknown_time
+        )
         return self.finalize_catalogue(df)
 
 

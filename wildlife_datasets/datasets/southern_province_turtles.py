@@ -73,6 +73,7 @@ class SouthernProvinceTurtles(DownloadKaggle, WildlifeDataset):
             df["bbox"] = data[["bbox_x", "bbox_y", "bbox_width", "bbox_height"]].values.tolist()
 
         # The file names such as 15-2-21-L3.jpg contain the day, month, turtle within the day and photo
-        encounter = data["image_name"].str.rsplit("-", n=1).str[0]
+        # The date is added to order the encounters by time
+        encounter = df["date"] + "_" + data["image_name"].str.rsplit("-", n=1).str[0]
         df["encounter_id"] = utils.get_encounter_id(df["identity"], encounter, self.unknown_name)
         return self.finalize_catalogue(df)

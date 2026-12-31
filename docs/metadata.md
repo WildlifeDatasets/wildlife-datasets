@@ -1,5 +1,7 @@
 # Available metadata
 
+The original datasets store dates, viewpoints or encounters in file names, folders, image EXIF data or separate tables, if at all. WildlifeDatasets extracts them into columns with the same name and meaning in all datasets. The same code therefore works for every dataset with the given column, for example to create [realistic splits](importance.md) based on `date` or `encounter_id`.
+
 The table below shows the share of images with each [optional metadata field](dataframe.md#optional-columns). A checkmark ✓ means every image has a value, a percentage means some images have a value, and a blank means there are no values. An image counts toward `split` if it has a value in `split` or any `split_*` column. It counts toward `latitude/longitude` if both coordinates are present on the same row. The column `segmentation` counts images with a mask, either provided with the dataset or [generated](masks.md). The table excludes MetaDatasets, segmented variants, and dataset-specific columns.
 
 <div class="metadata-table" markdown>
