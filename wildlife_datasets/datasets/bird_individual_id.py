@@ -63,7 +63,7 @@ class BirdIndividualID(DownloadURL, WildlifeDataset):
                 - identity (str): Individual bird identity label.
                 - path (str): Relative path to the image file.
                 - date (str): Capture date and time extracted from the file name.
-                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes).
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes, or from one day if the time is unknown).
                 - species (str): Species of the bird.
                 - split (str): Original split (train, val or test).
         """
@@ -131,7 +131,9 @@ class BirdIndividualID(DownloadURL, WildlifeDataset):
             }
         )
         df = pd.concat([df1, df2])
-        df["encounter_id"] = utils.get_encounter_id_from_date(df["identity"], df["date"], self.unknown_name)
+        df["encounter_id"] = utils.get_encounter_id_from_date(
+            df["identity"], df["date"], self.unknown_name, unknown_time="one_per_day"
+        )
         return self.finalize_catalogue(df)
 
     def extract_date(self, x: str) -> str | None:

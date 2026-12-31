@@ -566,30 +566,61 @@ def get_encounter_id_from_date(
     date: pd.Series,
     unknown_name: str = "unknown",
     max_gap: str = "30min",
+    unknown_time: str = "raise",
 ) -> pd.Series:
     """Creates encounter ids based on the time between images of the same individual.
 
     A new encounter starts when the previous image of the individual is older than `max_gap`.
-    The time 00:00:00 is understood as an unknown time.
+    The time 00:00:00 is understood as an unknown time and handled by `unknown_time`.
 
     Args:
         identity (pd.Series): Identities of the individuals.
         date (pd.Series): Capture dates and times with the same index as `identity`.
         unknown_name (str, optional): Name of the unknown class.
         max_gap (str, optional): Maximal time between two consecutive images of one encounter.
+        unknown_time (str, optional): What to do with images of known individuals with an unknown time.
+            `raise` raises an error.
+            `ignore` leaves their encounter ids missing.
+            `one_per_day` creates one encounter for each individual and day.
+            `one_per_image` creates one encounter for each image.
 
     Returns:
-        Integer encounter ids, missing for unknown identities and missing times.
+        Integer encounter ids, missing for unknown identities, missing dates and ignored unknown times.
     """
 
+    options = ["raise", "ignore", "one_per_day", "one_per_image"]
+    if unknown_time not in options:
+        raise ValueError(f"unknown_time must be one of {options}, got {unknown_time}.")
+
     df = pd.DataFrame({"identity": identity.to_numpy(), "date": pd.to_datetime(date).to_numpy()})
-    has_time = df["date"].notnull() & (df["date"] != df["date"].dt.normalize())
-    known = df["identity"].notnull() & (df["identity"] != unknown_name)
-    df_known = df[known & has_time].sort_values(["identity", "date"])
+    known = df["identity"].notnull() & (df["identity"] != unknown_name) & df["date"].notnull()
+    df_known = df[known].sort_values(["identity", "date"])
+
+    midnight = df_known["date"].dt.normalize()
+    has_unknown_time = df_known["date"] == midnight
+    n_unknown_time = has_unknown_time.sum()
+    if n_unknown_time > 0 and unknown_time == "raise":
+        raise ValueError(
+            f"{n_unknown_time} of {len(df_known)} images have the time 00:00:00, which usually means an unknown time. "
+            f"Specify unknown_time as one of {options[1:]}."
+        )
+    if unknown_time == "ignore":
+        df_known = df_known[~has_unknown_time]
+        has_unknown_time = has_unknown_time[~has_unknown_time]
 
     new_identity = df_known["identity"] != df_known["identity"].shift()
-    long_gap = df_known["date"].diff() > pd.Timedelta(max_gap)
-    encounter_id = (new_identity | long_gap).cumsum() - 1
+    time_gap = df_known["date"].diff()
+    new_encounter = new_identity | (time_gap > pd.Timedelta(max_gap))
+
+    # Images with known and unknown times are never in the same encounter
+    previous_unknown_time = has_unknown_time.shift(fill_value=False)
+    new_encounter = new_encounter | (has_unknown_time != previous_unknown_time)
+    if unknown_time == "one_per_day":
+        different_day = time_gap != pd.Timedelta(0)
+        new_encounter = new_encounter | (has_unknown_time & different_day)
+    elif unknown_time == "one_per_image":
+        new_encounter = new_encounter | has_unknown_time
+    encounter_id = new_encounter.cumsum() - 1
 
     encounter_id = encounter_id.reindex(df.index).astype("Int64")
     encounter_id.index = identity.index
