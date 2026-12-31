@@ -156,7 +156,7 @@ class TestTimeSplits(unittest.TestCase):
             index=[10, 11, 12, 13, 14],
         )
         splitter = splits.EncounterProportionSplit()
-        with self.assertWarnsRegex(UserWarning, "Removed 2 of 4 images without a encounter_id"):
+        with self.assertWarnsRegex(UserWarning, "Removed 2 of 4 images with missing encounter_id"):
             idx_train, idx_test = splitter.split(df)[0]
 
         self.assertEqual(idx_train.tolist(), [10])
@@ -207,7 +207,7 @@ class TestTimeSplits(unittest.TestCase):
         features = np.array([[100.0], [0.0], [99.0], [0.01], [10.0], [10.01]])
         splitter = splits.TimeProportionSplit(0.5)
 
-        with self.assertWarnsRegex(UserWarning, "images without a date"):
+        with self.assertWarnsRegex(UserWarning, "images with missing date"):
             clusters = splitter.compute_clusters(df, features, eps_min=0.1, eps_max=0.1)
 
         np.testing.assert_array_equal(clusters, [0, 0, 1, 1])

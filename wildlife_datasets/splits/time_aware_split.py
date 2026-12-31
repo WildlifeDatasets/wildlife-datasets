@@ -40,7 +40,7 @@ class TimeAwareSplit(BalancedSplit):
         n_missing = missing.sum()
         if n_missing > 0:
             warnings.warn(
-                f"Removed {n_missing} of {len(df)} images without a {self.col_group}. They are in no set of the split."
+                f"Removed {n_missing} of {len(df)} images with missing {self.col_group}. They are in no set of the split."
             )
         df = df[~missing].copy()
 
