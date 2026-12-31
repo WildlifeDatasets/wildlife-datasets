@@ -91,6 +91,28 @@ dataset.metadata.columns.tolist()
 print(dataset.metadata.columns.tolist())  # markdown-exec: hide
 ```
 
+#### Dates, encounters and orientations
+
+Images of one individual taken shortly after each other are often almost identical. The following columns describe when and how the images were taken. The columns `date` and `encounter_id` are the basis of [realistic splits](importance.md).
+
+| Column | Type | Description |
+|---|---|---|
+| `date` | `str` | Date and time of image acquisition. |
+| `encounter_id` | `int` or `str` | Identifier of a sighting, encounter, or tracklet involving one individual. |
+| `video` | `int` or `str` | Identifier of the source video. |
+| `frame_number` | `int` | Index of the frame within the source video. |
+| `orientation` | `str` | Viewpoint of the animal, such as `left`, `right`, `front`, `back`, `top`, `below`, or combinations such as `frontleft`. |
+
+The column `encounter_id` is provided by the authors of some datasets. For other datasets, we create it from the available information. Depending on the dataset, one encounter contains all images of one individual:
+
+- from one video,
+- from one day,
+- without a break over 30 minutes. In these datasets, images without a known time form one encounter for each individual and day.
+
+The docstring of the method `create_catalogue` of each dataset specifies which case applies. The value is missing when the encounter cannot be determined, for example for unknown individuals. The encounters of one individual should be ordered by time, because the [encounter-proportion split](tutorial_splits.md#encounter-proportion-split) puts those with lower `encounter_id` into the training set. This holds for most datasets, but not always when the identifiers were provided by the authors.
+
+#### Annotations
+
 Many datasets provide bounding boxes, segmentation masks, or keypoints. They are used by [views](views.md), [segmentation masks](masks.md) and [keypoints](keypoints.md).
 
 | Column | Type | Description |
@@ -99,12 +121,16 @@ Many datasets provide bounding boxes, segmentation masks, or keypoints. They are
 | `segmentation` | `list[float]`, `str` or `dict` | Segmentation mask of the animal. |
 | `keypoints` | `dict[str, tuple]` | Coordinates of named anatomical landmarks. |
 
+#### Predefined splits
+
 Some datasets provide predefined splits from their original publications. Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks. WildlifeDatasets also provides methods for constructing custom dataset splits, see [splits](tutorial_splits.md#predefined-splits).
 
 | Column | Type | Description |
 |---|---|---|
 | `split` | `str` | Predefined dataset split. |
 | `split_*` | `str` | Additional predefined dataset splits. |
+
+#### Other columns
 
 Other columns describe the animal, the image, and the acquisition conditions.
 
@@ -116,16 +142,11 @@ Other columns describe the animal, the image, and the acquisition conditions.
     | `gender` | `str` | Sex of the individual. |
     | `age` | `float` | Age of the individual in years. |
     | `age_group` | `str` | Age category, such as `Juvenile` or `Adult`. |
-    | `orientation` | `str` | Viewpoint of the animal, such as `left`, `right`, `front`, `back`, `top`, `below`, or combinations such as `frontleft`. |
     | `image_quality` | `int` | Image quality rating. A value of `1` represents the highest quality, with larger values indicating lower quality. The scale is dataset-specific. |
-    | `date` | `str` | Date and time of image acquisition. |
     | `capture_device` | `str` | Identifier of the capture device (e.g. camera or camera trap), or its model when individual devices are not distinguished. |
     | `location` | `str` | Name or identifier of the acquisition site or territory. |
     | `latitude` | `float` | Latitude of the acquisition location. |
     | `longitude` | `float` | Longitude of the acquisition location. |
-    | `video` | `int` or `str` | Identifier of the source video. |
-    | `frame_number` | `int` | Index of the frame within the source video. |
-    | `encounter_id` | `int` or `str` | Identifier of a sighting, encounter, or tracklet involving one individual. For some datasets with videos, it is generated as a unique combination of `identity` and `video`. |
 
 ## Dataset-level summary
 

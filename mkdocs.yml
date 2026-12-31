@@ -54,6 +54,7 @@ nav:
     - Segmentation masks: masks.md
     - Keypoints: keypoints.md
   - Evaluation:
+    - Importance of metadata: importance.md
     - Integration with WildlifeTools: methods.md
     - Evaluation metrics: metrics.md
     - CFR and SSI: cfr.md

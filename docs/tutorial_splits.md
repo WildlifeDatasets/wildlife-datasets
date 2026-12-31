@@ -36,7 +36,7 @@ The crucial part of machine learning is training a method on a training set and 
 - **open-set split**. The split where the testing set contains new individuals. For each sample from the testing set, the goal is to assign some individual from the training set or predict that the sample contain a new individual. The name follows from the fact that the population is open.
 - **disjoint-set split**. The split where there are no individuals in both the training and testing sets. For each sample from the testing set, the goal is to assign some individual from the testing set. The name follows from the fact that the two populations are disjoint.
 
-The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. Due to our own random number generator, the splits are the same on every machine and system for the same `seed`.
+The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. We recommend these splits whenever possible, because random splits overestimate the accuracy, as shown in [importance of metadata](importance.md). Due to our own random number generator, the splits are the same on every machine and system for the same `seed`.
 
 ```python
 from wildlife_datasets import datasets, splits
@@ -142,11 +142,11 @@ The first method put approximately 20% of the samples to the testing set, while 
 
 ## Splits based on time
 
-Splits based on time create some cutoff time and put everything before the cutoff time into the training set and everything after the cutoff time into the testing set. Therefore, these splits are not random but deterministic. They need the `date` column and ignore all samples without a date. Since images taken on the same day are often very similar, these splits are harder and more realistic than random splits.
+Splits based on time create some cutoff time and put everything before the cutoff time into the training set and everything after the cutoff time into the testing set. Therefore, these splits are not random but deterministic. They need the `date` column and ignore all samples without a date. The only exception is the [encounter-proportion split](#encounter-proportion-split), which needs the `encounter_id` column instead. Since images taken on the same day are often very similar, these splits are harder and more realistic than random splits.
 
 ### Time-proportion split
 
-Time-proportion split counts on how many days was each individual observed. Then it puts all samples corresponding to the first half of the observation days to the training set and all remaining to the testing set. It ignores all individuals observed only on one day. Since all individuals are both in the training and testing set, it leads to the closed-set split.
+Time-proportion split counts on how many days was each individual observed. Then it puts all samples corresponding to the first half of the observation days to the training set and all remaining to the testing set. All samples of individuals observed only on one day go to the training set. Since all individuals in the testing set are also in the training set, it leads to the closed-set split.
 
 ```python exec="true" source="above" result="console" session="run"
 _quiet_start()  # markdown-exec: hide
@@ -196,6 +196,19 @@ for idx_train, idx_test in splitter.split(metadata):
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
+### Encounter-proportion split
+
+Some datasets contain encounters but no dates, for example when the images were extracted from videos. `EncounterProportionSplit` works in the same way as the time-proportion split, but it uses the column `encounter_id` instead of `date`. All images from one encounter are then in the same set:
+
+```python
+splitter = splits.EncounterProportionSplit()
+idx_train, idx_test = splitter.split(metadata)[0]
+```
+
+All samples of individuals with only one encounter go to the training set. Samples without an encounter are ignored.
+
+For each individual, encounters with lower `encounter_id` go to the training set. For the best results, `encounter_id` should therefore be ordered by time, so that the testing set contains later encounters. It should also be a number, because strings are ordered as `1`, `10`, `2`. If the encounters are not ordered by time, the encounters are still not divided between the sets, but the testing set may contain earlier encounters than the training set. When dates are available, we recommend the time-proportion split.
+
 ### Random resplit
 
 Since the splits based on time are not random, it is also possible to create similar random splits by 
@@ -207,7 +220,7 @@ splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
-For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all.
+For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all. Comparing the accuracy on both splits shows how much the random split overestimates it, as shown in [importance of metadata](importance.md).
 
 The splitters also contain `resplit_by_features`, which creates a similarity-aware split from image features. Similar images, for example consecutive frames of a video, are then kept in the same set. This method was used to create the splits of WildlifeReID-10k.
 
