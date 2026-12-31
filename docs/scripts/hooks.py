@@ -1,8 +1,15 @@
 import os
+import warnings
 
 import pandas as pd
 
 from wildlife_datasets.datasets import names_all
+
+warnings.filterwarnings(
+    "ignore",
+    message="__array__ implementation doesn't accept a copy keyword",
+    category=DeprecationWarning,
+)
 
 merge_datasets = {
     "SeaTurtleID2022": "SeaTurtleIDHeads",
