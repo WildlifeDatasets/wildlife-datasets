@@ -121,6 +121,9 @@ class EncounterProportionSplit(TimeProportionSplit):
 
     All images from one encounter are in the same set.
     Individuals with only one encounter go to the training set.
+    Encounters with lower `encounter_id` go to the training set. For the best results,
+    `encounter_id` should be ordered by time, so that the testing set contains later encounters.
+    It should also be a number, because strings are ordered as 1, 10, 2.
     """
 
     col_group = "encounter_id"
