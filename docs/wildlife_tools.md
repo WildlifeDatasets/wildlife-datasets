@@ -10,7 +10,7 @@ pip install wildlife-tools
 
 ## Splitting the dataset
 
-The dataset and its [segmentation masks](masks.md) are downloaded, loaded and [split](tutorial_splits.md) into the database of known images and the query images. The closed-set split puts every individual into both sets:
+The dataset and its [segmentation masks](masks.md) are downloaded, loaded and [split](splits.md) into the database of known images and the query images. The closed-set split puts every individual into both sets:
 
 ```python
 from wildlife_datasets import metrics, splits

@@ -18,7 +18,7 @@ All datasets in WildlifeDatasets follow a common format, allowing users to work 
 - `dataset.metadata` – a pandas DataFrame containing image paths, individual identities, and additional annotations, described in [metadata structure](#metadata-structure) and [optional columns](#optional-columns).
 - `dataset.summary` – dataset-level metadata, including its source, license, and characteristics, described in [dataset-level summary](#dataset-level-summary).
 
-The same format is used when [creating a dataset](creating.md) and when [adding datasets to the package](adding.md).
+The same format is used when [creating a dataset](creating_datasets.md) and when [adding datasets to the package](adding.md).
 
 ## Metadata structure
 
@@ -84,7 +84,7 @@ print(f"{n_samples=}, {n_images=}, {n_individuals=}, {n_unknown=}")  # markdown-
 
 ### Optional columns
 
-Depending on the dataset, there is a variety of supporting information about the animal, the image, the acquisition conditions, or predefined dataset splits. The availability and completeness of optional columns vary between datasets. The [metadata table](metadata.md) compares them across all datasets. To inspect the available columns of one dataset run:
+Depending on the dataset, there is a variety of supporting information about the animal, the image, the acquisition conditions, or predefined dataset splits. The availability and completeness of optional columns vary between datasets. The [metadata table](available_metadata.md) compares them across all datasets. To inspect the available columns of one dataset run:
 
 ```python exec="true" source="above" result="console" session="format"
 dataset.metadata.columns.tolist()
@@ -93,7 +93,7 @@ print(dataset.metadata.columns.tolist())  # markdown-exec: hide
 
 #### Dates, encounters and orientations
 
-Images of one individual taken shortly after each other are often almost identical. The following columns describe when and how the images were taken. The columns `date` and `encounter_id` are the basis of [realistic splits](importance.md).
+Images of one individual taken shortly after each other are often almost identical. The following columns describe when and how the images were taken. The columns `date` and `encounter_id` are the basis of [realistic splits](metadata_importance.md).
 
 | Column | Type | Description |
 |---|---|---|
@@ -109,7 +109,7 @@ The column `encounter_id` is provided by the authors of some datasets. For other
 - from one day,
 - without a break over 30 minutes. In these datasets, images without a known time form one encounter for each individual and day.
 
-The docstring of the method `create_catalogue` of each dataset specifies which case applies. The value is missing when the encounter cannot be determined, for example for unknown individuals. The encounters of one individual should be ordered by time, because the [encounter-proportion split](tutorial_splits.md#encounter-proportion-split) puts those with lower `encounter_id` into the training set. This holds for most datasets, but not always when the identifiers were provided by the authors.
+The docstring of the method `create_catalogue` of each dataset specifies which case applies. The value is missing when the encounter cannot be determined, for example for unknown individuals. The encounters of one individual should be ordered by time, because the [encounter-proportion split](splits.md#encounter-proportion-split) puts those with lower `encounter_id` into the training set. This holds for most datasets, but not always when the identifiers were provided by the authors.
 
 #### Annotations
 
@@ -123,7 +123,7 @@ Many datasets provide bounding boxes, segmentation masks, or keypoints. They are
 
 #### Predefined splits
 
-Some datasets provide predefined splits from their original publications. Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks. WildlifeDatasets also provides methods for constructing custom dataset splits, see [splits](tutorial_splits.md#predefined-splits).
+Some datasets provide predefined splits from their original publications. Typical values are `train`, `val`, and `test`, or `query` and `gallery` for re-identification and retrieval tasks. WildlifeDatasets also provides methods for constructing custom dataset splits, see [splits](splits.md#predefined-splits).
 
 | Column | Type | Description |
 |---|---|---|
@@ -150,7 +150,7 @@ Other columns describe the animal, the image, and the acquisition conditions.
 
 ## Dataset-level summary
 
-In addition to the DataFrame, each dataset provides metadata describing the dataset as a whole. These fields are used in the [summary table](summary.md) and the [dataset descriptions](datasets.md).
+In addition to the DataFrame, each dataset provides metadata describing the dataset as a whole. These fields are used in the [summary table](summary_table.md) and the [dataset descriptions](datasets.md).
 
 ```python exec="true" source="above" result="console" session="format"
 dataset.summary

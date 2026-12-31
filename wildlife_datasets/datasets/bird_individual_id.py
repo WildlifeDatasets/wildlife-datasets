@@ -48,7 +48,7 @@ class BirdIndividualID(DownloadURL, WildlifeDataset):
     @classmethod
     def _download(cls) -> None:
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#birdindividualid"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#birdindividualid"""
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:

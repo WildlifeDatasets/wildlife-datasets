@@ -39,7 +39,7 @@ class BristolGorillas2020(DownloadURL, WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#bristolgorillas2020"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#bristolgorillas2020"""
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:

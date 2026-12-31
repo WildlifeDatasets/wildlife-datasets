@@ -1,6 +1,6 @@
 # Download notes and fixes
 
-Some of the datasets require special treatment, such as a manual download, or their download or extraction works only on Linux. These are described below in the `Processing requirements` column. We also fixed labels in some datasets as described in the `Dataset modifications` column. The corrections can be switched off by `update_wrong_labels=False`, see [corrected labels](wildlife_dataset.md#corrected-labels).
+Some of the datasets require special treatment, such as a manual download, or their download or extraction works only on Linux. These are described below in the `Processing requirements` column. We also fixed labels in some datasets as described in the `Dataset modifications` column. The corrections can be switched off by `update_wrong_labels=False`, see [corrected labels](loading_datasets.md#corrected-labels).
 
 Many datasets are stored on Kaggle and are marked as `Kaggle required`. Their automatic download needs a Kaggle account and an API token, see the [Kaggle setup](installation.md#kaggle-setup). A few Kaggle competitions additionally require accepting their terms on the competition website; these are described in [manual download and extracting](#manual-download-and-extracting).
 

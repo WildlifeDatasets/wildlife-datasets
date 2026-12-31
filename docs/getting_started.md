@@ -59,7 +59,7 @@ datasets.MacaqueFaces.get_data("data/MacaqueFaces")
 
 Calling `get_data` again only prints a warning, because the folder contains a mark that the download finished. Use `force=True` to download the dataset again.
 
-Most datasets are downloaded automatically. Many of them are stored on Kaggle and need the [Kaggle setup](installation.md#kaggle-setup). A few datasets must be downloaded manually, as described in [download notes and fixes](preprocessing.md).
+Most datasets are downloaded automatically. Many of them are stored on Kaggle and need the [Kaggle setup](installation.md#kaggle-setup). A few datasets must be downloaded manually, as described in [download notes and fixes](download_notes.md).
 
 ## Loading a dataset
 
@@ -69,11 +69,11 @@ When the dataset is downloaded, it is loaded by creating an instance of its clas
 dataset = datasets.MacaqueFaces("data/MacaqueFaces")
 ```
 
-All dataset classes are subclasses of `WildlifeDataset` and share the same interface. The arguments for loading are described in [loading datasets](wildlife_dataset.md).
+All dataset classes are subclasses of `WildlifeDataset` and share the same interface. The arguments for loading are described in [loading datasets](loading_datasets.md).
 
 ## The dataframe
 
-The main component of a dataset is the dataframe `dataset.metadata` with one row per image. The columns `image_id`, `identity` and `path` are present in every dataset. Other columns, such as dates, bounding boxes or keypoints, depend on the dataset. They are described in [dataset format](dataframe.md).
+The main component of a dataset is the dataframe `dataset.metadata` with one row per image. The columns `image_id`, `identity` and `path` are present in every dataset. Other columns, such as dates, bounding boxes or keypoints, depend on the dataset. They are described in [dataset format](dataset_format.md).
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.metadata
@@ -121,7 +121,7 @@ Images can be cropped to bounding boxes or have their background removed by [vie
 
 ## Dataset summary
 
-Each dataset contains a summary with information about the dataset as a whole, such as its license, publication year, number of individuals or whether the animals were photographed in the wild. All fields are described in [dataset-level summary](dataframe.md#dataset-level-summary).
+Each dataset contains a summary with information about the dataset as a whole, such as its license, publication year, number of individuals or whether the animals were photographed in the wild. All fields are described in [dataset-level summary](dataset_format.md#dataset-level-summary).
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.summary
@@ -137,6 +137,6 @@ datasets.names_all
 print_array([dataset_class.__name__ for dataset_class in datasets.names_all])  # markdown-exec: hide
 ```
 
-Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation. The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [choosing datasets](recommended.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.
+Some dataset classes end with `v2`. These are newer versions of datasets whose download or format changed. Their name without the suffix is returned by `display_name()` and is used for folder names and in the documentation. The package also exports groups of datasets, such as small datasets or datasets of the same species, which are described in [choosing datasets](choosing_datasets.md). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to compare the datasets and select them by their summaries.
 
 The notebook [introduction](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/introduction.ipynb) goes through a whole dataset, SeaTurtleIDHeads, from loading it to plotting how the animals change in time.

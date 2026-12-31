@@ -49,7 +49,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
         except Exception:
             exception_text = """Extracting failed.
                 Either the download was not completed or the Kaggle terms were not agreed with.
-                Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#noaarightwhale"""
+                Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#noaarightwhale"""
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:

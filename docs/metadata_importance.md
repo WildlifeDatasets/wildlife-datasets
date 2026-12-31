@@ -2,16 +2,16 @@
 
 Images of one individual taken shortly after each other share the background, lighting and pose. A random split puts such images into both the training and testing sets. The model may then only find a nearly identical image instead of recognizing the individual, and its accuracy is overestimated.
 
-WildlifeDatasets unifies the [metadata](metadata.md) of all datasets. The columns `date` and `encounter_id` show which images were taken together, and make it possible to create realistic splits, where the testing images come from other days or encounters than the training images.
+WildlifeDatasets unifies the [metadata](available_metadata.md) of all datasets. The columns `date` and `encounter_id` show which images were taken together, and make it possible to create realistic splits, where the testing images come from other days or encounters than the training images.
 
 ## Random and realistic splits
 
 We compare two realistic splits with random splits on ten datasets:
 
-- [Time-proportion split](tutorial_splits.md#time-proportion-split) puts earlier days of each individual into the training set and later days into the testing set.
-- [Encounter-proportion split](tutorial_splits.md#encounter-proportion-split) does the same with encounters.
+- [Time-proportion split](splits.md#time-proportion-split) puts earlier days of each individual into the training set and later days into the testing set.
+- [Encounter-proportion split](splits.md#encounter-proportion-split) does the same with encounters.
 
-Each of them is compared with its [random resplit](tutorial_splits.md#random-resplit), which has the same number of training and testing images for each individual. The splits therefore differ only in which images are selected. The table shows the top-1 accuracy of the nearest neighbour with features of the pretrained DINOv2 (small).
+Each of them is compared with its [random resplit](splits.md#random-resplit), which has the same number of training and testing images for each individual. The splits therefore differ only in which images are selected. The table shows the top-1 accuracy of the nearest neighbour with features of the pretrained DINOv2 (small).
 
 | Dataset | Random | Time | Random | Encounter |
 |---|:-:|:-:|:-:|:-:|
@@ -35,7 +35,7 @@ The results use one model, one random split for each dataset and images without 
 
 ??? note "Script to reproduce the results"
 
-    The script needs [WildlifeTools](methods.md) and the [Kaggle setup](installation.md#kaggle-setup). It downloads approximately 11 GB of data.
+    The script needs [WildlifeTools](wildlife_tools.md) and the [Kaggle setup](installation.md#kaggle-setup). It downloads approximately 11 GB of data.
 
     ```python
     import timm
@@ -108,11 +108,11 @@ The results use one model, one random split for each dataset and images without 
 
 ## Which split to use
 
-We recommend selecting the split based on the available metadata. The [metadata table](metadata.md) shows which datasets have them.
+We recommend selecting the split based on the available metadata. The [metadata table](available_metadata.md) shows which datasets have them.
 
 | Available metadata | Recommended split |
 |---|---|
-| `date` | [Splits based on time](tutorial_splits.md#splits-based-on-time) |
-| `encounter_id` | [Encounter-proportion split](tutorial_splits.md#encounter-proportion-split) |
-| `split` | [Predefined splits](tutorial_splits.md#predefined-splits) for comparison with published results |
-| none of them | [Similarity-aware split](tutorial_splits.md#random-resplit) based on image features |
+| `date` | [Splits based on time](splits.md#splits-based-on-time) |
+| `encounter_id` | [Encounter-proportion split](splits.md#encounter-proportion-split) |
+| `split` | [Predefined splits](splits.md#predefined-splits) for comparison with published results |
+| none of them | [Similarity-aware split](splits.md#random-resplit) based on image features |

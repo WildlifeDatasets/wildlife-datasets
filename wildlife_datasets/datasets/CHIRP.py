@@ -45,7 +45,7 @@ class CHIRP(DownloadURL, WildlifeDataset):
     @classmethod
     def _download(cls) -> None:
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#chirp"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#chirp"""
         raise RuntimeError(exception_text)
 
     @staticmethod

@@ -111,7 +111,7 @@ class DownloadKaggle:
         else:
             raise ValueError("cls.kaggle_type must be datasets or competitions.")
         exception_text = f"""Kaggle must be setup.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#{display_name}"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#{display_name}"""
         try:
             subprocess.run(args, check=True)
         except (subprocess.CalledProcessError, FileNotFoundError) as e:
@@ -127,7 +127,7 @@ class DownloadKaggle:
         except Exception:
             exception_text = f"""Extracting failed.
                 Either the download was not completed or the Kaggle terms were not agreed with.
-                Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#{display_name}"""
+                Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#{display_name}"""
             raise RuntimeError(exception_text)
 
     @classmethod

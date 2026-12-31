@@ -17,7 +17,7 @@ def print_list_red(xs):
 
 # Choosing datasets
 
-The package handles a large number of datasets. Even though it is possible to test developed methods on all these datasets, some combinations make more sense. We export several possible combinations as lists of dataset classes in `wildlife_datasets.datasets`. Before testing methods, the datasets need to be [downloaded](./tutorial_datasets.md#downloading-a-dataset). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to create custom groups from the dataset summaries.
+The package handles a large number of datasets. Even though it is possible to test developed methods on all these datasets, some combinations make more sense. We export several possible combinations as lists of dataset classes in `wildlife_datasets.datasets`. Before testing methods, the datasets need to be [downloaded](./getting_started.md#downloading-a-dataset). The notebook [datasets_overview](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/examples/datasets_overview.ipynb) shows how to create custom groups from the dataset summaries.
 
 
 ## Small datasets

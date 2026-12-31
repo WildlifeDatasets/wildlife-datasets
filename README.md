@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://wildlifedatasets.github.io/wildlife-datasets/">Documentation</a>
   ·
-  <a href="https://wildlifedatasets.github.io/wildlife-datasets/summary/">Datasets</a>
+  <a href="https://wildlifedatasets.github.io/wildlife-datasets/summary_table/">Datasets</a>
   ·
   <a href="https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples">Examples</a>
   ·
@@ -34,11 +34,11 @@
 
 Identifying individual animals from photographs is central to wildlife monitoring, but the public datasets come in dozens of different formats. WildlifeDatasets turns them into one.
 
-- **65 datasets and 3 metadatasets** downloaded by one line and converted into a [unified format](https://wildlifedatasets.github.io/wildlife-datasets/dataframe/), including corrections of known labelling errors.
-- **[Unified metadata](https://wildlifedatasets.github.io/wildlife-datasets/metadata/)** such as dates, encounters and orientations, with the same column names in all datasets. They allow [realistic splits](https://wildlifedatasets.github.io/wildlife-datasets/importance/), where the testing images come from different days or encounters than the training images.
+- **65 datasets and 3 metadatasets** downloaded by one line and converted into a [unified format](https://wildlifedatasets.github.io/wildlife-datasets/dataset_format/), including corrections of known labelling errors.
+- **[Unified metadata](https://wildlifedatasets.github.io/wildlife-datasets/available_metadata/)** such as dates, encounters and orientations, with the same column names in all datasets. They allow [realistic splits](https://wildlifedatasets.github.io/wildlife-datasets/metadata_importance/), where the testing images come from different days or encounters than the training images.
 - **Bounding boxes, [segmentation masks](https://wildlifedatasets.github.io/wildlife-datasets/masks/) and [keypoints](https://wildlifedatasets.github.io/wildlife-datasets/keypoints/)** through the same interface for all datasets, including masks generated for datasets which do not provide them.
-- **Integration with [WildlifeTools](https://wildlifedatasets.github.io/wildlife-datasets/methods/)** to train and evaluate models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/), and to check with [CFR and SSI](https://wildlifedatasets.github.io/wildlife-datasets/cfr/) whether they identify the animal or its background.
-- **[Your own data](https://wildlifedatasets.github.io/wildlife-datasets/creating/)** loaded from folders or a CSV file into the same format.
+- **Integration with [WildlifeTools](https://wildlifedatasets.github.io/wildlife-datasets/wildlife_tools/)** to train and evaluate models such as [MegaDescriptor](https://huggingface.co/BVRA/MegaDescriptor-L-384) and [WildFusion](https://wildlifedatasets.github.io/wildlife-tools/wildfusion/), and to check with [CFR and SSI](https://wildlifedatasets.github.io/wildlife-datasets/cfr/) whether they identify the animal or its background.
+- **[Your own data](https://wildlifedatasets.github.io/wildlife-datasets/creating_datasets/)** loaded from folders or a CSV file into the same format.
 
 <p align="center">
 <img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/images/mosaic.jpg" alt="Examples of animals in WildlifeDatasets" width="100%">
@@ -65,7 +65,7 @@ splitter = splits.ClosedSetSplit(0.8)
 idx_train, idx_test = splitter.split(dataset.metadata)[0]
 ```
 
-The [getting started guide](https://wildlifedatasets.github.io/wildlife-datasets/tutorial_datasets/) continues from here, and the [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples) show complete workflows.
+The [getting started guide](https://wildlifedatasets.github.io/wildlife-datasets/getting_started/) continues from here, and the [examples](https://github.com/WildlifeDatasets/wildlife-datasets/tree/main/examples) show complete workflows.
 
 ## News
 
@@ -77,7 +77,7 @@ The [getting started guide](https://wildlifedatasets.github.io/wildlife-datasets
 
 | <a href="https://github.com/WildlifeDatasets/wildlife-tools"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/tools-logo.png" alt="Wildlife tools" width="200"></a> | <a href="https://huggingface.co/BVRA/MegaDescriptor-L-384"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/megadescriptor-logo.png" alt="MegaDescriptor" width="200"></a> | <a href="https://www.kaggle.com/datasets/wildlifedatasets/wildlifereid-10k"><img src="https://github.com/WildlifeDatasets/wildlife-datasets/raw/main/docs/resources/wildlifereID10k-logo.png" alt="WildlifeReID-10k" width="200"></a> |
 |:--------------:|:-----------:|:------------:|
-| Training and inference of re&#x2011;identification models, [integrated](https://wildlifedatasets.github.io/wildlife-datasets/methods/) with this package | Model for individual re&#x2011;identification trained on these datasets | Dataset for identification of individual animals |
+| Training and inference of re&#x2011;identification models, [integrated](https://wildlifedatasets.github.io/wildlife-datasets/wildlife_tools/) with this package | Model for individual re&#x2011;identification trained on these datasets | Dataset for identification of individual animals |
 
 ## Contributing
 

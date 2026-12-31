@@ -41,14 +41,14 @@ class SMALST(WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#smalst"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#smalst"""
         raise RuntimeError(exception_text)
         # utils.gdown_download(cls.url, cls.archive, exception_text)
 
     @classmethod
     def _extract(cls):
         exception_text = """Extracting works only on Linux. Please extract it manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#smalst"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#smalst"""
         if os.name == "posix":
             subprocess.run(["jar", "xvf", cls.archive], check=True)
             os.remove(cls.archive)

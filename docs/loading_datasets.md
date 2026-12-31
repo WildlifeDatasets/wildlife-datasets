@@ -14,7 +14,7 @@ Every dataset in the package is a subclass of `WildlifeDataset` and is used in t
 
 ## Creating a dataset
 
-A dataset is created from the folder where it was [downloaded](tutorial_datasets.md#downloading-a-dataset):
+A dataset is created from the folder where it was [downloaded](getting_started.md#downloading-a-dataset):
 
 ```python
 from wildlife_datasets.datasets import MacaqueFaces
@@ -23,11 +23,11 @@ MacaqueFaces.get_data("data/MacaqueFaces")
 dataset = MacaqueFaces("data/MacaqueFaces")
 ```
 
-The class reads the original annotations, converts them into the [unified dataframe](dataframe.md) `dataset.metadata` and performs basic checks, such as existence of images.
+The class reads the original annotations, converts them into the [unified dataframe](dataset_format.md) `dataset.metadata` and performs basic checks, such as existence of images.
 
 ## Looking at the metadata
 
-Each row of `dataset.metadata` describes one image. Every dataset has the columns `image_id`, `identity` and `path`, other columns depend on the dataset and are described in [dataset format](dataframe.md):
+Each row of `dataset.metadata` describes one image. Every dataset has the columns `image_id`, `identity` and `path`, other columns depend on the dataset and are described in [dataset format](dataset_format.md):
 
 ```python exec="true" source="above" result="console" session="run"
 dataset.metadata.iloc[0]
@@ -40,7 +40,7 @@ Some images show animals whose identity is unknown. They have the identity `unkn
 dataset = datasets.HumpbackWhaleID("data/HumpbackWhaleID", remove_unknown=True)
 ```
 
-[Splits](tutorial_splits.md) ignore unknown individuals automatically.
+[Splits](splits.md) ignore unknown individuals automatically.
 
 ## Loading images
 
@@ -138,7 +138,7 @@ Some datasets contain errors in their labels, such as misspelled names, duplicat
 
 ??? note "Datasets with corrected labels"
 
-    The corrections are described in [dataset modifications](preprocessing.md#dataset-modifications). They are made in the following datasets:
+    The corrections are described in [dataset modifications](download_notes.md#dataset-modifications). They are made in the following datasets:
 
     ```python exec="true"
     from wildlife_datasets import datasets

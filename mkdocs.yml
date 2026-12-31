@@ -32,6 +32,10 @@ extra_css:
 
 plugins:
   - markdown-exec
+  - redirects:
+      redirect_maps:
+        preprocessing.md: download_notes.md
+        downloads.md: download_notes.md
 
 hooks:
   - docs/scripts/hooks.py
@@ -40,26 +44,26 @@ nav:
   - Introduction:
     - Overview: index.md
     - Installation: installation.md
-    - Getting started: tutorial_datasets.md
+    - Getting started: getting_started.md
   - Datasets:
-    - Summary table: summary.md
+    - Summary table: summary_table.md
     - Dataset descriptions: datasets.md
-    - Available metadata: metadata.md
-    - Download notes and fixes: preprocessing.md
-    - Choosing datasets: recommended.md
+    - Available metadata: available_metadata.md
+    - Download notes and fixes: download_notes.md
+    - Choosing datasets: choosing_datasets.md
   - Working with datasets:
-    - Loading datasets: wildlife_dataset.md
-    - Dataset format: dataframe.md
+    - Loading datasets: loading_datasets.md
+    - Dataset format: dataset_format.md
     - Images and views: views.md
     - Segmentation masks: masks.md
     - Keypoints: keypoints.md
   - Evaluation:
-    - Importance of metadata: importance.md
-    - Integration with WildlifeTools: methods.md
+    - Importance of metadata: metadata_importance.md
+    - Integration with WildlifeTools: wildlife_tools.md
     - Evaluation metrics: metrics.md
     - CFR and SSI: cfr.md
-    - Splits: tutorial_splits.md
+    - Splits: splits.md
   - Your own data:
-    - Creating a dataset: creating.md
+    - Creating a dataset: creating_datasets.md
     - Adding datasets to the package: adding.md
     - Testing: testing.md
