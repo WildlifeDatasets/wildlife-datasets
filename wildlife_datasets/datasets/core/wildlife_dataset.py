@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import logging
 import os
 import warnings
@@ -203,7 +202,7 @@ class WildlifeDataset:
             return None
         bbox = self.df["bbox"].iloc[idx]
         if isinstance(bbox, str):
-            bbox = json.loads(bbox)
+            bbox = utils.parse_bbox_mask(bbox)
         if np.any(pd.isnull(bbox)):
             return None
         return list(bbox)
@@ -405,7 +404,8 @@ class WildlifeDataset:
             if os.path.exists(mark_file_name):
                 os.remove(mark_file_name)
             with utils.data_directory(root):
-                if force:
+                # Manually downloaded files cannot be downloaded again
+                if force and cls.download_mode != "manual":
                     cls._remove_downloads()
                 cls._download(**kwargs)
             open(mark_file_name, "a").close()

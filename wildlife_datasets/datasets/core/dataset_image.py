@@ -50,6 +50,9 @@ class DatasetImage:
         y0 = max(int(round(y_start)), 0)
         x1 = min(int(round(x_end)), width)
         y1 = min(int(round(y_end)), height)
+        # Boxes without any pixels are handled as missing boxes
+        if x1 <= x0 or y1 <= y0:
+            return self
         image = self.image.crop((x0, y0, x1, y1))
         mask = None
         if self.mask is not None:
