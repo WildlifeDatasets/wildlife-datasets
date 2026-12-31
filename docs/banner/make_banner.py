@@ -30,8 +30,10 @@ PHOTOS = ["turtle", "tiger", "giraffe", "lynx", "shark", "chimp"]
 
 # ---------------------------------------------------------------- icons
 def mono(x: float, y: float, s: str, size: float, fill: str = DARK, weight: str = "normal") -> None:
-    add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="{MONO}" font-size="{size}" font-weight="{weight}" '
-        f'fill="{fill}" xml:space="preserve">{s}</text>')
+    add(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-family="{MONO}" font-size="{size}" font-weight="{weight}" '
+        f'fill="{fill}" xml:space="preserve">{s}</text>'
+    )
 
 
 def icon_zoo(x: float, y: float, img: Path) -> None:

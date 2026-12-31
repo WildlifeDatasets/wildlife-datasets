@@ -24,7 +24,7 @@ from .core.dataset_image import DatasetImage
 from .core.downloads import DownloadHuggingFace, DownloadINaturalist, DownloadKaggle, DownloadPrivate, DownloadURL
 from .core.general import Dataset_Folder, Dataset_FolderStructured, Dataset_Metadata
 from .core.utils import create_id, download_url, extract_archive, find_images, get_image, load_image
-from .core.wildlife_dataset import DatasetFactory, WildlifeDataset
+from .core.wildlife_dataset import DatasetFactory, WildlifeDataset, download_all_masks
 from .cow_dataset import CowDataset
 from .cows import Cows2021, Cows2021v2
 from .ctai import CTai

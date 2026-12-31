@@ -40,7 +40,7 @@ def test_download_masks(cls: type[datasets.WildlifeDataset]) -> None:
             cls.download_masks()
         return
     cls.download_masks()
-    reader = MaskReader.from_hub(cls.masks_url, local_files_only=True)
+    reader = MaskReader.from_cache(cls.masks_url)
     assert reader is not None, f"{cls.__name__}: masks not found in the Hugging Face cache"
 
 

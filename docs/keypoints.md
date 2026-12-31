@@ -14,8 +14,7 @@ from wildlife_datasets.datasets import CZoo
 
 df = pd.read_csv("docs/csv/CZoo.csv")
 df["keypoints"] = [
-    {name: (np.float64(x), np.float64(y)) for name, (x, y) in json.loads(points).items()}
-    for points in df["keypoints"]
+    {name: (np.float64(x), np.float64(y)) for name, (x, y) in json.loads(points).items()} for points in df["keypoints"]
 ]
 
 
