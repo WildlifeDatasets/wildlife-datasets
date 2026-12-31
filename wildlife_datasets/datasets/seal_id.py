@@ -45,7 +45,7 @@ class SealID(WildlifeDataset):
     def _download(cls, url=None):
         if url is None:
             raise ValueError(
-                "URL must be provided for SealID.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/preprocessing/#sealid"
+                "URL must be provided for SealID.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/download_notes/#sealid"
             )
         utils.download_url(url, cls.archive)
 
@@ -54,7 +54,7 @@ class SealID(WildlifeDataset):
         archives = glob.glob(cls.archive_pattern)
         if len(archives) != 1:
             raise RuntimeError(
-                f"Expected one archive {cls.archive_pattern} in the dataset folder, found {len(archives)}.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/preprocessing/#sealid"
+                f"Expected one archive {cls.archive_pattern} in the dataset folder, found {len(archives)}.\nCheck https://wildlifedatasets.github.io/wildlife-datasets/download_notes/#sealid"
             )
         utils.extract_archive(archives[0], delete=True)
         utils.extract_archive(os.path.join("SealID", "full images.zip"), delete=True)

@@ -43,7 +43,7 @@ class NDD20(DownloadURL, WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#ndd20"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#ndd20"""
         raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:

@@ -36,7 +36,7 @@ The crucial part of machine learning is training a method on a training set and 
 - **open-set split**. The split where the testing set contains new individuals. For each sample from the testing set, the goal is to assign some individual from the training set or predict that the sample contain a new individual. The name follows from the fact that the population is open.
 - **disjoint-set split**. The split where there are no individuals in both the training and testing sets. For each sample from the testing set, the goal is to assign some individual from the testing set. The name follows from the fact that the two populations are disjoint.
 
-The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. We recommend these splits whenever possible, because random splits overestimate the accuracy, as shown in [importance of metadata](importance.md). Due to our own random number generator, the splits are the same on every machine and system for the same `seed`.
+The splits are usually created randomly but in situations where the dataset contains timestamps, it is also possible to create the split based on timestamps. We recommend these splits whenever possible, because random splits overestimate the accuracy, as shown in [importance of metadata](metadata_importance.md). Due to our own random number generator, the splits are the same on every machine and system for the same `seed`.
 
 ```python
 from wildlife_datasets import datasets, splits
@@ -47,7 +47,7 @@ metadata = dataset.metadata
 
 ## Predefined splits
 
-Splits published with the datasets are stored in the `split` column of the dataframe, and additional ones in columns starting with `split_`. The [metadata table](metadata.md) shows which datasets have them. They are used directly:
+Splits published with the datasets are stored in the `split` column of the dataframe, and additional ones in columns starting with `split_`. The [metadata table](available_metadata.md) shows which datasets have them. They are used directly:
 
 ```python
 metadata_train = metadata[metadata["split"] == "train"]
@@ -220,7 +220,7 @@ splits.analyze_split(metadata, idx_train, idx_test)
 print(_quiet_stop())  # markdown-exec: hide
 ```
 
-For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all. Comparing the accuracy on both splits shows how much the random split overestimates it, as shown in [importance of metadata](importance.md).
+For each individual the number of samples in the training set will be the same for the original and new splits. Since the new splits are random, they do not utilize the time at all. Comparing the accuracy on both splits shows how much the random split overestimates it, as shown in [importance of metadata](metadata_importance.md).
 
 The splitters also contain `resplit_by_features`, which creates a similarity-aware split from image features. Similar images, for example consecutive frames of a video, are then kept in the same set. This method was used to create the splits of WildlifeReID-10k.
 

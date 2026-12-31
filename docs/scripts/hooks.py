@@ -1,8 +1,15 @@
 import os
+import warnings
 
 import pandas as pd
 
 from wildlife_datasets.datasets import names_all
+
+warnings.filterwarnings(
+    "ignore",
+    message="__array__ implementation doesn't accept a copy keyword",
+    category=DeprecationWarning,
+)
 
 merge_datasets = {
     "SeaTurtleID2022": "SeaTurtleIDHeads",
@@ -113,13 +120,13 @@ def preprocessing_markdown(meta: bool) -> str:
 
 def on_page_markdown(markdown: str, page, config, files) -> str:
     docs_dir = config["docs_dir"]
-    if page.file.src_uri == "summary.md":
+    if page.file.src_uri == "summary_table.md":
         markdown = markdown.replace("<!-- summary-meta -->", summary_table_markdown(True, docs_dir))
         markdown = markdown.replace("<!-- summary -->", summary_table_markdown(False, docs_dir))
     elif page.file.src_uri == "datasets.md":
         markdown = markdown.replace("<!-- datasets-meta -->", datasets_markdown(True, docs_dir))
         markdown = markdown.replace("<!-- datasets -->", datasets_markdown(False, docs_dir))
-    elif page.file.src_uri == "preprocessing.md":
+    elif page.file.src_uri == "download_notes.md":
         markdown = markdown.replace("<!-- preprocessing-meta -->", preprocessing_markdown(True))
         markdown = markdown.replace("<!-- preprocessing -->", preprocessing_markdown(False))
     return markdown

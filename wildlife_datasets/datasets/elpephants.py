@@ -39,7 +39,7 @@ class ELPephants(WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#elpephants"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#elpephants"""
         raise RuntimeError(exception_text)
 
     @classmethod

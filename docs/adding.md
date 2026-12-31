@@ -1,10 +1,10 @@
 # Adding datasets to the package
 
-Datasets in the package are subclasses of `WildlifeDataset` written as described in [creating a dataset](creating.md). In addition, they describe the dataset by metadata, download it automatically, correct errors in the original labels and are tested. This page describes these parts and how to contribute the dataset to the package.
+Datasets in the package are subclasses of `WildlifeDataset` written as described in [creating a dataset](creating_datasets.md). In addition, they describe the dataset by metadata, download it automatically, correct errors in the original labels and are tested. This page describes these parts and how to contribute the dataset to the package.
 
 ## Metadata
 
-The class attribute `summary` describes the dataset. Its fields are described in [dataset-level summary](dataframe.md#dataset-level-summary). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](recommended.md).
+The class attribute `summary` describes the dataset. Its fields are described in [dataset-level summary](dataset_format.md#dataset-level-summary). Datasets in the package must fill all of them, because they are used in the [overview of datasets](datasets.md) and in the groups in [choosing datasets](choosing_datasets.md).
 
 ```python exec="true" source="above" session="run2"
 from wildlife_datasets.datasets import WildlifeDataset
@@ -122,7 +122,7 @@ The dataset is created without `root`, for example `Chicks4FreeID()`. Since the 
 
 ### Manual downloads
 
-Datasets which cannot be downloaded automatically, for example because a license must be accepted first, set `download_mode = "manual"`. Their `_download` method raises an error with instructions, and the instructions are added to [download notes and fixes](preprocessing.md#manual-download-and-extracting). Datasets without `download_mode` are not included in `datasets.names_all`.
+Datasets which cannot be downloaded automatically, for example because a license must be accepted first, set `download_mode = "manual"`. Their `_download` method raises an error with instructions, and the instructions are added to [download notes and fixes](download_notes.md#manual-download-and-extracting). Datasets without `download_mode` are not included in `datasets.names_all`.
 
 ## Contributing to the package
 
@@ -130,7 +130,7 @@ New datasets are added by pull requests on [GitHub](https://github.com/WildlifeD
 
 1. **Dataset class.** Add the class to a new file in [this folder](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets), with `create_catalogue`, downloads and a complete `summary` as described above.
 2. **Import.** Import the class in [`wildlife_datasets/datasets/__init__.py`](https://github.com/WildlifeDatasets/wildlife-datasets/blob/main/wildlife_datasets/datasets/__init__.py), which adds it to `datasets.names_all`.
-3. **Documentation.** Add a row to the [metadata table](metadata.md) and a grid of sample images.
+3. **Documentation.** Add a row to the [metadata table](available_metadata.md) and a grid of sample images.
 4. **Tests.** Update the snapshot of the [real-data tests](testing.md#real-data-tests) and run them.
 
 ### Commands to run
@@ -171,4 +171,4 @@ Errors in the original labels of the dataset are corrected in the method `fix_la
     | `fix_labels_remove_identity` | Removes identities. |
     | `fix_labels_replace_images` | Changes the identity of specific images. |
 
-    All corrections must be described in [dataset modifications](preprocessing.md#dataset-modifications). Images of unknown individuals must have the identity `self.unknown_name`.
+    All corrections must be described in [dataset modifications](download_notes.md#dataset-modifications). Images of unknown individuals must have the identity `self.unknown_name`.

@@ -58,7 +58,7 @@ class StripeSpotter(WildlifeDataset):
     @classmethod
     def _extract(cls):
         exception_text = """Extracting works only on Linux. Please extract it manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#stripespotter"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#stripespotter"""
         if os.name == "posix":
             subprocess.run(["zip", "-s-", "data-20110718.zip", "-O", "data-full.zip"], check=True)
             if not os.path.exists("data-full.zip"):

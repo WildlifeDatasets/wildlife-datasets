@@ -9,7 +9,7 @@ os.chdir("docs/examples")
 
 # Creating a dataset
 
-A dataset is a subclass of `WildlifeDataset` whose method `create_catalogue` returns the [metadata](dataframe.md) of the images. This page first shows how to write such a class and then the ready-made subclasses, which cover the most common ways of organizing images without writing any code. To add a dataset to the package, continue with [adding datasets to the package](adding.md).
+A dataset is a subclass of `WildlifeDataset` whose method `create_catalogue` returns the [metadata](dataset_format.md) of the images. This page first shows how to write such a class and then the ready-made subclasses, which cover the most common ways of organizing images without writing any code. To add a dataset to the package, continue with [adding datasets to the package](adding.md).
 
 All examples on this page use a folder `photos` with four images of two macaques:
 

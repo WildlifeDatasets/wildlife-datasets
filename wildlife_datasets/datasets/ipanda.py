@@ -46,7 +46,7 @@ class IPanda50(WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Download failed. GDown quota probably reached. Download dataset manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#ipanda50"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#ipanda50"""
         for url, archive in cls.downloads:
             utils.gdown_download(url, archive, exception_text=exception_text)
 

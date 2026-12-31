@@ -35,7 +35,7 @@ The figure above shows the views which use bounding boxes and masks. Besides the
 
 The views which need bounding boxes or masks raise an error when the dataset has none. Images without a bounding box or a mask are returned unchanged. The replaced regions use a neutral color corresponding to the ImageNet RGB mean `(123, 116, 103)`.
 
-The [metadata table](metadata.md) shows which datasets have bounding boxes and masks. Generated masks must be downloaded before mask views can be used, see [segmentation masks](masks.md).
+The [metadata table](available_metadata.md) shows which datasets have bounding boxes and masks. Generated masks must be downloaded before mask views can be used, see [segmentation masks](masks.md).
 
 ## Combining views
 

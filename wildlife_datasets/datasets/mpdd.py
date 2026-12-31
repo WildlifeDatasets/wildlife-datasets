@@ -41,7 +41,7 @@ class MPDD(DownloadURL, WildlifeDataset):
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#mpdd"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#mpdd"""
         raise RuntimeError(exception_text)
 
     @classmethod
