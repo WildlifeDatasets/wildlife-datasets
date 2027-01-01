@@ -137,6 +137,7 @@ class NDD20v2(NDD20):
     def fix_labels(self, df: pd.DataFrame) -> pd.DataFrame:
         for i, df_row in df.iterrows():
             # There is no dolphin, so the segmentation is wrong. The rows are kept for compatibility.
-            if len(df_row["segmentation"]) == 4:
+            segmentation = df_row["segmentation"]
+            if segmentation is not None and len(segmentation) == 4:
                 df.at[i, "segmentation"] = None
         return df
