@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import numbers
 import os
 import warnings
 from collections.abc import Sequence
@@ -754,11 +755,10 @@ class WildlifeDataset:
         if "list_numeric" in allowed_types and pd.api.types.is_list_like(col):
             check = True
             for val in col:
-                if (
-                    isinstance(val, dict)
-                    or not pd.api.types.is_list_like(val)
-                    or not pd.api.types.is_numeric_dtype(pd.Series(val))
-                ):
+                if isinstance(val, (dict, str)) or not pd.api.types.is_list_like(val):
+                    check = False
+                    break
+                if not all(v is None or isinstance(v, numbers.Number) for v in val):
                     check = False
                     break
             if check:
