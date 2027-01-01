@@ -35,8 +35,8 @@ class WildlifeDataset:
       determined_by_df (bool): Specifies whether dataset is completely determined by its dataframe.
       saved_to_system_folder (bool): Specifies whether dataset is saved to system (hidden) folders.
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
-      check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
-      check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
+      check_files (bool): Specifies whether files should be checked for existence in the constructor.
+      check_file_names (bool): Specifies whether file names should be checked for problematic characters in the constructor.
       view (str | list[str] | None): Built-in view applied to the loaded `DatasetImage` (cropping or masking only).
           Views are not transforms: resizing, normalization, augmentation and tensor conversion belong to WildlifeTools.
       col_path (str): Column name containing image paths.
