@@ -86,8 +86,8 @@ class WildlifeDataset:
                 Custom functions are not supported, they belong to WildlifeTools.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
-            check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
-            check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
+            check_files (bool, optional): Whether files should be checks for existence when `df` is created.
+            check_file_names (bool, optional): Whether file names should be checked for problematic characters when `df` is created.
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
         """
@@ -117,16 +117,17 @@ class WildlifeDataset:
         # If df is not provided, create it
         if df is None:
             df = self.create_catalogue(**kwargs)
-        else:
-            if not self.determined_by_df:
-                warnings.warn(
-                    "This dataset is not fully determined by its dataframe, so recreating it from df may be incomplete."
-                )
+        elif not self.determined_by_df:
+            warnings.warn(
+                "This dataset is not fully determined by its dataframe, so recreating it from df may be incomplete."
+            )
         if df is None:
             raise ValueError(f"{self.__class__.__name__}.create_catalogue must return a pd.DataFrame, got None.")
 
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
+        self.check_catalogue(df)
+        self.check_catalogue_files(df)
         self.df = df.reset_index(drop=True)
         self._mask_reader = None
         self.masks = self._init_masks()
@@ -474,7 +475,7 @@ class WildlifeDataset:
     def set_view(self, view: str | list[str] | None) -> None:
         self.view = view
 
-    def create_catalogue(self):
+    def create_catalogue(self) -> pd.DataFrame:
         """Creates the dataframe.
 
         Raises:
@@ -615,11 +616,10 @@ class WildlifeDataset:
         return df
 
     def finalize_catalogue(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Reorders the dataframe and check file paths.
+        """Fixes labels, renames and reorders the columns.
 
-        Reorders the columns and removes constant columns.
-        Checks if columns are in correct formats.
-        Checks if ids are unique and if all files exist.
+        Fixes wrong labels, renames the path and label columns, reorders the columns and removes constant columns.
+        The dataframe is checked by `check_catalogue` in the constructor.
 
         Args:
             df (pd.DataFrame): A full dataframe of the data.
@@ -633,18 +633,35 @@ class WildlifeDataset:
         df = self.rename_column(df, "path", self.col_path)
         df = self.rename_column(df, "identity", self.col_label)
         self.check_required_columns(df)
-        self.check_types_columns(df)
         df = self.reorder_df(df)
         if self.remove_columns:
             df = self.remove_constant_columns(df)
+        return df
+
+    def check_catalogue(self, df: pd.DataFrame) -> None:
+        """Checks if required columns are present and in correct formats and if ids are unique.
+
+        Args:
+            df (pd.DataFrame): A full dataframe of the data.
+        """
+
+        self.check_required_columns(df)
+        self.check_types_columns(df)
         self.check_unique_id(df)
+
+    def check_catalogue_files(self, df: pd.DataFrame) -> None:
+        """Checks if all files exist and if file names are valid, if enabled by `check_files` and `check_file_names`.
+
+        Args:
+            df (pd.DataFrame): A full dataframe of the data.
+        """
+
         if self.check_files:
             self.check_files_exist(df[self.col_path])
             if "segmentation" in df.columns:
                 self.check_files_exist(df["segmentation"])
         if self.check_file_names:
             self.check_files_names(df[self.col_path])
-        return df
 
     def rename_column(self, df: pd.DataFrame, name_old: str, name_new: str) -> pd.DataFrame:
         if name_old != name_new:
