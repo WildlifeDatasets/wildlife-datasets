@@ -131,7 +131,6 @@ class TestBadPaths(unittest.TestCase):
         create_dataset(df, root=self.root, check_files=False)
 
 
-
 class TestFinalizeCatalogueIntegration(unittest.TestCase):
     def test_update_wrong_labels_true_calls_fix_labels(self):
         calls = []
