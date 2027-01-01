@@ -39,7 +39,7 @@ from wildlife_datasets import analysis, datasets
 
 df = pd.read_csv("docs/csv/MacaqueFaces.csv")
 df = df.drop("Unnamed: 0", axis=1)
-dataset = datasets.MacaqueFaces(".", df)
+dataset = datasets.MacaqueFaces(".", df, check_files=False)
 dataset.metadata.drop(["category"], axis=1, inplace=True)
 ```
 

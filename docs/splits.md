@@ -23,7 +23,7 @@ from wildlife_datasets import datasets, splits
 
 metadata = pd.read_csv("docs/csv/MacaqueFaces.csv")
 metadata = metadata.drop("Unnamed: 0", axis=1)
-dataset = datasets.MacaqueFaces(".", metadata)
+dataset = datasets.MacaqueFaces(".", metadata, check_files=False)
 metadata = dataset.metadata
 ```
 
