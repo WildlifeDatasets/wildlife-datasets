@@ -6,6 +6,7 @@ import sys
 import unittest
 
 import numpy as np
+import pandas as pd
 import pytest
 from huggingface_hub import CacheNotFound, scan_cache_dir
 
@@ -15,6 +16,17 @@ from wildlife_datasets.tests.conftest import DEFAULT_DATA_ROOT
 
 N_LOADED_IMAGES = 5
 N_DECODED_MASKS = 5
+
+OPTIONAL_COLUMN_TYPES = {
+    "date": ["date"],
+    "encounter_id": ["int", "float", "str"],
+    "latitude": ["int", "float"],
+    "longitude": ["int", "float"],
+    "orientation": ["str"],
+    "species": ["str"],
+    "video": ["int", "str"],
+    "frame_number": ["int"],
+}
 
 SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "real_datasets_snapshot.json")
 
@@ -105,6 +117,33 @@ def _check_decoded_masks(
         assert item.mask.any(), f"{cls.__name__}: mask {i} is empty"
 
 
+def _has_type(col: pd.Series, allowed_type: str) -> bool:
+    if allowed_type == "int":
+        return pd.api.types.is_integer_dtype(col)
+    if allowed_type == "float":
+        return pd.api.types.is_float_dtype(col)
+    if allowed_type == "str":
+        return pd.api.types.is_string_dtype(col)
+    if allowed_type == "date":
+        try:
+            pd.to_datetime(col)
+        except (ValueError, TypeError):
+            return False
+        return True
+    raise ValueError(f"Unknown type: {allowed_type}")
+
+
+def _check_optional_column_types(cls: type[datasets.WildlifeDataset], df: pd.DataFrame) -> None:
+    for col_name, allowed_types in OPTIONAL_COLUMN_TYPES.items():
+        if col_name not in df.columns:
+            continue
+        col = df[col_name].dropna()
+        if len(col) == 0:
+            continue
+        is_valid = any(_has_type(col, allowed_type) for allowed_type in allowed_types)
+        assert is_valid, f"{cls.__name__}: column {col_name} has type {col.dtype}, allowed types = {allowed_types}"
+
+
 def _check_snapshot(cls, dataset) -> None:
     expected = _SNAPSHOT.get(cls.__name__)
     if expected is None:
@@ -120,6 +159,7 @@ def test_load_dataset(cls: type[datasets.WildlifeDataset], data_root: str) -> No
     dataset = _load_dataset(cls, data_root, pytest.fail)
     assert len(dataset) > 0, f"{cls.__name__} loaded with 0 rows"
     _check_snapshot(cls, dataset)
+    _check_optional_column_types(cls, dataset.df)
     _check_loaded_images(cls, dataset)
     _check_decoded_masks(cls, dataset, _original_mask_positions(dataset))
 

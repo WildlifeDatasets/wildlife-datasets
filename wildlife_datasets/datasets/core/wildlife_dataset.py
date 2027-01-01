@@ -691,7 +691,7 @@ class WildlifeDataset:
                 raise ValueError(f"Column {col_name} must be in the dataframe columns.")
 
     def check_types_columns(self, df: pd.DataFrame) -> None:
-        """Checks if columns are in correct formats.
+        """Checks if the required columns are in correct formats.
 
         The format are specified in `requirements`, which is list
         of tuples. The first value is the name of the column
@@ -702,19 +702,11 @@ class WildlifeDataset:
             df (pd.DataFrame): A full dataframe of the data.
         """
 
-        # bbox, segmentation and keypoints are not checked here because they are checked when loaded
+        # Optional columns are not checked here, their types are checked in the tests on real data
         requirements = [
             ("image_id", ["int", "str"]),
             (self.col_label, ["int", "str"]),
             (self.col_path, ["str"]),
-            ("date", ["date"]),
-            ("encounter_id", ["int", "str"]),
-            ("latitude", ["int", "float"]),
-            ("longitude", ["int", "float"]),
-            ("orientation", ["str"]),
-            ("species", ["str"]),
-            ("video", ["int", "str"]),
-            ("frame_number", ["int"]),
         ]
         # Verify if the columns are in correct formats
         for col_name, allowed_types in requirements:
@@ -732,23 +724,13 @@ class WildlifeDataset:
             col_name (str): Column name used only for raising exceptions.
             allowed_types (List[str]): List of strings with allowed values:
                 `int` (all values must be integers),
-                `float` (floats),
-                `str` (strings),
-                `date` (dates as tested by `pd.to_datetime`).
+                `str` (strings).
         """
 
         if "int" in allowed_types and pd.api.types.is_integer_dtype(col):
             return None
-        if "float" in allowed_types and pd.api.types.is_float_dtype(col):
-            return None
         if "str" in allowed_types and pd.api.types.is_string_dtype(col):
             return None
-        if "date" in allowed_types:
-            try:
-                pd.to_datetime(col)
-                return None
-            except Exception:
-                pass
         raise ValueError(f"Column {col_name} has wrong type. Allowed types = {allowed_types}")
 
     def reorder_df(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -788,7 +770,7 @@ class WildlifeDataset:
         return df.reindex(columns=col_names)
 
     def remove_constant_columns(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Removes columns with a single unique value.
+        """Removes columns with a single unique value. The required columns are always kept.
 
         Args:
             df (pd.DataFrame): A full dataframe of the data.
@@ -797,7 +779,11 @@ class WildlifeDataset:
             A full dataframe of the data, slightly modified.
         """
 
-        drop_cols = [c for c in df.columns if df[c].astype(str).nunique() == 1]
+        required_cols = ["image_id", self.col_label, self.col_path]
+        drop_cols = []
+        for c in df.columns:
+            if c not in required_cols and df[c].astype(str).nunique() == 1:
+                drop_cols.append(c)
         return df.drop(columns=drop_cols)
 
     def check_unique_id(self, df: pd.DataFrame) -> None:

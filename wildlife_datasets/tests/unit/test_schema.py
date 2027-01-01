@@ -58,48 +58,22 @@ class TestColumnRenames(unittest.TestCase):
 
 
 class TestColumnTypes(unittest.TestCase):
-    def test_date_valid_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "date": "2020-01-01"}])
+    def test_identity_int_passes(self) -> None:
+        df = pd.DataFrame([make_base_row(identity=0)])
         create_dataset(df)
 
-    def test_date_invalid_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "date": "banana"}])
+    def test_identity_float_raises(self) -> None:
+        df = pd.DataFrame([make_base_row(identity=0.5)])
         with self.assertRaises(ValueError):
             create_dataset(df)
 
-    def test_species_as_string_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "species": "zebra"}])
-        create_dataset(df)
-
-    def test_species_as_list_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "species": ["zebra", "horse"]}])
+    def test_path_non_str_raises(self) -> None:
+        df = pd.DataFrame([make_base_row(path=0)])
         with self.assertRaises(ValueError):
             create_dataset(df)
 
-    def test_video_int_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "video": 0}])
-        create_dataset(df)
-
-    def test_video_str_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "video": "0"}])
-        create_dataset(df)
-
-    def test_video_non_int_str_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "video": 0.5}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_all_null_column_is_skipped_entirely(self):
-        df = pd.DataFrame([{**make_base_row(), "date": None}])
-        create_dataset(df)
-
-    def test_some_null_values_are_ignored_others_checked(self):
-        df = pd.DataFrame(
-            [
-                {**make_base_row(image_id=0, path="img0.png"), "date": "2020-01-01"},
-                {**make_base_row(image_id=1, identity="id1", path="img1.png"), "date": None},
-            ]
-        )
+    def test_optional_columns_are_not_checked(self) -> None:
+        df = pd.DataFrame([{**make_base_row(), "date": "banana", "encounter_id": 0.5}])
         create_dataset(df)
 
 

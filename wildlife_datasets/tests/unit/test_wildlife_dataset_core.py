@@ -107,7 +107,7 @@ class TestDataFrameChecks(unittest.TestCase):
 
     def test_df_argument_wrong_type_raises(self):
         df = make_base_df()
-        df["date"] = "wrong"
+        df["identity"] = 0.5
         with self.assertRaises(ValueError):
             WildlifeDataset(df=df, check_files=False)
 
