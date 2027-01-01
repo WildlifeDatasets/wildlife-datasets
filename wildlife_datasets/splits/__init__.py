@@ -3,6 +3,7 @@ from .balanced_split import BalancedSplit
 from .identity_split import ClosedSetSplit, DisjointSetSplit, FullSplit, IdentitySplit, OpenSetSplit
 from .lcg import Lcg
 from .time_aware_split import (
+    EncounterProportionSplit,
     RandomProportion,
     TimeAwareSplit,
     TimeCutoffSplit,

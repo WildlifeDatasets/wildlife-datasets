@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +11,6 @@ authors = [
 ]
 maintainers = [
   { name="Lukáš Adam", email="lukas.adam.cr@gmail.com" },
-  { name="Vojtěch Čermák", email="cermak.vojtech@seznam.cz" },
 ]
 description = "Library for easier access and research of wildlife re-identification datasets"
 readme = "README.md"
@@ -31,14 +30,17 @@ dependencies = [
     "pandas>=1.1.4",
     "tqdm>=4.62.3",
     "opencv-python>=4.5.5.62",
-    "Pillow>=7.1.2",
+    "Pillow>=9.1.0",
     "scikit-learn>=1.0.1",
     "matplotlib>=3.5.1",
     "pycocotools>=2.0",
     "networkx",
     "datasets",
+    "huggingface-hub>=0.20",
+    "pyarrow>=14",
     "kaggle",
     "pyinaturalist",
+    "requests",
 ]
 
 [project.optional-dependencies]
@@ -47,16 +49,19 @@ full = [
     "gdown",
     "python-docx",
 ]
+inpainting = [
+    "onnxruntime>=1.21",
+    "onnx>=1.17",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.11",
 ]
 docs = [
     "mkdocs>=1.6,<2.0",
-    "mkdocs-material>=9.0",
-    "mkdocstrings",
-    "mkdocstrings-python",
+    "mkdocs-material>=9.0,<10.0",
     "markdown-exec",
+    "mkdocs-redirects>=1.2,<1.2.3",
 ]
 
 [project.urls]
@@ -64,17 +69,9 @@ docs = [
 "Documentation" = "https://wildlifedatasets.github.io/wildlife-datasets/"
 "Bug Tracker" = "https://github.com/WildlifeDatasets/wildlife-datasets/issues"
 
-[tool.setuptools]
-packages = [
-  "wildlife_datasets",
-  "wildlife_datasets.analysis",
-  "wildlife_datasets.datasets",
-  "wildlife_datasets.detection",
-  "wildlife_datasets.loader",
-  "wildlife_datasets.metrics",
-  "wildlife_datasets.preparation",
-  "wildlife_datasets.splits",
-]
+[tool.setuptools.packages.find]
+include = ["wildlife_datasets*"]
+exclude = ["wildlife_datasets.tests*"]
 
 [tool.ruff]
 line-length = 120
@@ -92,4 +89,7 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["wildlife_datasets/tests"]
-addopts = "-rs"
+addopts = "-rs -m 'not real_data and not download'"
+filterwarnings = [
+    "ignore:__array__ implementation doesn't accept a copy keyword:DeprecationWarning:pycocotools",
+]

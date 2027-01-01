@@ -1,42 +1,75 @@
 site_name: Wildlife Datasets
 repo_url: https://github.com/WildlifeDatasets/wildlife-datasets
 repo_name: wildlife-datasets
+strict: true
+exclude_docs: |
+  banner/README.md
+  *.py
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
 
 theme:
   name: "material"
+  palette:
+    primary: custom
+    accent: custom
   features:
-    - navigation.sections
-    - content.code.copy    
+    - navigation.footer
+    - content.code.copy
 
 markdown_extensions:
   - attr_list
   - admonition
   - pymdownx.details
   - pymdownx.superfences
+  - md_in_html
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - markdown-exec
-  - mkdocstrings:
-      handlers:
-        python:
-          paths: [wildlife_datasets]
+  - redirects:
+      redirect_maps:
+        preprocessing.md: download_notes.md
+        downloads.md: download_notes.md
+        tutorial_datasets.md: getting_started.md
+        tutorial_splits.md: splits.md
+        wildlife_dataset.md: loading_datasets.md
+        dataframe.md: dataset_format.md
+        recommended.md: choosing_datasets.md
+        methods.md: wildlife_tools.md
 
 hooks:
   - docs/scripts/hooks.py
     
 nav:
-  - Introduction: index.md  
-  - Installation: installation.md
-  - Oveview of datasets: datasets.md
-  - Tutorials:
-    - Getting started: tutorial_datasets.md
-    - Displaying datasets: wildlife_dataset.md
-    - Training ML models: training.md
-    - Testing ML methods: methods.md
-    - Adding new datasets: adding.md
-  - Advanced:
-    - Dataset representation: dataframe.md
-    - Recommended datasets: recommended.md
-    - Default splits: default_splits.md
-    - Advanced splits: tutorial_splits.md
-    - Summary of datasets: preprocessing.md
+  - Introduction:
+    - Overview: index.md
+    - Installation: installation.md
+    - Getting started: getting_started.md
+  - Datasets:
+    - Summary table: summary_table.md
+    - Dataset descriptions: datasets.md
+    - Available metadata: available_metadata.md
+    - Download notes and fixes: download_notes.md
+    - Choosing datasets: choosing_datasets.md
+  - Working with datasets:
+    - Loading datasets: loading_datasets.md
+    - Dataset format: dataset_format.md
+    - Images and views: views.md
+    - Segmentation masks: masks.md
+    - Keypoints: keypoints.md
+  - Evaluation:
+    - Importance of metadata: metadata_importance.md
+    - Integration with WildlifeTools: wildlife_tools.md
+    - Evaluation metrics: metrics.md
+    - CFR and SSI: cfr.md
+    - Splits: splits.md
+  - Your own data:
+    - Creating a dataset: creating_datasets.md
+    - Adding datasets to the package: adding.md
+    - Testing: testing.md

@@ -3,43 +3,43 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
-    "url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
-    "publication_url": "https://openaccess.thecvf.com/content_ICCVW_2019/html/CVWC/Korschens_ELPephants_A_Fine-Grained_Dataset_for_Elephant_Re-Identification_ICCVW_2019_paper.html",
-    "cite": "korschens2019elpephants",
-    "animals": {"elephant"},
-    "animals_simple": "elephants",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2019,
-    "reported_n_total": 2078,
-    "reported_n_individuals": 276,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": False,
-    "span": "14 years",
-    "size": 625,
-    "description": "This elephant dataset was provided by researchers from the Elephant Listening Project (ELP) at the Cornell University Ithaca, who are conducting research on forest elephants visiting the Dzanga bai clearing in the Dzanga-Ndoki National Park in the Central African Republic. It was devised for re-identification of elephants that have been documented before. The images have been taken over a range of about 15 years.",
-    "processing": "Manual download",
-}
+from .core import utils
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class ELPephants(WildlifeDataset):
-    summary = summary
+    download_mode = "manual"
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
+        "url": "https://inf-cv.uni-jena.de/home/research/datasets/elpephants/",
+        "publication_url": "https://openaccess.thecvf.com/content_ICCVW_2019/html/CVWC/Korschens_ELPephants_A_Fine-Grained_Dataset_for_Elephant_Re-Identification_ICCVW_2019_paper.html",
+        "cite": "korschens2019elpephants",
+        "animals": {"elephant"},
+        "animals_simple": "elephants",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2019,
+        "n_images": 2078,
+        "n_images_identified": 2078,
+        "n_individuals": 274,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": False,
+        "span": "14 years",
+        "size": 625,
+        "description": "This elephant dataset was provided by researchers from the Elephant Listening Project (ELP) at the Cornell University Ithaca, who are conducting research on forest elephants visiting the Dzanga bai clearing in the Dzanga-Ndoki National Park in the Central African Republic. It was devised for re-identification of elephants that have been documented before. The images have been taken over a range of about 15 years.",
+        "processing": "Manual download",
+    }
     archive = "ELPephant (elephant ID system).zip"
 
     @classmethod
     def _download(cls):
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#elpephants"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#elpephants"""
         raise RuntimeError(exception_text)
 
     @classmethod
@@ -47,17 +47,38 @@ class ELPephants(WildlifeDataset):
         utils.extract_archive(cls.archive, delete=True)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the ELPephants dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (int): Individual identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date and time extracted from the image metadata. If they do not
+                    agree with the month in the file name, it is the first day of that month at 00:00:00.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes, or from one day if the time is unknown).
+                - orientation (str): Side of the elephant (left, right, front).
+                - split (str): Original split (train, test).
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
+
+        path = data["path"] + os.path.sep + data["file"]
+        date_file = data["file"].apply(self.extract_date)
+        date_exif = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
+        date = [self.combine_dates(x, y) for x, y in zip(date_file, date_exif)]
 
         # Create the dataframe
         df = pd.DataFrame(
             {
                 "image_id": utils.create_id(data["file"]),
-                "path": data["path"] + os.path.sep + data["file"],
+                "path": path,
                 "identity": data["file"].apply(self.extract_identity),
-                "date": data["file"].apply(self.extract_date),
+                "date": date,
                 "orientation": data["file"].apply(self.extract_orientation),
             }
         )
@@ -75,22 +96,35 @@ class ELPephants(WildlifeDataset):
                 os.path.join(root, path_txt["path"].iloc[idx_test[0]], "val.txt"), header=None, sep="\t"
             )
             data_test = data_test[1].to_numpy()
-            df["original_split"] = data["file"].apply(lambda x: utils.get_split(x, data_train, data_test))
+            df["split"] = data["file"].apply(lambda x: utils.get_split(x, data_train, data_test))
 
         # Finalize the dataframe
+        df["encounter_id"] = utils.get_encounter_id_from_date(
+            df["identity"], df["date"], self.unknown_name, unknown_time="one_per_day"
+        )
         return self.finalize_catalogue(df)
 
     def extract_identity(self, x):
         return int(x.strip().split("_")[0])
 
-    def extract_date(self, x):
+    def combine_dates(self, date_file: str | None, date_exif: str | None) -> str | None:
+        # Some cameras did not have their clock set and started from 1980
+        if isinstance(date_exif, str) and date_exif.startswith("1980"):
+            date_exif = None
+        if not isinstance(date_file, str):
+            return date_exif
+        if isinstance(date_exif, str) and date_exif[:7] == date_file[:7]:
+            return date_exif
+        return f"{date_file} 00:00:00"
+
+    def extract_date(self, x: str) -> str | None:
         for y in x.lower().split("_")[::-1]:
             date = self.extract_date_part(y)
             if isinstance(date, str):
                 return date
-        return np.nan
+        return None
 
-    def extract_date_part(self, x):
+    def extract_date_part(self, x: str) -> str | None:
         i_end = -np.inf
         conversion = {
             "january": 1,
@@ -117,7 +151,7 @@ class ELPephants(WildlifeDataset):
         matches = [(x.find(name), name, number) for name, number in conversion.items()]
         i_last_match = np.argmax([i for i, _, _ in matches])
         if matches[i_last_match][0] == -1:
-            return np.nan
+            return None
         i_end, month, _ = matches[i_last_match]
         # Extract string after month and remove extension
         year = x[i_end + len(month) :]
@@ -126,10 +160,10 @@ class ELPephants(WildlifeDataset):
         # Extract year from the beginning or end
         if len(year) >= 4:
             if represents_int(year[:4]):
-                return f"{int(year[:4])}-{conversion[month]}-1"
+                return f"{int(year[:4])}-{conversion[month]:02d}-01"
             elif represents_int(year[-4:]):
-                return f"{int(year[-4:])}-{conversion[month]}-1"
-        return np.nan
+                return f"{int(year[-4:])}-{conversion[month]:02d}-01"
+        return None
 
     def extract_orientation(self, x):
         x = x.lower()

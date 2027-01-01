@@ -5,47 +5,63 @@ import re
 import numpy as np
 import pandas as pd
 
-from .datasets import WildlifeDataset, utils
-from .downloads import DownloadKaggle, DownloadURL
-
-summary_2026 = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/competitions/animal-clef-2026",
-    "url": "https://www.kaggle.com/competitions/animal-clef-2026",
-    "publication_url": None,
-    "cite": "",
-    "animals": {"loggerhead turtle", "salamander", "lynx", "lizards"},
-    "animals_simple": "multiple",
-    "real_animals": True,
-    "original_dataset": False,
-    "year": 2026,
-    "reported_n_total": 15483,
-    "reported_n_individuals": 1450,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "very long",
-    "size": 2080,
-    "description": "AnimalCLEF2026 is a continuation of the AnimalCLEF2025 competition with a clustering task and an enhanced dataset.",
-    "processing": "Kaggle required",
-}
+from .core.downloads import DownloadKaggle, DownloadURL
+from .core.wildlife_dataset import WildlifeDataset, utils
 
 
 class AnimalCLEF2026(DownloadKaggle, WildlifeDataset):
-    summary = summary_2026
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/competitions/animal-clef-2026",
+        "url": "https://www.kaggle.com/competitions/animal-clef-2026",
+        "publication_url": None,
+        "cite": "",
+        "animals": {"loggerhead turtle", "salamander", "lynx", "lizards"},
+        "animals_simple": "multiple",
+        "real_animals": True,
+        "original_dataset": False,
+        "year": 2026,
+        "n_images": 15483,
+        "n_images_identified": 15483,
+        "n_individuals": 1450,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "very long",
+        "size": 2080,
+        "description": "AnimalCLEF2026 is a continuation of the AnimalCLEF2025 competition with a clustering task and an enhanced dataset.",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "animal-clef-2026"
     kaggle_type = "competitions"
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the AnimalCLEF2026 dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique identifier of the image.
+                - identity (str): Individual identity label prefixed by the dataset name.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date.
+                - orientation (str): Viewpoint of the animal.
+                - species (str): Species of the animal.
+                - split (str): Competition split (train or test).
+                - dataset (str): Name of the source dataset.
+        """
         root = self.get_root()
         metadata = pd.read_csv(os.path.join(root, "metadata.csv"))
         return self.finalize_catalogue(metadata)
 
 
 class AnimalCLEF2026_TexasHornedLizards(DownloadURL, WildlifeDataset):
+    download_mode = None
     url = "https://repository.tcu.edu/bitstreams/f30a1884-8958-4da2-80c6-d3405819b751/download"
     archive = "7. THL images - Original.zip"
 
@@ -60,10 +76,14 @@ class AnimalCLEF2026_TexasHornedLizards(DownloadURL, WildlifeDataset):
         else:
             individuals = None
 
+        path = data["path"] + os.path.sep + data["file"]
+        date = [utils.get_image_date(os.path.join(root, p), shorten=False) for p in path]
+
         df = pd.DataFrame(
             {
                 "image_id": range(len(data)),
-                "path": data["path"] + os.path.sep + data["file"],
+                "path": path,
+                "date": date,
                 "identity": data["file"].apply(lambda x: find_individual(x, individuals=individuals)),
             }
         )
@@ -85,34 +105,32 @@ def find_individual(x, individuals=None):
     return str(row_idx[0])
 
 
-summary_2025 = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/competitions/animal-clef-2025",
-    "url": "https://www.kaggle.com/competitions/animal-clef-2025",
-    "publication_url": "https://ceur-ws.org/Vol-4038/paper_231.pdf",
-    "cite": "adam2025overview",
-    "animals": {"loggerhead turtle", "salamander", "lynx"},
-    "animals_simple": "multiple",
-    "real_animals": True,
-    "original_dataset": False,
-    "year": 2025,
-    "reported_n_total": 15209,
-    "reported_n_individuals": 1233,
-    "wild": True,
-    "clear_photos": True,
-    "pose": "multiple",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "very long",
-    "size": 1930,
-    "description": "AnamalCLEF2025 was designed as a re-identification competition attracting over 200 participants. For testing, the authors have curated a dataset consisting of never-seen data of three species: (i)🐢 loggerhead sea turtles (Zakynthos, Greece), (ii) 🦎 salamanders (Czech Republic), and (iii) 🐆 Eurasian lynxes (Czech Republic).",
-    "processing": "Kaggle required",
-}
-
-
 class AnimalCLEF2025(DownloadKaggle, WildlifeDataset):
-    summary = summary_2025
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/competitions/animal-clef-2025",
+        "url": "https://www.kaggle.com/competitions/animal-clef-2025",
+        "publication_url": "https://ceur-ws.org/Vol-4038/paper_231.pdf",
+        "cite": "adam2025overview",
+        "animals": {"loggerhead turtle", "salamander", "lynx"},
+        "animals_simple": "multiple",
+        "real_animals": True,
+        "original_dataset": False,
+        "year": 2025,
+        "n_images": 15209,
+        "n_images_identified": 15209,
+        "n_individuals": 1233,
+        "wild": True,
+        "clear_photos": True,
+        "pose": "multiple",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "very long",
+        "size": 1930,
+        "description": "AnamalCLEF2025 was designed as a re-identification competition attracting over 200 participants. For testing, the authors have curated a dataset consisting of never-seen data of three species: (i)🐢 loggerhead sea turtles (Zakynthos, Greece), (ii) 🦎 salamanders (Czech Republic), and (iii) 🐆 Eurasian lynxes (Czech Republic).",
+        "processing": "Kaggle required",
+    }
     kaggle_url = "animal-clef-2025"
     kaggle_type = "competitions"
 
@@ -188,7 +206,10 @@ class AnimalCLEF2025_SalamanderID2025(WildlifeDataset):
         df["filename"] = df["path"].apply(lambda x: x.split("/")[-1])
         identity = pd.read_csv(os.path.join(root, "metadata.csv"))
         identity = identity[["ts", "filename", "identity"]]
-        df = pd.merge(df, identity, on="filename")
+        n_before = len(df)
+        df = pd.merge(df, identity, on="filename", validate="many_to_one")
+        if len(df) != n_before:
+            raise ValueError(f"The number of annotations changed from {n_before} to {len(df)} when adding identities.")
         df = df.drop("filename", axis=1)
 
         # There are 48 images with two bounding boxes which are actually the same.
@@ -218,7 +239,7 @@ class AnimalCLEF2025_SeaTurtleID2022(WildlifeDataset):
         data = pd.read_csv(os.path.join(root, "annotations.csv"))
         data["image_name"] = data["path"].apply(lambda x: x.split("/")[-1])
         bbox = pd.read_csv(os.path.join(root, "bbox.csv"))
-        data = pd.merge(data, bbox, on="image_name")
+        data = utils.merge_one_to_one(data, bbox, on="image_name")
 
         df = pd.DataFrame(
             {

@@ -1,44 +1,45 @@
-import logging
 import os
+import re
 import shutil
+import textwrap
 
 import numpy as np
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-
-logger = logging.getLogger(__name__)
-
-summary = {
-    "licenses": None,
-    "licenses_url": None,
-    "url": "https://github.com/AndreCFerreira/Bird_individualID",
-    "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13436",
-    "cite": "ferreira2020deep",
-    "animals": {"sociable weaver", "zebra finch", "great tit"},
-    "animals_simple": "birds",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2019,
-    "reported_n_total": 50643,
-    "reported_n_individuals": 50,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": False,
-    "span": "15 days",
-    "size": 70656,
-    "description": "BirdIndividualID is a collection of three separate bird datasets: sociable weavers at Benfontein Nature Reserve in Kimberley, South Africa, wild great tits in Möggingen, Germany and captive zebra finches at the same place. The individuals of sociable weavers and great tits were fitted with PIT-tags as nestlings, or when trapped in mist-nets as adults. The collection of labelled pictures in the wild was automated by combining RFID technology, single-board computers (Raspberry Pi), Pi cameras and artificial feeders. The authors fitted RFID antenna to small perches placed in front of bird feeders filled with seeds. The RFID data logger was then directly connected to a Raspberry Pi with a camera. When the RFID data logger detected a bird, it sent the individual's PIT-tag code to the Raspberry Pi, which took a picture. The cages of captive zebra finches were divided into equally sized partitions with a net, allowing us to take pictures from individual birds without completely socially isolating them. Besides the full images, they provided segmentated images of all birds. This is the only dataset, where authors admitted that part of the labels are wrong. This stemmed from the automatic procedure of labelling, where multiple birds sometimes entered the artificial feeder and the camera took a picture of the wrong bird. They manually checked the sociable weaver images and 4.4% images were confirmed to be mislabelled.",
-    "processing": "Manual download",
-    "modifications": "Few images removed",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
-class BirdIndividualID(WildlifeDataset):
-    summary = summary
+class BirdIndividualID(DownloadURL, WildlifeDataset):
+    download_mode = "manual"
+    summary = {
+        "licenses": None,
+        "licenses_url": None,
+        "url": "https://github.com/AndreCFerreira/Bird_individualID",
+        "publication_url": "https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13436",
+        "cite": "ferreira2020deep",
+        "animals": {"sociable weaver", "zebra finch", "great tit"},
+        "animals_simple": "birds",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2019,
+        "n_images": 52434,
+        "n_images_identified": 51934,
+        "n_individuals": 50,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": False,
+        "span": "9 months",
+        "size": 70656,
+        "description": "BirdIndividualID is a collection of three separate bird datasets: sociable weavers at Benfontein Nature Reserve in Kimberley, South Africa, wild great tits in Möggingen, Germany and captive zebra finches at the same place. The individuals of sociable weavers and great tits were fitted with PIT-tags as nestlings, or when trapped in mist-nets as adults. The collection of labelled pictures in the wild was automated by combining RFID technology, single-board computers (Raspberry Pi), Pi cameras and artificial feeders. The authors fitted RFID antenna to small perches placed in front of bird feeders filled with seeds. The RFID data logger was then directly connected to a Raspberry Pi with a camera. When the RFID data logger detected a bird, it sent the individual's PIT-tag code to the Raspberry Pi, which took a picture. The cages of captive zebra finches were divided into equally sized partitions with a net, allowing us to take pictures from individual birds without completely socially isolating them. Besides the full images, they provided segmentated images of all birds. This is the only dataset, where authors admitted that part of the labels are wrong. This stemmed from the automatic procedure of labelling, where multiple birds sometimes entered the artificial feeder and the camera took a picture of the wrong bird. They manually checked the sociable weaver images and 4.4% images were confirmed to be mislabelled.",
+        "processing": "Manual download",
+        "modifications": "Few images removed",
+    }
+    masks_url = "BVRA/wildlife-datasets-annotations/masks/BirdIndividualID"
     prefix1 = "Original_pictures"
     prefix2 = "IndividualID"
     url = "https://drive.google.com/uc?id=1YT4w8yF44D-y9kdzgF38z2uYbHfpiDOA"
@@ -47,23 +48,25 @@ class BirdIndividualID(WildlifeDataset):
     @classmethod
     def _download(cls) -> None:
         exception_text = """Dataset must be downloaded manually.
-            Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#birdindividualid"""
+            Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#birdindividualid"""
         raise RuntimeError(exception_text)
 
-    @classmethod
-    def _extract(cls):
-        utils.extract_archive(cls.archive, delete=True)
-
-        # Create new folder for segmented images
-        folder_new = os.getcwd() + "Segmented"
-        if not os.path.exists(folder_new):
-            os.makedirs(folder_new)
-
-        # Move segmented images to new folder
-        folder_move = "Cropped_pictures"
-        shutil.move(folder_move, os.path.join(folder_new, folder_move))
-
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the BirdIndividualID dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique identifier of the image.
+                - identity (str): Individual bird identity label.
+                - path (str): Relative path to the image file.
+                - date (str): Capture date and time extracted from the file name.
+                - encounter_id (int): Identifier of the encounter (images of one individual without a break over 30 minutes, or from one day if the time is unknown).
+                - species (str): Species of the bird.
+                - split (str): Original split (train, val or test).
+        """
         # Find all images in root
         root = self.get_root()
         path = os.path.join(root, self.prefix1, self.prefix2)
@@ -100,7 +103,7 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": identity,
                 "date": date,
                 "species": species,
-                "original_split": split,
+                "split": split,
             }
         )
 
@@ -124,49 +127,52 @@ class BirdIndividualID(WildlifeDataset):
                 "identity": self.unknown_name,
                 "date": date,
                 "species": species,
-                "original_split": np.nan,
+                "split": np.nan,
             }
         )
         df = pd.concat([df1, df2])
+        df["encounter_id"] = utils.get_encounter_id_from_date(
+            df["identity"], df["date"], self.unknown_name, unknown_time="one_per_day"
+        )
         return self.finalize_catalogue(df)
 
-    def extract_date(self, x):
-        x = x.replace(" ", "_")
-        date = x.split("_")[-2]
-        if date == "2018":
-            date = f"2018-{x.split('_')[-3]}-{x.split('_')[-4]}"
-        elif date == "1":
-            date = x.split("_")[-3]
-            date = f"20{date[4:]}-{date[2:4]}-{date[:2]}"
-        elif date == "very":
-            date = x.split("_")[-4]
-            date = f"20{date[4:]}-{date[2:4]}-{date[:2]}"
-        elif date == "feeder" or date == "feederB":
-            date = f"2018-{x.split('_')[-5]}-{x.split('_')[-4]}"
-        elif len(date) == 6 and date != "feeder":
-            date = f"20{date[4:]}-{date[2:4]}-{date[:2]}"
-        elif len(date) == 8:
-            date = x.split("_")[-3]
-        elif len(date) != 10:
-            date = np.nan
-        return date
+    def extract_date(self, x: str) -> str | None:
+        # The file names contain dates such as 2019-08-24_19-13-02 or 2018-12-06 09-00-28
+        match = re.search(r"(\d{4}-\d{2}-\d{2})[_ ](\d{2})-(\d{2})-(\d{2})", x)
+        if match is None:
+            return None
+        date, hour, minute, second = match.groups()
+        return f"{date} {hour}:{minute}:{second}"
 
 
-class BirdIndividualIDSegmented(BirdIndividualID):
-    prefix1 = "Cropped_pictures"
-    prefix2 = "IndividuaID"
-    warning = """You are trying to download or extract a segmented dataset.
-        It is already included in its non-segmented version.
-        Skipping."""
+class BirdIndividualIDSegmented:
+    message = textwrap.dedent(
+        """
+        BirdIndividualIDSegmented was merged into BirdIndividualID, which now provides the segmentation masks.
+        If you downloaded BirdIndividualIDSegmented before, move its images back to BirdIndividualID:
+
+            from wildlife_datasets import datasets
+            datasets.BirdIndividualIDSegmented.move_to_base("data/BirdIndividualIDSegmented", "data/BirdIndividualID")
+
+        Then delete the remaining folder data/BirdIndividualIDSegmented manually.
+        """
+    ).strip()
+    folders = ["Cropped_pictures"]
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise RuntimeError(self.message)
 
     @classmethod
-    def get_data(cls, root, force=False, **kwargs):
-        logger.warning(cls.warning)
+    def get_data(cls, *args, **kwargs) -> None:
+        raise RuntimeError(cls.message)
 
     @classmethod
-    def _download(cls):
-        logger.warning(cls.warning)
-
-    @classmethod
-    def _extract(cls):
-        logger.warning(cls.warning)
+    def move_to_base(cls, root_segmented: str, root: str) -> None:
+        for folder in cls.folders:
+            target = os.path.join(root, folder)
+            if os.path.exists(target):
+                raise FileExistsError(f"{target} already exists. Nothing was moved.")
+        for folder in cls.folders:
+            source = os.path.join(root_segmented, folder)
+            target = os.path.join(root, folder)
+            shutil.move(source, target)

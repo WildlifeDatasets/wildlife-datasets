@@ -3,38 +3,38 @@ import shutil
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadKaggle
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://www.kaggle.com/c/noaa-right-whale-recognition/rules#data",
-    "url": "https://www.kaggle.com/c/noaa-right-whale-recognition",
-    "publication_url": None,
-    "cite": "rightwhale",
-    "animals": {"right whale"},
-    "animals_simple": "whales",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2015,
-    "reported_n_total": None,
-    "reported_n_individuals": None,
-    "wild": True,
-    "clear_photos": False,
-    "pose": "single",
-    "unique_pattern": False,
-    "from_video": False,
-    "cropped": False,
-    "span": "10 years",
-    "size": 9790,
-    "description": "See the description in [HappyWhale](#happywhale).",
-    "processing": "Kaggle required + terms",
-}
+from .core import utils
+from .core.downloads import DownloadKaggle
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class NOAARightWhale(DownloadKaggle, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://www.kaggle.com/c/noaa-right-whale-recognition/rules#data",
+        "url": "https://www.kaggle.com/c/noaa-right-whale-recognition",
+        "publication_url": None,
+        "cite": "rightwhale",
+        "animals": {"right whale"},
+        "animals_simple": "whales",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2015,
+        "n_images": 11469,
+        "n_images_identified": 4544,
+        "n_individuals": 447,
+        "wild": True,
+        "clear_photos": False,
+        "pose": "single",
+        "unique_pattern": False,
+        "from_video": False,
+        "cropped": False,
+        "span": "10 years",
+        "size": 9790,
+        "description": "See the description in [HappyWhale](#happywhale).",
+        "processing": "Kaggle required + terms",
+    }
+    masks_url = "imageomics/cfr-wildlife-masks/data/NOAARightWhale"
     kaggle_url = "noaa-right-whale-recognition"
     kaggle_type = "competitions"
 
@@ -49,10 +49,22 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
         except Exception:
             exception_text = """Extracting failed.
                 Either the download was not completed or the Kaggle terms were not agreed with.
-                Check https://wildlifedatasets.github.io/wildlife-datasets/preprocessing#noaarightwhale"""
+                Check https://wildlifedatasets.github.io/wildlife-datasets/download_notes#noaarightwhale"""
             raise RuntimeError(exception_text)
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the NOAARightWhale dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (int): Unique image identifier.
+                - identity (str): Individual identity label (unknown for the test split).
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, test).
+        """
         # Load information about the training dataset
         root = self.get_root()
         data = pd.read_csv(os.path.join(root, "train.csv"))
@@ -61,7 +73,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": data["whaleID"],
-                "original_split": "train",
+                "split": "train",
             }
         )
 
@@ -72,7 +84,7 @@ class NOAARightWhale(DownloadKaggle, WildlifeDataset):
                 "image_id": data["Image"].str.split(".", expand=True)[0].str.strip("w_").astype(int),
                 "path": "imgs" + os.path.sep + data["Image"],
                 "identity": self.unknown_name,
-                "original_split": "test",
+                "split": "test",
             }
         )
 

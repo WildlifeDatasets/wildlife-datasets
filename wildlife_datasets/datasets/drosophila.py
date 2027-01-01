@@ -2,38 +2,37 @@ import os
 
 import pandas as pd
 
-from . import utils
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Other",
-    "licenses_url": "https://borealisdata.ca/dataset.xhtml?persistentId=doi:10.5683/SP2/JP4WDF&version=1.3&selectTab=termsTab",
-    "url": "https://github.com/j-schneider/fly_eye",
-    "publication_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0205043",
-    "cite": "schneider2018can",
-    "animals": {"drosophila"},
-    "animals_simple": "flies",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2018,
-    "reported_n_total": 2592000,
-    "reported_n_individuals": 60,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": True,
-    "cropped": True,
-    "span": "3 days",
-    "size": 74856,
-    "description": "Twenty drosophila flies were collected few hours after eclosion and housed separately. On the third day, post-eclosion flies were individually mouth pipetted into a circular acrylic arena, illuminated with overhead LED bulbs and filmed in grayscale. This was repeated in three consecutive days. Since the sampling frequency from videos was high, this generated several million images. However, the differences between these images are small.",
-    "modifications": "Few images removed",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 class Drosophila(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Other",
+        "licenses_url": "https://borealisdata.ca/dataset.xhtml?persistentId=doi:10.5683/SP2/JP4WDF&version=1.3&selectTab=termsTab",
+        "url": "https://github.com/j-schneider/fly_eye",
+        "publication_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0205043",
+        "cite": "schneider2018can",
+        "animals": {"drosophila"},
+        "animals_simple": "flies",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2018,
+        "n_images": 2591820,
+        "n_images_identified": 2591700,
+        "n_individuals": 60,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": True,
+        "cropped": True,
+        "span": "3 days",
+        "size": 74856,
+        "description": "Twenty drosophila flies were collected few hours after eclosion and housed separately. On the third day, post-eclosion flies were individually mouth pipetted into a circular acrylic arena, illuminated with overhead LED bulbs and filmed in grayscale. This was repeated in three consecutive days. Since the sampling frequency from videos was high, this generated several million images. However, the differences between these images are small.",
+        "modifications": "Few images removed",
+    }
     downloads = [
         ("https://dataverse.scholarsportal.info/api/access/datafile/71066", "week1_Day1_train_01to05.zip"),
         ("https://dataverse.scholarsportal.info/api/access/datafile/71067", "week1_Day1_train_06to10.zip"),
@@ -83,6 +82,21 @@ class Drosophila(DownloadURL, WildlifeDataset):
     ]
 
     def create_catalogue(self) -> pd.DataFrame:
+        """
+        Create the catalogue DataFrame for the Drosophila dataset.
+
+        Returns:
+            pd.DataFrame: A dataframe containing one row per image.
+            The dataframe includes columns:
+
+                - image_id (str): Unique image identifier.
+                - identity (str): Individual identity label.
+                - path (str): Relative path to the image file.
+                - split (str): Original split (train, val).
+                - video (str): Video identifier (week, day and video number).
+                - frame_number (int): Frame number within the video.
+                - encounter_id (int): Identifier of the individual within the video.
+        """
         # Find all images in root
         root = self.get_root()
         data = utils.find_images(root)
@@ -103,11 +117,18 @@ class Drosophila(DownloadURL, WildlifeDataset):
             data.loc[idx1 & ~idx2, "split"] = "train"
             data.loc[idx1 & idx2, "split"] = "val"
 
+        # Extract video and frame from file names such as dir[1]_19_12908.png or 2_397.png
+        file_info = data["file"].str.extract(r"^(?:dir\[\d+\]_)?(\d+)_(\d+)\.png$")
+        week_day = folders[0].str.extract(r"^(week\d+_Day\d+)")[0]
+        data["video"] = week_day + "_" + file_info[0]
+        data["frame_number"] = file_info[1].astype(int)
+
         # Create id and path
         data["id"] = utils.create_id(folders[0] + data["file"])
         data["path"] = data["path"] + os.path.sep + data["file"]
 
         # Finalize the dataframe
         df = data.drop(["file"], axis=1)
-        df.rename({"id": "image_id"}, axis=1, inplace=True)
+        df = df.rename({"id": "image_id"}, axis=1)
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["video"], self.unknown_name)
         return self.finalize_catalogue(df)

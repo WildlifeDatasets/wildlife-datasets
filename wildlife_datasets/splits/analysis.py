@@ -23,7 +23,9 @@ def recognize_time_split(df_train, df_test, col_label="identity"):
 
     time_split = "time-unaware"
     if (
-        "date" in df_train.columns
+        len(df_train) > 0
+        and len(df_test) > 0
+        and "date" in df_train.columns
         and "date" in df_test.columns
         and sum(df_train["date"].isnull()) == 0
         and sum(df_test["date"].isnull()) == 0

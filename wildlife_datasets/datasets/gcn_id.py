@@ -2,40 +2,16 @@ import os
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-from .utils import find_images, parse_bbox_mask
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://zenodo.org/records/18000809",
-    "publication_url": "https://bmva-archive.org.uk/bmvc/2025/assets/workshops/MVCC/Paper_13/paper.pdf",
-    "cite": "rosa2025gcn",
-    "animals": {"great crested newt"},
-    "animals_simple": "newts",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2025,
-    "reported_n_total": 1232,
-    "reported_n_individuals": 206,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": False,
-    "span": "1 month",
-    "size": 805,
-    "description": "GCN_ID contains images of great crested newts (Triturus cristatus), a protected amphibian species in Europe, whose individuals can be identified by the unique orange-yellow underbelly markings with black blotches. The newts were live-captured by funnel traps in eight ponds near Cambridge, UK, during surveys between May and June 2024. The captured newts were placed in a small transparent container, which was inverted to photograph the underbelly by a smartphone at different angles and lighting levels. The dataset contains 1,232 images of 206 individuals, together with bounding boxes and segmentation masks obtained by GroundingDINO and SAM-2. The original release also contains videos, which are not included.",
-}
+from .core.downloads import DownloadURL
+from .core.utils import find_images, get_image_date, merge_one_to_one, parse_bbox_mask, xyxy_to_xywh
+from .core.wildlife_dataset import WildlifeDataset
 
 
 def convert_bbox(s: str | float) -> list[float] | None:
     if pd.isnull(s):
         return None
-    x1, y1, x2, y2 = parse_bbox_mask(s)
-    return [x1, y1, x2 - x1, y2 - y1]
+    bbox = parse_bbox_mask(s)
+    return xyxy_to_xywh(bbox)
 
 
 def convert_rle(s: str | float) -> dict | None:
@@ -47,7 +23,30 @@ def convert_rle(s: str | float) -> dict | None:
 
 
 class GCN_ID(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://zenodo.org/records/18000809",
+        "publication_url": "https://bmva-archive.org.uk/bmvc/2025/assets/workshops/MVCC/Paper_13/paper.pdf",
+        "cite": "rosa2025gcn",
+        "animals": {"great crested newt"},
+        "animals_simple": "newts",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2025,
+        "n_images": 1232,
+        "n_images_identified": 1232,
+        "n_individuals": 197,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": False,
+        "span": "1 month",
+        "size": 805,
+        "description": "GCN_ID contains images of great crested newts (Triturus cristatus), a protected amphibian species in Europe, whose individuals can be identified by the unique orange-yellow underbelly markings with black blotches. The newts were live-captured by funnel traps in eight ponds near Cambridge, UK, during surveys between May and June 2024. The captured newts were placed in a small transparent container, which was inverted to photograph the underbelly by a smartphone at different angles and lighting levels. The dataset contains 1,232 images of 206 individuals, together with bounding boxes and segmentation masks obtained by GroundingDINO and SAM-2. The original release also contains videos, which are not included.",
+    }
     downloads = [
         ("https://zenodo.org/records/18000809/files/Raw_Data.zip?download=1", "Raw_Data.zip"),
         ("https://zenodo.org/records/18000809/files/metadata.csv?download=1", "metadata.csv"),
@@ -66,12 +65,13 @@ class GCN_ID(DownloadURL, WildlifeDataset):
             The dataframe includes columns:
 
                 - image_id (int): Unique image identifier.
-                - identity (str): Individual identity label.
+                - identity (int): Individual identity label.
                 - path (str): Relative path to the image file.
                 - bbox (list): Bounding box [x, y, w, h].
                 - segmentation (dict): Segmentation mask in the RLE format.
                 - encounter_id (int): Identifier of a single encounter (capture).
                 - survey (int): Survey number.
+                - date (str): Capture date and time extracted from the image metadata.
         """
 
         root = self.get_root()
@@ -86,7 +86,7 @@ class GCN_ID(DownloadURL, WildlifeDataset):
 
         df = pd.read_csv(os.path.join(root, "metadata.csv"))
         df["code"] = df["identity"].astype(str) + df["file_name"]
-        df = pd.merge(df, df_images, on="code")
+        df = merge_one_to_one(df, df_images, on="code")
         df = df.rename(
             {
                 "Unnamed: 0": "image_id",
@@ -99,5 +99,6 @@ class GCN_ID(DownloadURL, WildlifeDataset):
         df = df.drop(["file_name", "code"], axis=1)
         df["bbox"] = df["bbox"].apply(convert_bbox)
         df["segmentation"] = df["segmentation"].apply(convert_rle)
+        df["date"] = [get_image_date(os.path.join(root, p), shorten=False) for p in df["path"]]
 
         return self.finalize_catalogue(df)

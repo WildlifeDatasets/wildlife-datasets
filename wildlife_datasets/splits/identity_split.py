@@ -11,7 +11,7 @@ class FullSplit(BalancedSplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -113,7 +113,7 @@ class ClosedSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -170,7 +170,7 @@ class OpenSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -194,7 +194,7 @@ class OpenSetSplit(IdentitySplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 
@@ -240,7 +240,7 @@ class DisjointSetSplit(IdentitySplit):
         super().__init__(**kwargs)
 
     def split(self, df: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
-        """Implementation of the [base splitting method](../reference_splits#splits.balanced_split.BalancedSplit.split).
+        """Implementation of the base splitting method `BalancedSplit.split`.
 
         Args:
             df (pd.DataFrame): A dataframe of the data. It must contain column `identity`.
@@ -264,7 +264,7 @@ class DisjointSetSplit(IdentitySplit):
         n = len(df)
         if self.n_class_test is None:
             n_test = np.round(n * self.ratio_class_test).astype(int)
-            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1
+            n_class_test = np.where(np.cumsum(y_counts) >= n_test)[0][0] + 1 if n_class else 0
         else:
             n_class_test = self.n_class_test
 

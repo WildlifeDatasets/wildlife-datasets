@@ -3,32 +3,9 @@ import re
 
 import pandas as pd
 
-from .datasets import WildlifeDataset
-from .downloads import DownloadURL
-
-summary = {
-    "licenses": "Attribution 4.0 International (CC BY 4.0)",
-    "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
-    "url": "https://zenodo.org/records/20026776",
-    "publication_url": "https://arxiv.org/abs/2601.08798",
-    "cite": "yesharim2026near",
-    "animals": {"Hula painted frog"},
-    "animals_simple": "frogs",
-    "real_animals": True,
-    "original_dataset": True,
-    "year": 2026,
-    "reported_n_total": 1233,
-    "reported_n_individuals": 191,
-    "wild": False,
-    "clear_photos": True,
-    "pose": "single",
-    "unique_pattern": True,
-    "from_video": False,
-    "cropped": True,
-    "span": "8 years",
-    "size": 7000,
-    "description": "This dataset contains labeled and unlabeled images of the Hula painted frog (Latonia nigriventer), a critically endangered amphibian endemic to the Hula Valley, Israel, collected in the field across multiple observation dates to support automatic photo-identification and long-term population monitoring of the species. A subset of images was manually annotated with individual identities by domain experts, while a second subset has identities inferred using the method described in the associated publication, with individual numbering kept consistent between the two. In total, the dataset comprises 1,232 expert-labeled images, 1,691 images with inferred identities, and an additional 717 images not used in the paper's analyses, of which 314 carry expert-annotated identities and the remainder are unlabeled.",
-}
+from .core import utils
+from .core.downloads import DownloadURL
+from .core.wildlife_dataset import WildlifeDataset
 
 
 def get_date(x):
@@ -51,7 +28,30 @@ def get_date(x):
 
 
 class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
-    summary = summary
+    summary = {
+        "licenses": "Attribution 4.0 International (CC BY 4.0)",
+        "licenses_url": "https://creativecommons.org/licenses/by/4.0/",
+        "url": "https://zenodo.org/records/20026776",
+        "publication_url": "https://www.sciencedirect.com/science/article/pii/S1574954126003493",
+        "cite": "yesharim2026near",
+        "animals": {"Hula painted frog"},
+        "animals_simple": "frogs",
+        "real_animals": True,
+        "original_dataset": True,
+        "year": 2026,
+        "n_images": 3640,
+        "n_images_identified": 1546,
+        "n_individuals": 207,
+        "wild": False,
+        "clear_photos": True,
+        "pose": "single",
+        "unique_pattern": True,
+        "from_video": False,
+        "cropped": True,
+        "span": "11.6 years",
+        "size": 7000,
+        "description": "This dataset contains labeled and unlabeled images of the Hula painted frog (Latonia nigriventer), a critically endangered amphibian endemic to the Hula Valley, Israel, collected in the field across multiple observation dates to support automatic photo-identification and long-term population monitoring of the species. A subset of images was manually annotated with individual identities by domain experts, while a second subset has identities inferred using the method described in the associated publication, with individual numbering kept consistent between the two. In total, the dataset comprises 1,232 expert-labeled images, 1,691 images with inferred identities, and an additional 717 images not used in the paper's analyses, of which 314 carry expert-annotated identities and the remainder are unlabeled.",
+    }
     downloads = [
         ("https://zenodo.org/records/20026776/files/extra.csv?download=1", "extra.csv"),
         ("https://zenodo.org/records/20026776/files/extra.zip?download=1", "extra.zip"),
@@ -76,10 +76,12 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
             pd.DataFrame: A dataframe containing one row per image.
             The dataframe includes columns:
 
+                - image_id (int): Unique image identifier.
                 - identity (str): Individual identity label.
                 - path (str): Relative path to the image file.
-                - date (datetime): Observation timestamp.
-                - inferred (str | None): identity prediction, when the try label is missing.
+                - date (str): Observation month. The day is artificial (no letter -> 01, a -> 02, b -> 03).
+                - encounter_id (int): Identifier of the encounter (images of one individual from one day).
+                - inferred (float): identity prediction, when the true label is missing.
         """
 
         root = self.get_root()
@@ -90,11 +92,12 @@ class HulaPaintedFrogs(DownloadURL, WildlifeDataset):
         extra = pd.read_csv(f"{root}/extra.csv")
         extra["path"] = "extra" + os.path.sep + extra["rel_path"].str.replace("/", os.path.sep)
 
-        df = pd.concat((labeled, unlabeled, extra))
+        df = pd.concat((labeled, unlabeled, extra), ignore_index=True)
         df["image_id"] = range(len(df))
         df["identity"] = df["label"].apply(lambda x: self.unknown_name if pd.isnull(x) else str(int(x)))
         df["date"] = df["date"].apply(get_date)
         df = df.drop(["rel_path", "label"], axis=1)
         df = df.rename({"Inferred": "inferred"}, axis=1)
 
+        df["encounter_id"] = utils.get_encounter_id(df["identity"], df["date"], self.unknown_name)
         return self.finalize_catalogue(df)
