@@ -126,9 +126,8 @@ class WildlifeDataset:
 
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
-        self.check_catalogue(df)
-        self.check_catalogue_files(df)
         self.df = df.reset_index(drop=True)
+        self.check_catalogue_files(self.df)
         self._mask_reader = None
         self.masks = self._init_masks()
         self.view = view
@@ -141,6 +140,15 @@ class WildlifeDataset:
     def view(self, view: str | list[str] | None) -> None:
         self._check_view(view)
         self._view = view
+
+    @property
+    def df(self) -> pd.DataFrame:
+        return self._df
+
+    @df.setter
+    def df(self, value: pd.DataFrame) -> None:
+        self.check_catalogue(value)
+        self._df = value
 
     @property
     def metadata(self) -> pd.DataFrame:
@@ -291,7 +299,6 @@ class WildlifeDataset:
 
         dataset = deepcopy(self)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
-        dataset.check_unique_id(dataset.df)
         return dataset
 
     def get_absolute_path(self, path: str) -> str:
