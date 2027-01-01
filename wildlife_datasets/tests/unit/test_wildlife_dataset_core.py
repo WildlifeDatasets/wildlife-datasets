@@ -87,6 +87,57 @@ class TestGetSubset(unittest.TestCase):
         subset.df.loc[0, "identity"] = "changed"
         self.assertEqual(dataset.df.loc[0, "identity"], "a")
 
+    def test_repeated_indices_raise(self):
+        dataset = create_dataset(make_base_df())
+        with self.assertRaises(ValueError):
+            dataset.get_subset([0, 0])
+
+
+class TestDataFrameChecks(unittest.TestCase):
+    def test_df_argument_duplicate_ids_raise(self):
+        df = make_base_df()
+        df.loc[1, "image_id"] = 0
+        with self.assertRaises(ValueError):
+            WildlifeDataset(df=df, check_files=False)
+
+    def test_df_argument_missing_column_raises(self):
+        df = make_base_df().drop(columns="path")
+        with self.assertRaises(ValueError):
+            WildlifeDataset(df=df, check_files=False)
+
+    def test_df_argument_wrong_type_raises(self):
+        df = make_base_df()
+        df["bbox"] = "wrong"
+        with self.assertRaises(ValueError):
+            WildlifeDataset(df=df, check_files=False)
+
+    def test_df_argument_checks_files(self):
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaises(FileNotFoundError):
+                WildlifeDataset(df=make_base_df(), root=root, check_files=True)
+
+    def test_setting_df_duplicate_ids_raises(self):
+        dataset = create_dataset(make_base_df())
+        with self.assertRaises(ValueError):
+            dataset.df = pd.concat([dataset.df, dataset.df])
+
+    def test_setting_metadata_missing_column_raises(self):
+        dataset = create_dataset(make_base_df())
+        with self.assertRaises(ValueError):
+            dataset.metadata = dataset.df.drop(columns="identity")
+
+    def test_metadata_is_alias_of_df(self):
+        dataset = create_dataset(make_base_df())
+        self.assertIs(dataset.metadata, dataset.df)
+        dataset.metadata = dataset.df.iloc[:2]
+        self.assertIs(dataset.metadata, dataset.df)
+        self.assertEqual(len(dataset.df), 2)
+
+    def test_in_place_edit_allowed(self):
+        dataset = create_dataset(make_base_df())
+        dataset.df["year"] = 2020
+        self.assertIn("year", dataset.metadata.columns)
+
 
 class TestTemporaryAttrs(unittest.TestCase):
     def test_sets_and_restores(self):
