@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import numbers
 import os
 import warnings
 from collections.abc import Sequence
@@ -667,8 +666,6 @@ class WildlifeDataset:
 
         if self.check_files:
             self.check_files_exist(df[self.col_path])
-            if "segmentation" in df.columns:
-                self.check_files_exist(df["segmentation"])
         if self.check_file_names:
             self.check_files_names(df[self.col_path])
 
@@ -705,13 +702,12 @@ class WildlifeDataset:
             df (pd.DataFrame): A full dataframe of the data.
         """
 
+        # bbox, segmentation and keypoints are not checked here because they are checked when loaded
         requirements = [
             ("image_id", ["int", "str"]),
             (self.col_label, ["int", "str"]),
             (self.col_path, ["str"]),
-            ("bbox", ["list_numeric"]),
             ("date", ["date"]),
-            ("keypoints", ["dict"]),
             ("orientation", ["str"]),
             ("species", ["str"]),
             ("video", ["int", "str"]),
@@ -734,9 +730,6 @@ class WildlifeDataset:
             allowed_types (List[str]): List of strings with allowed values:
                 `int` (all values must be integers),
                 `str` (strings),
-                `list` (lists),
-                `list_numeric` (lists with numeric values),
-                `dict` (dicts),
                 `date` (dates as tested by `pd.to_datetime`).
         """
 
@@ -744,29 +737,6 @@ class WildlifeDataset:
             return None
         if "str" in allowed_types and pd.api.types.is_string_dtype(col):
             return None
-        if "list" in allowed_types and pd.api.types.is_list_like(col):
-            check = True
-            for val in col:
-                if not pd.api.types.is_list_like(val):
-                    check = False
-                    break
-            if check:
-                return None
-        if "list_numeric" in allowed_types and pd.api.types.is_list_like(col):
-            check = True
-            for val in col:
-                if isinstance(val, (dict, str)) or not pd.api.types.is_list_like(val):
-                    check = False
-                    break
-                if not all(v is None or isinstance(v, numbers.Number) for v in val):
-                    check = False
-                    break
-            if check:
-                return None
-        if "dict" in allowed_types:
-            is_dict = [isinstance(val, dict) or utils.is_na(val) for val in col]
-            if all(is_dict):
-                return None
         if "date" in allowed_types:
             try:
                 pd.to_datetime(col)
