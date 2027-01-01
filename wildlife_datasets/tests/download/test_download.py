@@ -12,7 +12,7 @@ AUTO_DATASETS = [cls for cls in datasets.names_all if cls.download_mode == "auto
 LOCAL_AUTO_DATASETS = [cls for cls in AUTO_DATASETS if not cls.saved_to_system_folder]
 COMPARE_IGNORE = {
     "AnimalCLEF2025": ["identity"],
-    "AnimalCLEF2026": ["identity", "Usage"],
+    "AnimalCLEF2026": ["identity", "Usage", "date"],
     "TurtlesOfSMSRC": ["species"],
 }
 

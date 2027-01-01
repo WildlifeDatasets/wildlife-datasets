@@ -5,7 +5,7 @@ from wildlife_datasets.datasets import MacaqueFaces
 
 df = pd.read_csv("docs/csv/MacaqueFaces.csv")
 df = df.drop("Unnamed: 0", axis=1)
-dataset = MacaqueFaces("docs/images", df)
+dataset = MacaqueFaces("docs/images", df, check_files=False)
 ```
 
 # Loading datasets

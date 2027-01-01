@@ -4,7 +4,6 @@ import os
 import numpy as np
 import pandas as pd
 
-from .core import utils
 from .core.downloads import DownloadURL
 from .core.wildlife_dataset import WildlifeDataset
 
@@ -136,12 +135,9 @@ class NDD20v2(NDD20):
     outdated_dataset = False
 
     def fix_labels(self, df: pd.DataFrame) -> pd.DataFrame:
-        root = self.get_root()
         for i, df_row in df.iterrows():
-            # Rewrite wrong segmentations. There is no dolphin -> should be deleted.
-            # But that would break compability and the identity is unknown anyway.
-            if len(df_row["segmentation"]) == 4:
-                img = utils.load_image(os.path.join(root, df_row["path"]))
-                w, h = img.size
-                df.at[i, "segmentation"] = np.array(utils.bbox_segmentation([0, 0, w, h]))
+            # There is no dolphin, so the segmentation is wrong. The rows are kept for compatibility.
+            segmentation = df_row["segmentation"]
+            if segmentation is not None and len(segmentation) == 4:
+                df.at[i, "segmentation"] = None
         return df

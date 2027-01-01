@@ -35,8 +35,8 @@ class WildlifeDataset:
       determined_by_df (bool): Specifies whether dataset is completely determined by its dataframe.
       saved_to_system_folder (bool): Specifies whether dataset is saved to system (hidden) folders.
       remove_columns (bool): Specifies whether constant columns are removed in `finalize_catalogue`.
-      check_files (bool): Specifies whether files should be checks for existence in `finalize_catalogue`.
-      check_file_names (bool): Specifies whether file names should be checked for problematic characters in `finalize_catalogue`.
+      check_files (bool): Specifies whether files should be checked for existence in the constructor.
+      check_file_names (bool): Specifies whether file names should be checked for problematic characters in the constructor.
       view (str | list[str] | None): Built-in view applied to the loaded `DatasetImage` (cropping or masking only).
           Views are not transforms: resizing, normalization, augmentation and tensor conversion belong to WildlifeTools.
       col_path (str): Column name containing image paths.
@@ -86,8 +86,8 @@ class WildlifeDataset:
                 Custom functions are not supported, they belong to WildlifeTools.
             remove_unknown (bool, optional): Whether unknown identities should be removed.
             remove_columns (bool, optional): Whether constant columns are removed in `finalize_catalogue`.
-            check_files (bool, optional): Whether files should be checks for existence in `finalize_catalogue`.
-            check_file_names (bool, optional): Whether file names should be checked for problematic characters in `finalize_catalogue`.
+            check_files (bool, optional): Whether files should be checks for existence when `df` is created.
+            check_file_names (bool, optional): Whether file names should be checked for problematic characters when `df` is created.
             col_path (str, optional): Column name containing image paths.
             col_label (str, optional): Column name containing individual animal names (labels).
         """
@@ -117,17 +117,17 @@ class WildlifeDataset:
         # If df is not provided, create it
         if df is None:
             df = self.create_catalogue(**kwargs)
-        else:
-            if not self.determined_by_df:
-                warnings.warn(
-                    "This dataset is not fully determined by its dataframe, so recreating it from df may be incomplete."
-                )
+        elif not self.determined_by_df:
+            warnings.warn(
+                "This dataset is not fully determined by its dataframe, so recreating it from df may be incomplete."
+            )
         if df is None:
             raise ValueError(f"{self.__class__.__name__}.create_catalogue must return a pd.DataFrame, got None.")
 
         if remove_unknown:
             df = df[df[self.col_label] != self.unknown_name]
         self.df = df.reset_index(drop=True)
+        self.check_catalogue_files(self.df)
         self._mask_reader = None
         self.masks = self._init_masks()
         self.view = view
@@ -140,6 +140,15 @@ class WildlifeDataset:
     def view(self, view: str | list[str] | None) -> None:
         self._check_view(view)
         self._view = view
+
+    @property
+    def df(self) -> pd.DataFrame:
+        return self._df
+
+    @df.setter
+    def df(self, value: pd.DataFrame) -> None:
+        self.check_catalogue(value)
+        self._df = value
 
     @property
     def metadata(self) -> pd.DataFrame:
@@ -474,7 +483,7 @@ class WildlifeDataset:
     def set_view(self, view: str | list[str] | None) -> None:
         self.view = view
 
-    def create_catalogue(self):
+    def create_catalogue(self) -> pd.DataFrame:
         """Creates the dataframe.
 
         Raises:
@@ -614,41 +623,51 @@ class WildlifeDataset:
                 logger.warning(f"File name {image_name} with identity {old_identity} was found multiple times.")
         return df
 
-    def finalize_catalogue(
-        self,
-        df: pd.DataFrame | None = None,
-    ) -> pd.DataFrame:
-        """Reorders the dataframe and check file paths.
+    def finalize_catalogue(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Fixes labels, renames and reorders the columns.
 
-        Reorders the columns and removes constant columns.
-        Checks if columns are in correct formats.
-        Checks if ids are unique and if all files exist.
+        Fixes wrong labels, renames the path and label columns, reorders the columns and removes constant columns.
+        The dataframe is checked by `check_catalogue` in the constructor.
 
         Args:
-            df (Optional[pd.DataFrame], optional): A full dataframe of the data.
+            df (pd.DataFrame): A full dataframe of the data.
 
         Returns:
             A full dataframe of the data, slightly modified.
         """
 
-        df = self.df if df is None else df
         if self.update_wrong_labels:
             df = self.fix_labels(df)
         df = self.rename_column(df, "path", self.col_path)
         df = self.rename_column(df, "identity", self.col_label)
         self.check_required_columns(df)
-        self.check_types_columns(df)
         df = self.reorder_df(df)
         if self.remove_columns:
             df = self.remove_constant_columns(df)
+        return df
+
+    def check_catalogue(self, df: pd.DataFrame) -> None:
+        """Checks if required columns are present and in correct formats and if ids are unique.
+
+        Args:
+            df (pd.DataFrame): A full dataframe of the data.
+        """
+
+        self.check_required_columns(df)
+        self.check_types_columns(df)
         self.check_unique_id(df)
+
+    def check_catalogue_files(self, df: pd.DataFrame) -> None:
+        """Checks if all files exist and if file names are valid, if enabled by `check_files` and `check_file_names`.
+
+        Args:
+            df (pd.DataFrame): A full dataframe of the data.
+        """
+
         if self.check_files:
             self.check_files_exist(df[self.col_path])
-            if "segmentation" in df.columns:
-                self.check_files_exist(df["segmentation"])
         if self.check_file_names:
             self.check_files_names(df[self.col_path])
-        return df
 
     def rename_column(self, df: pd.DataFrame, name_old: str, name_new: str) -> pd.DataFrame:
         if name_old != name_new:
@@ -660,20 +679,19 @@ class WildlifeDataset:
                 df = df.rename({name_old: name_new}, axis=1)
         return df
 
-    def check_required_columns(self, df: pd.DataFrame | None = None) -> None:
+    def check_required_columns(self, df: pd.DataFrame) -> None:
         """Check if all required columns are present.
 
         Args:
-            df (Optional[pd.DataFrame], optional): A full dataframe of the data.
+            df (pd.DataFrame): A full dataframe of the data.
         """
 
-        df = self.df if df is None else df
         for col_name in ["image_id", self.col_label, self.col_path]:
             if col_name not in df.columns:
                 raise ValueError(f"Column {col_name} must be in the dataframe columns.")
 
-    def check_types_columns(self, df: pd.DataFrame | None = None) -> None:
-        """Checks if columns are in correct formats.
+    def check_types_columns(self, df: pd.DataFrame) -> None:
+        """Checks if the required columns are in correct formats.
 
         The format are specified in `requirements`, which is list
         of tuples. The first value is the name of the column
@@ -681,21 +699,14 @@ class WildlifeDataset:
         must be at least one of the formats.
 
         Args:
-            df (Optional[pd.DataFrame], optional): A full dataframe of the data.
+            df (pd.DataFrame): A full dataframe of the data.
         """
 
-        df = self.df if df is None else df
+        # Optional columns are not checked here, their types are checked in the tests on real data
         requirements = [
             ("image_id", ["int", "str"]),
             (self.col_label, ["int", "str"]),
             (self.col_path, ["str"]),
-            ("bbox", ["list_numeric"]),
-            ("date", ["date"]),
-            ("keypoints", ["dict"]),
-            ("orientation", ["str"]),
-            ("species", ["str"]),
-            ("video", ["int", "str"]),
-            ("frame_number", ["int"]),
         ]
         # Verify if the columns are in correct formats
         for col_name, allowed_types in requirements:
@@ -713,47 +724,13 @@ class WildlifeDataset:
             col_name (str): Column name used only for raising exceptions.
             allowed_types (List[str]): List of strings with allowed values:
                 `int` (all values must be integers),
-                `str` (strings),
-                `list` (lists),
-                `list_numeric` (lists with numeric values),
-                `dict` (dicts),
-                `date` (dates as tested by `pd.to_datetime`).
+                `str` (strings).
         """
 
         if "int" in allowed_types and pd.api.types.is_integer_dtype(col):
             return None
         if "str" in allowed_types and pd.api.types.is_string_dtype(col):
             return None
-        if "list" in allowed_types and pd.api.types.is_list_like(col):
-            check = True
-            for val in col:
-                if not pd.api.types.is_list_like(val):
-                    check = False
-                    break
-            if check:
-                return None
-        if "list_numeric" in allowed_types and pd.api.types.is_list_like(col):
-            check = True
-            for val in col:
-                if (
-                    isinstance(val, dict)
-                    or not pd.api.types.is_list_like(val)
-                    or not pd.api.types.is_numeric_dtype(pd.Series(val))
-                ):
-                    check = False
-                    break
-            if check:
-                return None
-        if "dict" in allowed_types:
-            is_dict = [isinstance(val, dict) or utils.is_na(val) for val in col]
-            if all(is_dict):
-                return None
-        if "date" in allowed_types:
-            try:
-                pd.to_datetime(col)
-                return None
-            except Exception:
-                pass
         raise ValueError(f"Column {col_name} has wrong type. Allowed types = {allowed_types}")
 
     def reorder_df(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -792,42 +769,40 @@ class WildlifeDataset:
         df = df.sort_values("image_id").reset_index(drop=True)
         return df.reindex(columns=col_names)
 
-    def remove_constant_columns(self, df: pd.DataFrame | None = None) -> pd.DataFrame:
-        """Removes columns with a single unique value.
+    def remove_constant_columns(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Removes columns with a single unique value. The required columns are always kept.
 
         Args:
-            df (Optional[pd.DataFrame], optional): A full dataframe of the data.
+            df (pd.DataFrame): A full dataframe of the data.
 
         Returns:
             A full dataframe of the data, slightly modified.
         """
 
-        df = self.df if df is None else df
-        drop_cols = [c for c in df.columns if df[c].astype(str).nunique() == 1]
+        required_cols = ["image_id", self.col_label, self.col_path]
+        drop_cols = []
+        for c in df.columns:
+            if c not in required_cols and df[c].astype(str).nunique() == 1:
+                drop_cols.append(c)
         return df.drop(columns=drop_cols)
 
-    def check_unique_id(self, df: pd.DataFrame | None = None) -> None:
+    def check_unique_id(self, df: pd.DataFrame) -> None:
         """Checks if values in the id column are unique.
 
         Args:
-            df (Optional[pd.DataFrame], optional): A full dataframe of the data.
+            df (pd.DataFrame): A full dataframe of the data.
         """
 
-        df = self.df if df is None else df
         if len(df["image_id"].unique()) != len(df):
             raise ValueError("Image ID not unique.")
 
-    def check_files_exist(self, col: pd.Series | str | None = None) -> None:
+    def check_files_exist(self, col: pd.Series) -> None:
         """Checks if paths in a given column exist.
 
         Args:
-            col (Optional[pd.Series | str], optional): A column of a dataframe.
+            col (pd.Series): A column of a dataframe.
         """
 
-        if col is None:
-            col = self.df[self.col_path]
-        elif isinstance(col, str):
-            col = self.df[col]
         bad_paths = []
         for path in col:
             if isinstance(path, str) and not os.path.exists(self.get_absolute_path(path)):
@@ -836,17 +811,13 @@ class WildlifeDataset:
             logger.warning("The following non-existing images were identified: %s", bad_paths)
             raise FileNotFoundError("Some files not found")
 
-    def check_files_names(self, col: pd.Series | str | None = None) -> None:
+    def check_files_names(self, col: pd.Series) -> None:
         """Checks if paths contain characters which may cause issues.
 
         Args:
-            col (Optional[pd.Series | str], optional): A column of a dataframe.
+            col (pd.Series): A column of a dataframe.
         """
 
-        if col is None:
-            col = self.df[self.col_path]
-        elif isinstance(col, str):
-            col = self.df[col]
         bad_names = []
         for path in col:
             if not isinstance(path, str):

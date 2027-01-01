@@ -35,7 +35,7 @@ metadata.head()
 ```python exec="true" result="console" session="format"
 from wildlife_datasets.datasets import MacaqueFaces
 
-dataset = MacaqueFaces("docs/images", df)
+dataset = MacaqueFaces("docs/images", df, check_files=False)
 metadata = dataset.metadata
 print(metadata.head())
 ```

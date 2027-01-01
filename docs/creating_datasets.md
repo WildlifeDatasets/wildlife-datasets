@@ -47,7 +47,7 @@ dataset.metadata
 print(dataset.metadata)  # markdown-exec: hide
 ```
 
-The helper `find_images` lists all images in a folder and its subfolders, and `create_id` creates unique ids from strings such as paths. The method `finalize_catalogue` should be called at the end. It corrects labels, checks that the required columns exist and have the right types, that `image_id` is unique and that all files exist, and it reorders the columns.
+The helper `find_images` lists all images in a folder and its subfolders, and `create_id` creates unique ids from strings such as paths. The method `finalize_catalogue` should be called at the end. It corrects labels, checks that the required columns exist and reorders the columns. After the dataframe is created, the constructor checks that the required columns have the right types, that `image_id` is unique and that all files exist.
 
 Arguments of `create_catalogue` become arguments of the dataset. For example, with `def create_catalogue(self, load_keypoints: bool = False)` the dataset is created by `Macaques("photos", load_keypoints=True)`.
 

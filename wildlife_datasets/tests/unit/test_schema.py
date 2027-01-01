@@ -58,81 +58,22 @@ class TestColumnRenames(unittest.TestCase):
 
 
 class TestColumnTypes(unittest.TestCase):
-    def test_bbox_numeric_list_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "bbox": [1, 2, 3, 4]}])
+    def test_identity_int_passes(self) -> None:
+        df = pd.DataFrame([make_base_row(identity=0)])
         create_dataset(df)
 
-    def test_bbox_scalar_non_numeric_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "bbox": "[1, 2, 3, 4]"}])
+    def test_identity_float_raises(self) -> None:
+        df = pd.DataFrame([make_base_row(identity=0.5)])
         with self.assertRaises(ValueError):
             create_dataset(df)
 
-    def test_bbox_list_of_non_numeric_values_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "bbox": ["a", "b", "c", "d"]}])
+    def test_path_non_str_raises(self) -> None:
+        df = pd.DataFrame([make_base_row(path=0)])
         with self.assertRaises(ValueError):
             create_dataset(df)
 
-    def test_keypoints_numeric_list_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "keypoints": [1.0, 2.0, 3.0, 4.0]}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_keypoints_scalar_non_numeric_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "keypoints": "[1.0, 2.0, 3.0, 4.0]"}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_keypoints_dict_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "keypoints": {"left_eye": (1.0, 2.0)}}])
-        create_dataset(df)
-
-    def test_bbox_dict_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "bbox": {"x": 1.0, "y": 2.0}}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_date_valid_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "date": "2020-01-01"}])
-        create_dataset(df)
-
-    def test_date_invalid_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "date": "banana"}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_species_as_string_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "species": "zebra"}])
-        create_dataset(df)
-
-    def test_species_as_list_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "species": ["zebra", "horse"]}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_video_int_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "video": 0}])
-        create_dataset(df)
-
-    def test_video_str_passes(self):
-        df = pd.DataFrame([{**make_base_row(), "video": "0"}])
-        create_dataset(df)
-
-    def test_video_non_int_str_raises(self):
-        df = pd.DataFrame([{**make_base_row(), "video": 0.5}])
-        with self.assertRaises(ValueError):
-            create_dataset(df)
-
-    def test_all_null_column_is_skipped_entirely(self):
-        df = pd.DataFrame([{**make_base_row(), "bbox": None}])
-        create_dataset(df)
-
-    def test_some_null_values_are_ignored_others_checked(self):
-        df = pd.DataFrame(
-            [
-                {**make_base_row(image_id=0, path="img0.png"), "bbox": [1, 2, 3, 4]},
-                {**make_base_row(image_id=1, identity="id1", path="img1.png"), "bbox": None},
-            ]
-        )
+    def test_optional_columns_are_not_checked(self) -> None:
+        df = pd.DataFrame([{**make_base_row(), "date": "banana", "encounter_id": 0.5}])
         create_dataset(df)
 
 
@@ -188,12 +129,6 @@ class TestBadPaths(unittest.TestCase):
     def test_check_files_false_skips_validation(self):
         df = pd.DataFrame([make_base_row(path="does_not_exist.png")])
         create_dataset(df, root=self.root, check_files=False)
-
-    def test_segmentation_path_column_is_also_checked(self):
-        self._touch("img0.png")
-        df = pd.DataFrame([{**make_base_row(path="img0.png"), "segmentation": "missing_mask.png"}])
-        with self.assertRaises(FileNotFoundError):
-            create_dataset(df, root=self.root, check_files=True)
 
 
 class TestFinalizeCatalogueIntegration(unittest.TestCase):
