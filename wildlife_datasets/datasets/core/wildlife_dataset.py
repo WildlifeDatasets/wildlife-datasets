@@ -708,6 +708,9 @@ class WildlifeDataset:
             (self.col_label, ["int", "str"]),
             (self.col_path, ["str"]),
             ("date", ["date"]),
+            ("encounter_id", ["int", "str"]),
+            ("latitude", ["int", "float"]),
+            ("longitude", ["int", "float"]),
             ("orientation", ["str"]),
             ("species", ["str"]),
             ("video", ["int", "str"]),
@@ -729,11 +732,14 @@ class WildlifeDataset:
             col_name (str): Column name used only for raising exceptions.
             allowed_types (List[str]): List of strings with allowed values:
                 `int` (all values must be integers),
+                `float` (floats),
                 `str` (strings),
                 `date` (dates as tested by `pd.to_datetime`).
         """
 
         if "int" in allowed_types and pd.api.types.is_integer_dtype(col):
+            return None
+        if "float" in allowed_types and pd.api.types.is_float_dtype(col):
             return None
         if "str" in allowed_types and pd.api.types.is_string_dtype(col):
             return None
