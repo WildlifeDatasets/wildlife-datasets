@@ -291,6 +291,7 @@ class WildlifeDataset:
 
         dataset = deepcopy(self)
         dataset.df = dataset.df.loc[idx].reset_index(drop=True)
+        dataset.check_unique_id(dataset.df)
         return dataset
 
     def get_absolute_path(self, path: str) -> str:
